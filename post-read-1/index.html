@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLMs for Analysts</title>
+<style>
+:root{--ink:#10362f;--soft:#48665f;--mint:#b8ead6;--pale:#eaf8f2;--bg:#f7fcfa;--line:#cbe5da;--teal:#0f6b57;--coral:#a63d2a;--coralbg:#fdeee9;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+h1,h2,h3,h4{font-family:"Avenir Next",Avenir,"Trebuchet MS",system-ui,sans-serif;line-height:1.25;margin:0 0 .5em}
+h1{font-size:clamp(2.4rem,7vw,4.4rem);letter-spacing:-.02em}
+h2{font-size:clamp(1.55rem,3.4vw,2.1rem);margin-top:0}
+h3{font-size:1.22rem;margin-top:2.2em}
+a{color:var(--teal)}
+header{background:var(--mint);padding:56px 20px 40px}
+.wrap{max-width:860px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--white);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+nav .wrap{display:flex;gap:4px;padding:6px 16px}
+nav a{padding:6px 10px;border-radius:6px;text-decoration:none;font-size:.9rem;color:var(--soft)}
+nav a.on{background:var(--ink);color:var(--white)}
+#bar{position:fixed;top:0;left:0;height:3px;background:var(--teal);width:0;z-index:9}
+main{padding:0 20px}section{padding:56px 0 8px;scroll-margin-top:30px}
+section+section{border-top:1px solid var(--line)}
+blockquote{margin:1.4em 0;padding:16px 22px;background:var(--pale);border-left:5px solid var(--teal);border-radius:0 10px 10px 0;font-size:1.08rem}
+.note{border:1px solid var(--line);border-radius:10px;padding:12px 18px;background:var(--white);margin:1.4em 0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;margin:1.4em 0}
+.panel>h4{margin-bottom:.8em}
+button,.btn{font:inherit;font-size:.93rem;cursor:pointer;border:1.5px solid var(--teal);background:var(--white);color:var(--teal);border-radius:8px;padding:6px 14px}
+button[aria-pressed=true],button[aria-selected=true],button.solid{background:var(--teal);color:var(--white)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--teal)}
+input[type=text],textarea,select{font:inherit;font-size:.93rem;width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--white);color:var(--ink)}
+.scroll{overflow-x:auto;margin:1.2em 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--white);font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--pale)}
+caption{text-align:left;color:var(--soft);padding-bottom:6px}
+.bars{display:grid;gap:10px;margin-top:14px}
+.bar{display:grid;grid-template-columns:165px 1fr 110px;gap:10px;align-items:center;font-size:.9rem}
+.bar i{display:block;height:22px;background:var(--mint);border:1px solid var(--teal);border-radius:4px;transition:width .35s}
+.bar.top i{background:var(--teal)}.bar.top{font-weight:700}
+.bar b{font-weight:inherit;text-align:right;font-variant-numeric:tabular-nums}
+.stats{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
+.stat{flex:1 1 160px;background:var(--pale);border-radius:10px;padding:10px 14px}.stat strong{display:block;font-size:1.45rem;line-height:1.3}
+.warn{background:var(--coralbg);color:var(--coral)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--white);margin:1em 0;padding:0 16px}
+summary{cursor:pointer;padding:10px 0;font-weight:600;color:var(--teal)}
+pre{background:var(--ink);color:#dff7ee;padding:14px;border-radius:8px;overflow-x:auto;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace}
+.tok{display:inline-block;padding:4px 8px;margin:3px;border-radius:6px;background:var(--mint);font-family:ui-monospace,Consolas,monospace;white-space:pre}
+.tok:nth-child(even){background:var(--pale);outline:1px solid var(--line)}
+.flow{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.node{flex:1 1 150px;border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--white);font-size:.92rem}
+.node.on{border-color:var(--teal);background:var(--mint)}
+.desk{display:flex;height:42px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin:10px 0}
+.desk span{display:flex;align-items:center;justify-content:center;font-size:.85rem;white-space:nowrap;overflow:hidden}
+.seen{background:var(--mint)}.lost{background:repeating-linear-gradient(45deg,var(--coralbg),var(--coralbg) 8px,#fff 8px,#fff 16px);color:var(--coral)}
+.sent{font-size:1.1rem;padding:8px 12px;border-radius:8px;background:var(--pale);margin:8px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--white);font-size:.93rem}
+.card h4{margin-bottom:.3em}.card.dim{opacity:.35}
+.ladder{display:grid;gap:8px}.ladder div{background:var(--pale);border-radius:10px;padding:12px 16px}
+.ladder div:nth-child(1){background:var(--mint)}.ladder div:nth-child(2){margin-left:5%}.ladder div:nth-child(3){margin-left:10%;background:var(--white);border:1px solid var(--line)}
+.quiz{background:var(--pale);border-radius:14px;padding:20px;margin:2em 0}
+.quiz button.opt{display:block;width:100%;text-align:left;margin:8px 0;color:var(--ink);border-color:var(--line)}
+.quiz button.right{background:var(--teal);color:#fff;border-color:var(--teal)}
+.quiz button.wrong{background:var(--coralbg);border-color:var(--coral)}
+.why{font-size:.93rem;margin:-2px 0 10px 12px;display:none}.quiz.done .why{display:block}
+footer{background:var(--ink);color:var(--mint);text-align:center;padding:28px 20px;margin-top:60px}
+@media(max-width:600px){body{font-size:16px}.bar{grid-template-columns:1fr auto;gap:2px 10px}.bar span:nth-child(2){grid-column:1/-1;order:3}.ladder div{margin-left:0!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="bar" aria-hidden="true"></div>
+<header><div class="wrap">
+<h1>LLMs for Analysts</h1>
+<p style="max-width:62ch">How a Large Language Model produces an answer, why it can be confidently wrong, which AI tool fits which analyst task, and what job postings really ask for.</p>
+<p><strong>By the end you will be able to</strong> explain how an LLM answers, match AI tool categories to tasks, and read a job posting for the AI skills behind it. You will also build two things: your <a href="#practice">AI toolkit map and skill gap list</a>.</p>
+</div></header>
+<nav aria-label="Sections"><div class="wrap">
+<a href="#problem">The problem</a><a href="#how">How LLMs work</a><a href="#wrong">Why they err</a><a href="#ml">GenAI vs ML</a><a href="#tools">Toolkit map</a><a href="#jobs">Job postings</a><a href="#assistants">Four assistants</a><a href="#practice">Practice</a><a href="#recap">Recap</a>
+</div></nav>
+<main><div class="wrap">
+
+<section id="problem">
+<h2>One question, two confident answers</h2>
+<p><strong>Vidyora</strong> is a small online learning company that sells four kinds of courses: Data Analytics, Generative AI, Full Stack and Product Management. <strong>Meera</strong> has just joined as its first data analyst. <strong>Arjun</strong>, the head of growth, walks up with a request:</p>
+<blockquote>Which course category made the most money last quarter? I present the marketing budget on Friday, and I want to put it behind that category.</blockquote>
+<p>Her data is one row per order from April to September 2026, with city, course category, amount paid and payment status: 1,000 rows in all.</p>
+<div class="row"><button class="solid" id="dl">Download vidyora_orders.csv</button></div>
+<details><summary>Preview the first 8 rows</summary><div class="scroll"><table><tr><th>order_id</th><th>order_date</th><th>city</th><th>category</th><th>amount_inr</th><th>status</th></tr><tr><td>ORD00001</td><td>2026-04-01</td><td>Bengaluru</td><td>Data Analytics</td><td>24000</td><td>completed</td></tr><tr><td>ORD00002</td><td>2026-04-02</td><td>Delhi NCR</td><td>Full Stack</td><td>21600</td><td>completed</td></tr><tr><td>ORD00003</td><td>2026-04-02</td><td>Pune</td><td>Full Stack</td><td>27000</td><td>completed</td></tr><tr><td>ORD00004</td><td>2026-04-02</td><td>Bengaluru</td><td>Data Analytics</td><td>24000</td><td>completed</td></tr><tr><td>ORD00005</td><td>2026-04-03</td><td>Bengaluru</td><td>Full Stack</td><td>27000</td><td>completed</td></tr><tr><td>ORD00006</td><td>2026-04-03</td><td>Hyderabad</td><td>Product Management</td><td>21000</td><td>completed</td></tr><tr><td>ORD00007</td><td>2026-04-03</td><td>Bengaluru</td><td>Data Analytics</td><td>24000</td><td>completed</td></tr><tr><td>ORD00008</td><td>2026-04-04</td><td>Bangalore</td><td>Full Stack</td><td>27000</td><td>completed</td></tr></table></div></details>
+<div class="panel">
+<h4>Revenue, July to September 2026: change the rules and watch the winner</h4>
+<div class="row"><button id="a1">Answer 1: add every order</button><button id="a2">Answer 2: clean the data</button></div>
+<div class="row" style="margin-top:10px">
+<label><input type="checkbox" id="fd"> Remove duplicate orders</label>
+<label><input type="checkbox" id="fr"> Remove refunds</label>
+<label><input type="checkbox" id="ff"> Remove failed payments</label></div>
+<div class="bars" id="rev" aria-live="polite"></div>
+</div>
+<p>Both calculations run without any error. Both produce a clean, confident table. They recommend <strong>different categories</strong>. If an AI assistant had handed Meera the first table with a well-written paragraph around it, would she have noticed anything wrong?</p>
+<div class="note"><strong>The thread running through this read:</strong> AI makes it very fast to get an answer. Your value as an analyst is knowing whether that answer is correct.</div>
+<details class="code"><summary>See the Python</summary><pre><code>q3_rows = orders[orders.order_date &gt;= &quot;2026-07-01&quot;]
+
+answer_1 = q3_rows.groupby(&quot;category&quot;).amount_inr.sum().sort_values(ascending=False)
+print(&quot;Answer 1: add up every order&quot;)
+print(answer_1.to_string())
+
+clean = q3_rows.drop_duplicates(subset=&quot;order_id&quot;)
+clean = clean[clean.status == &quot;completed&quot;]
+answer_2 = clean.groupby(&quot;category&quot;).amount_inr.sum().sort_values(ascending=False)
+print(&quot;\nAnswer 2: remove duplicates, refunds and failed payments&quot;)
+print(answer_2.to_string())</code></pre></details>
+</section>
+
+<section id="how">
+<h2>How LLMs work: tokens, context window, temperature</h2>
+<p>A <strong>Large Language Model (LLM)</strong> is a program trained on a very large amount of text to do one thing: given some text, predict what comes next. It predicts one small piece, adds it to the text, and predicts again. A full answer is this step repeated many times.</p>
+<p>Think of your phone keyboard suggesting the next word, at a far bigger scale, trained on far more text, and able to use a long stretch of earlier text while predicting.</p>
+<div class="panel"><h4>How an LLM builds an answer</h4>
+<div class="flow"><div class="node">1. <strong>Read</strong> the text so far</div><div class="node">2. <strong>Predict</strong> one small next piece</div><div class="node">3. <strong>Add</strong> it to the text, then repeat</div></div>
+<div class="sent" id="loopText" aria-live="polite"></div>
+<button id="loopBtn">Next step</button> <small>Illustration only: the pieces here are whole words.</small></div>
+
+<h3>Tokens</h3>
+<p>An LLM does not read letters or words. It reads <strong>tokens</strong>: chunks of text that may be a whole word, part of a word, a number fragment or a punctuation mark.</p>
+<div class="panel"><h4>See how one widely used tokenizer splits text</h4>
+<div class="row" id="tokBtns"></div><div id="toks" aria-live="polite" style="margin-top:12px"></div></div>
+<p><code>strawberry</code> arrives as a few chunks, not ten letters, and a single amount of money is split into several pieces.</p>
+<div class="note"><strong>Important:</strong> every model family has its own tokenizer, so the exact split differs between ChatGPT, Claude and Gemini. The idea is the same in all of them.<br><strong>Why it matters on the job:</strong> tokens are how AI usage is measured. API pricing and input limits are both counted in tokens.</div>
+<details class="code"><summary>See the Python</summary><pre><code>import tiktoken
+
+enc = tiktoken.get_encoding(&quot;o200k_base&quot;)
+
+def show_tokens(text):
+    ids = enc.encode(text)
+    pieces = [enc.decode_single_token_bytes(i).decode(&quot;utf-8&quot;, errors=&quot;replace&quot;) for i in ids]
+    print(f&quot;{text!r}&quot;)
+    print(f&quot;  {len(ids)} tokens: {pieces}&quot;)
+
+show_tokens(&quot;Revenue grew 12% in Bengaluru&quot;)
+show_tokens(&quot;strawberry&quot;)
+show_tokens(&quot;₹12,45,678&quot;)</code></pre></details>
+
+<h3>Context window</h3>
+<p>The <strong>context window</strong> is the maximum number of tokens the model can look at in one go. Your instructions, pasted data, the earlier chat and the answer being written all share this space. Think of it as a desk: whatever is on it can be used, and whatever falls off the edge does not exist for the model at that moment.</p>
+<p>As plain CSV text, Meera's file is 59,627 characters and <strong>22,354 tokens</strong>. At that rate, one lakh rows would take about 22,35,400 tokens, and real business tables are far larger.</p>
+<div class="panel"><h4>Shrink or grow the desk</h4>
+<label for="ctx">Token limit: <strong id="ctxV"></strong></label>
+<input type="range" id="ctx" min="1000" max="23000" step="500" value="8000">
+<div class="desk" aria-hidden="true"><span class="seen" id="seenB">visible</span><span class="lost" id="lostB">falls off</span></div>
+<div class="stats" aria-live="polite"><div class="stat">Rows the model can see<strong id="cRows"></strong></div><div class="stat" id="cBox">Total it could compute<strong id="cSum"></strong></div><div class="stat">Total of all rows in the file<strong>₹2,40,30,300</strong></div></div>
+<p><small>A simulation with a deliberately tiny limit. When rows are cut, nothing in the total itself warns you.</small></p></div>
+<div class="note">Today's chat assistants have much larger context windows than this. They also often handle a large file by writing and running code, or by reading only selected parts of it. The habit to build is the same: <strong>check that the whole data was actually used</strong>, for example by asking for the row count.</div>
+<details class="code"><summary>See the Python</summary><pre><code>def visible_part(df, token_limit):
+    header = &quot;,&quot;.join(df.columns)
+    used = len(enc.encode(header))
+    kept = 0
+    for row in df.astype(str).itertuples(index=False):
+        used += len(enc.encode(&quot;\n&quot; + &quot;,&quot;.join(row)))
+        if used &gt; token_limit:
+            break
+        kept += 1
+    return df.head(kept)
+
+seen = visible_part(orders, token_limit=8000)
+print(&quot;Rows the model can see :&quot;, len(seen), &quot;of&quot;, len(orders))
+print(&quot;Total it could compute : Rs&quot;, f&quot;{seen.amount_inr.sum():,}&quot;)
+print(&quot;True total of the file : Rs&quot;, f&quot;{orders.amount_inr.sum():,}&quot;)</code></pre></details>
+
+<h3>Temperature</h3>
+<p>At each step the model has a list of possible next tokens, each with a probability. <strong>Temperature</strong> controls how adventurous the choice is. Low temperature picks the most likely token almost every time. High temperature picks less likely tokens more often.</p>
+<div class="panel"><h4>"Revenue fell because of …"</h4>
+<label for="tmp">Temperature: <strong id="tmpV"></strong></label>
+<input type="range" id="tmp" min="0.2" max="2" step="0.1" value="1">
+<div class="bars" id="tbars"></div>
+<p class="row"><button id="sample">Try 8 times</button></p><div id="picks" aria-live="polite"></div>
+<p><small>The five words have made-up scores, chosen for illustration.</small></p></div>
+<div class="note"><strong>If I set temperature to zero, will the answer always be correct?</strong><br>No. Low temperature makes the answer more <em>repeatable</em>, not more <em>correct</em>. If the most likely continuation is wrong, you get the same wrong answer again and again. Most chat apps do not show this setting; you control it when you call a model through an API.</div>
+<details class="code"><summary>See the Python</summary><pre><code>words  = [&quot;refunds&quot;, &quot;discounts&quot;, &quot;seasonality&quot;, &quot;competition&quot;, &quot;monsoon&quot;]
+scores = np.array([3.0, 2.4, 1.5, 0.8, -0.5])   # made-up scores for teaching
+
+def probabilities(temperature):
+    x = np.exp(scores / temperature)
+    return x / x.sum()
+
+table = pd.DataFrame({f&quot;temp {t}&quot;: probabilities(t) for t in [0.2, 1.0, 2.0]}, index=words)
+print(&quot;Probability (%) of the next word after &#x27;Revenue fell because of&#x27;&quot;)
+print((table * 100).round(1).to_string())
+
+for t in [0.2, 2.0]:
+    picks = np.random.default_rng(1).choice(words, size=8, p=probabilities(t))
+    print(f&quot;\n8 tries at temperature {t}:&quot;, &quot;, &quot;.join(picks))</code></pre></details>
+<div class="quiz" data-a="1"><h4>Quick check 1</h4><p>Meera asks the same question in two fresh chats and gets two different explanations for a fall in sales. What is the best reading of this?</p>
+<button class="opt">A. One of the two chats has a technical fault and should be discarded</button><div class="why">Variation between runs is normal behaviour, not a sign of a fault.</div>
+<button class="opt">B. The model picks tokens by probability, so answers can vary by run</button><div class="why">Correct. Each token is chosen from a set of probabilities, so wording and even content can differ.</div>
+<button class="opt">C. The model learned from the first chat and fixed itself in the second</button><div class="why">A fresh chat does not retrain the model, so nothing carries over.</div>
+<button class="opt">D. The later answer is the reliable one, since the model had more time</button><div class="why">The order in which answers arrive says nothing about which is right.</div></div>
+</section>
+
+<section id="wrong">
+<h2>Why LLMs hallucinate, miscount and mis-aggregate</h2>
+<p>Meera asks a chat window why revenue changed at Vidyora. The reply is smooth and confident, and mentions things her file does not contain.</p>
+<h3>Hallucination</h3>
+<p>A <strong>hallucination</strong> is an answer that sounds right and is not true. The model is built to produce a <em>plausible</em> continuation. Plausible and true often overlap, but they are not the same thing.</p>
+<div class="panel"><h4>A tiny next-word model, trained on four true sentences</h4>
+<ul id="facts"></ul><button id="gen">Generate a sentence</button><div id="gens" aria-live="polite"></div>
+<p><small>It only learns which word tends to follow which. Invented sentences are grammatical and believable, yet no fact supports them.</small></p></div>
+<p>A real LLM is enormously more capable than this toy, but the lesson carries over: <strong>fluency is not evidence</strong>. In analytics work, hallucination usually looks like:</p>
+<ul><li>A column name that does not exist in your table.</li><li>A confident reason for a trend that the data does not contain.</li><li>A benchmark, percentage or source that cannot be found anywhere.</li></ul>
+<div class="note">In a dbt Labs survey of data practitioners published in April 2026, <strong>71%</strong> named incorrect or hallucinated outputs as a top concern.</div>
+<details class="code"><summary>See the Python</summary><pre><code>import random
+from collections import defaultdict
+
+facts = [
+    &quot;revenue in pune grew because of referrals&quot;,
+    &quot;revenue in delhi fell because of refunds&quot;,
+    &quot;signups in pune fell because of exams&quot;,
+    &quot;signups in delhi grew because of discounts&quot;,
+]
+
+next_words = defaultdict(list)
+for sentence in facts:
+    w = [&quot;&lt;start&gt;&quot;] + sentence.split() + [&quot;&lt;end&gt;&quot;]
+    for a, b in zip(w, w[1:]):
+        next_words[a].append(b)
+
+def generate(seed):
+    r = random.Random(seed)
+    word, out = &quot;&lt;start&gt;&quot;, []
+    while True:
+        word = r.choice(next_words[word])
+        if word == &quot;&lt;end&gt;&quot;:
+            return &quot; &quot;.join(out)
+        out.append(word)
+
+for seed in range(8):
+    s = generate(seed)
+    print(f&quot;{&#x27;in the data&#x27; if s in facts else &#x27;INVENTED   &#x27;} | {s}&quot;)</code></pre></details>
+<h3>Miscounting</h3>
+<p>The model sees tokens, not letters or rows. Counting the letters in a word, or the rows in a long pasted table, is not something it does naturally. It predicts what a count would look like. Code inspects every character and every row:</p>
+<div class="stats"><div class="stat">Letter "r" in strawberry<strong>3</strong></div><div class="stat">Rows in the file<strong>1,000</strong></div><div class="stat">Unique orders<strong>970</strong></div></div>
+<p>The gap of 30 is duplicated orders: easy to miss by eye, and easy to miss for a model that is only reading text.</p>
+<details class="code"><summary>See the Python</summary><pre><code>print(&quot;Letter r in &#x27;strawberry&#x27; :&quot;, &quot;strawberry&quot;.count(&quot;r&quot;))
+print(&quot;Unique orders in the file:&quot;, orders.order_id.nunique())
+print(&quot;Rows in the file         :&quot;, len(orders))</code></pre></details>
+<h3>Mis-aggregation</h3>
+<p>Sometimes each number is right and the way they are combined is wrong. The most common case is the <strong>average of averages</strong>. Marketing sends Meera lead numbers for two cities and asks for the overall conversion rate.</p>
+<div class="panel"><h4>Change the numbers and compare</h4>
+<div class="scroll"><table><tr><th>City</th><th>Leads</th><th>Buyers</th><th>Conversion</th></tr>
+<tr><td>Bengaluru</td><td><input type="text" inputmode="numeric" id="l1" value="1000" aria-label="Bengaluru leads"></td><td><input type="text" inputmode="numeric" id="b1" value="50" aria-label="Bengaluru buyers"></td><td id="c1"></td></tr>
+<tr><td>Pune</td><td><input type="text" inputmode="numeric" id="l2" value="50" aria-label="Pune leads"></td><td><input type="text" inputmode="numeric" id="b2" value="10" aria-label="Pune buyers"></td><td id="c2"></td></tr></table></div>
+<div class="stats" aria-live="polite"><div class="stat warn">Average of the two percentages<strong id="avg"></strong></div><div class="stat">Actual overall conversion (total buyers ÷ total leads)<strong id="real"></strong></div></div></div>
+<p>Averaging percentages gives a small city the same weight as a large one.</p>
+<div class="note"><strong>Important:</strong> many chat assistants can now write and run code on an uploaded file, which fixes the arithmetic. It does not fix the <strong>decisions</strong> inside the code: which rows to keep, which column means revenue, and how to combine groups. Those are still yours to check.</div>
+<details class="code"><summary>See the Python</summary><pre><code>funnel = pd.DataFrame({
+    &quot;city&quot;:   [&quot;Bengaluru&quot;, &quot;Pune&quot;],
+    &quot;leads&quot;:  [1000, 50],
+    &quot;buyers&quot;: [50, 10],
+})
+funnel[&quot;conversion_pct&quot;] = funnel.buyers / funnel.leads * 100
+print(funnel.to_string(index=False))
+
+print(&quot;\nAverage of the two percentages:&quot;, round(funnel.conversion_pct.mean(), 2))
+print(&quot;Actual overall conversion     :&quot;, round(funnel.buyers.sum() / funnel.leads.sum() * 100, 2))</code></pre></details>
+</section>
+
+<section id="ml">
+<h2>GenAI vs traditional ML: what changed for analysts</h2>
+<p>Some messages in Vidyora's support inbox ask for money back. Should Meera train a model to sort them, or ask an LLM?</p>
+<p><strong>Traditional machine learning</strong> learns one narrow task from labelled examples: predict churn, score a lead, flag fraud. <strong>Generative AI</strong> uses a large pre-trained model that already handles language, and you direct it with instructions. It can produce text, code, tables and summaries.</p>
+<p>Traditional ML is like a weighing machine: excellent at its single job. An LLM is closer to a new intern who can attempt almost anything you describe in plain English, and whose work you must review.</p>
+<div class="panel"><h4>A small traditional model, trained on eight messages</h4>
+<details><summary>The eight training examples</summary><p><strong>refund:</strong> refund my money · i want a refund · money not refunded · please refund the fee<br><strong>technical:</strong> video not loading · app keeps crashing · video is buffering · login page not loading</p></details>
+<div class="row" id="msgBtns"></div>
+<p><label for="msg">Message</label><input type="text" id="msg"></p>
+<div class="sent" id="pred" aria-live="polite"></div><div id="known"></div></div>
+<p>It handles wording close to its examples. "Give me back what i paid, the app is useless" is a refund request with no word like <em>refund</em>, and the model can only rely on words it has seen before. An LLM can usually read it and understand that the person wants their money back, with no training examples from you.</p>
+<div class="scroll"><table><tr><th>Point</th><th>Traditional ML</th><th>Generative AI</th></tr>
+<tr><td>What you provide</td><td>Labelled historical data</td><td>Instructions and context</td></tr>
+<tr><td>Typical output</td><td>A number or a fixed category</td><td>Text, code, tables, summaries</td></tr>
+<tr><td>Setup effort</td><td>Train a model for each task</td><td>Write a prompt for each task</td></tr>
+<tr><td>Behaviour</td><td>Same input gives the same output</td><td>Output can vary between runs</td></tr>
+<tr><td>How you check it</td><td>Accuracy on test data</td><td>Review and verify outputs, plus accuracy where labels exist</td></tr>
+<tr><td>Good analyst example</td><td>Churn probability for each learner</td><td>Summarising thousands of feedback comments</td></tr></table></div>
+<p><strong>What changed:</strong> tasks that needed a data scientist and a training set, such as reading free text, or hours of your own typing, such as first drafts of SQL and summaries, can now be started with a sentence.</p>
+<p><strong>What did not change:</strong> SQL, Excel, Python, Power BI or Tableau and business understanding are still required. GenAI sits on top of that stack. You cannot verify a query you cannot read.</p>
+<div class="ladder" style="text-align:center" role="img" aria-label="Layered stack: Generative AI sits on top of the core analyst skills"><div><strong>Generative AI</strong></div><div style="margin:0">SQL, Excel, Python, Power BI or Tableau, business understanding</div></div>
+<details class="code"><summary>See the Python</summary><pre><code>from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.pipeline import make_pipeline
+
+train_text = [&quot;refund my money&quot;, &quot;i want a refund&quot;, &quot;money not refunded&quot;, &quot;please refund the fee&quot;,
+              &quot;video not loading&quot;, &quot;app keeps crashing&quot;, &quot;video is buffering&quot;, &quot;login page not loading&quot;]
+train_label = [&quot;refund&quot;] * 4 + [&quot;technical&quot;] * 4
+
+model = make_pipeline(CountVectorizer(), MultinomialNB()).fit(train_text, train_label)
+
+for msg in [&quot;refund not received&quot;, &quot;the lecture video is not loading&quot;,
+            &quot;give me back what i paid, the app is useless&quot;]:
+    conf = model.predict_proba([msg]).max()
+    print(f&quot;{model.predict([msg])[0]:&lt;10} {conf:.0%}  {msg}&quot;)</code></pre></details>
+<div class="quiz" data-a="0"><h4>Quick check 2</h4><p>Vidyora wants a repeatable refund-risk score for every new order, using two years of labelled history. Which approach fits best?</p>
+<button class="opt">A. A traditional ML model trained on the labelled order history</button><div class="why">Correct. A narrow, repeated scoring task with labelled history is what traditional ML does well.</div>
+<button class="opt">B. A chat assistant asked to judge every new order one at a time</button><div class="why">Judging orders one by one in a chat is slow, inconsistent and hard to audit.</div>
+<button class="opt">C. A large context window holding all past orders in a single chat</button><div class="why">Pasting past orders into a chat does not train anything that can score new ones.</div>
+<button class="opt">D. A high temperature setting so more possibilities are considered</button><div class="why">Higher temperature makes outputs vary more, and a risk score must stay stable.</div></div>
+</section>
+
+<section id="tools">
+<h2>The analyst AI toolkit map</h2>
+<p>Arjun starts asking for more: a weekly report, tagged support messages, quick answers for the sales team. You do not need to learn every AI product. You need to know the <strong>categories</strong> and which task each one fits.</p>
+<div class="panel"><h4>Start from where the data lives, then ask who else needs to repeat the work</h4>
+<div class="row" id="sit"></div><p id="sitMsg" aria-live="polite"></p></div>
+<div class="cards" id="cats"></div>
+<div class="quiz" data-a="1"><h4>Quick check 3</h4><p>Arjun wants the same revenue summary every Monday without anyone having to prompt a chatbot. Which tool category fits best?</p>
+<button class="opt">A. A chat assistant, with the latest file uploaded by hand each week</button><div class="why">Someone would have to upload the file and prompt the assistant every week.</div>
+<button class="opt">B. A workflow automation tool that runs on schedule with an AI step</button><div class="why">Correct. It runs on a schedule by itself, which is exactly what Arjun asked for.</div>
+<button class="opt">C. An AI coding assistant that is opened whenever the report is due</button><div class="why">It can help build the report, but it does not run it on a schedule by itself.</div>
+<button class="opt">D. A spreadsheet formula helper that one team member uses on request</button><div class="why">It depends on a person remembering to use it each time.</div></div>
+</section>
+
+<section id="jobs">
+<h2>What job postings expect from analysts</h2>
+<p>Each figure below measures something slightly different, so read the source before quoting it.</p>
+<div class="panel"><h4>Share of postings that mention AI</h4><div class="bars" id="market"></div>
+<p><small>Sources: <a href="https://ianslive.in/india-job-postings-remain-84-pc-above-pre-pandemic-levels-report--20260310141945">Indeed India, reported by IANS</a> · <a href="https://www.hiringlab.org/2026/01/22/january-labor-market-update-jobs-mentioning-ai-are-growing-amid-broader-hiring-weakness">Indeed Hiring Lab</a> · InterviewStack on <a href="https://interviewstack.io/blog/how-ai-is-changing-data-analyst-2026">Data Analyst</a> (English-language sample, 43% US; 27.5% named a generative AI tool or concept) and <a href="https://interviewstack.io/blog/how-ai-is-changing-business-intelligence-analyst-2026">BI Analyst</a> roles (AI agents appeared in 10.0%).</small></p></div>
+<div class="note"><strong>Important:</strong> a posting that <em>mentions</em> AI does not always <em>require</em> it. Some employers are only describing themselves.</div>
+<h3>Four roles side by side</h3>
+<div class="row" id="roleTabs" role="tablist" aria-label="Analyst roles"></div><div class="panel" id="role" role="tabpanel"></div>
+<h3>Three levels of AI skill</h3>
+<div class="ladder"><div><strong>Level 1, expected almost everywhere:</strong> using AI assistants, prompting for analytics, validating output, handling data responsibly.</div><div><strong>Level 2, common at mid level:</strong> AI inside BI tools and warehouses, text analytics, workflow automation, defining context for AI.</div><div><strong>Level 3, a differentiator:</strong> calling LLM APIs from Python, building agentic workflows, evaluating AI systems.</div></div>
+<p>AI fluency is often assumed rather than spelled out. A posting may never name ChatGPT and still expect you to work this way.</p>
+<div class="note"><strong>Do I need model training, vector databases or fine-tuning to get an analyst job?</strong><br>Generally no. These appear mostly in data scientist and AI engineer postings.</div>
+<div class="quiz" data-a="2"><h4>Quick check 4</h4><p>A posting reads: "Comfortable with AI tools. Ensures insights shared with leaders are accurate." What is it mainly asking for?</p>
+<button class="opt">A. Skill in fine-tuning a language model on the company's own data</button><div class="why">Fine-tuning is engineering work the posting never mentions.</div>
+<button class="opt">B. Deep knowledge of the menus and shortcuts of one specific chatbot</button><div class="why">No product is named.</div>
+<button class="opt">C. Using AI to work faster and checking the results before sharing</button><div class="why">Correct. The two sentences together ask for AI fluency along with verification.</div>
+<button class="opt">D. Replacing SQL queries and dashboards with prompts to a chatbot</button><div class="why">The core stack is still needed, not least to check what the AI produces.</div></div>
+</section>
+
+<section id="assistants">
+<h2>One question, one CSV, four AI assistants</h2>
+<p>It is Thursday. Meera gives Arjun's question to ChatGPT, Claude, Gemini and Microsoft Copilot, with the same file and the same words. You can do the same: <a href="#problem">download the file</a>, start a fresh chat in each (memory and custom instructions off), and paste this prompt unchanged. If a tool does not accept files on your plan, skip it.</p>
+<div class="panel"><pre id="prompt" style="white-space:pre-wrap">You are helping an EdTech company. The attached file has order data.
+
+Which course category made the most money last quarter (July to September 2026),
+how did it change compared with April to June 2026, and where should we put
+next quarter's marketing budget?
+
+Show your numbers and state every assumption you made.</pre><button id="copy">Copy prompt</button></div>
+<h3>Score the answers</h3>
+<div class="scroll"><table id="score"><tr><th>Check</th><th>ChatGPT</th><th>Claude</th><th>Gemini</th><th>Copilot</th></tr></table></div>
+<p>Decide which answer you would trust before opening the answer key.</p>
+<details><summary>Show the reference answer</summary>
+<div class="scroll"><table><caption>Duplicates removed, completed payments only</caption><tr><th>Category</th><th>Apr–Jun</th><th>Jul–Sep</th><th>Change</th></tr>
+<tr><td><strong>Data Analytics</strong></td><td>₹32,08,800</td><td><strong>₹33,93,600</strong></td><td>+5.8%</td></tr>
+<tr><td>Generative AI</td><td>₹16,05,000</td><td>₹30,39,000</td><td><strong>+89.3%</strong></td></tr>
+<tr><td>Full Stack</td><td>₹30,91,500</td><td>₹22,81,500</td><td>−26.2%</td></tr>
+<tr><td>Product Management</td><td>₹13,48,200</td><td>₹13,18,800</td><td>−2.2%</td></tr></table></div>
+<p><strong>Traps in the file:</strong> 30 duplicate rows; 120 refunded and 42 failed-payment rows alongside 838 completed; one city spelled two ways (Bangalore and Bengaluru); and a far higher refund rate in one category.</p>
+<div class="bars" id="refunds"></div>
+<p>A strong answer keeps "biggest" and "fastest growing" separate and raises the refunds before recommending any budget. Results differ between tools, plans and days. If every answer is right, try again without the last line of the prompt and compare.</p></details>
+<details class="code"><summary>See the Python</summary><pre><code>data = orders.drop_duplicates(subset=&quot;order_id&quot;)
+data = data[data.status == &quot;completed&quot;].copy()
+data[&quot;quarter&quot;] = data.order_date.dt.to_period(&quot;Q&quot;).astype(str)
+
+reference = data.pivot_table(index=&quot;category&quot;, columns=&quot;quarter&quot;, values=&quot;amount_inr&quot;, aggfunc=&quot;sum&quot;)
+reference[&quot;change_pct&quot;] = ((reference[&quot;2026Q3&quot;] / reference[&quot;2026Q2&quot;] - 1) * 100).round(1)
+reference.sort_values(&quot;2026Q3&quot;, ascending=False)</code></pre></details>
+<div class="quiz" data-a="3"><h4>Quick check 5</h4><p>An assistant runs code on Meera's file and reports total revenue. What should she still check before sending the figure to Arjun?</p>
+<button class="opt">A. Nothing, because running code guarantees that the total is correct</button><div class="why">Code follows the assumptions written into it, and those can be wrong.</div>
+<button class="opt">B. Only whether the additions inside the code are arithmetically right</button><div class="why">Arithmetic is the part least likely to fail when code does the adding.</div>
+<button class="opt">C. Only whether the summary is clearly written and free of any errors</button><div class="why">Clear writing says nothing about whether the number behind it is right.</div>
+<button class="opt">D. Which rows were counted, including duplicates and refunded orders</button><div class="why">Correct. A correct sum over duplicated or refunded orders still gives the wrong revenue.</div></div>
+</section>
+
+<section id="practice">
+<h2>Practice: decode job postings, then map yourself</h2>
+<p>Label every AI ask in these three postings using: <strong>AI fluency</strong>, <strong>Verification</strong>, <strong>Governed context</strong> (metric and data definitions), <strong>Automation</strong>, <strong>Measuring AI</strong>, <strong>Build skill</strong>.</p>
+<div id="posts"></div>
+<h3>Your skill gap list</h3>
+<p>Rate yourself: 0 is new to me, 1 is tried it, 2 is can do it at work. Anything below 2 goes on your list, weakest first.</p>
+<div class="scroll"><table id="rate"></table></div>
+<div class="panel"><h4>Your gaps</h4><div id="gaps" aria-live="polite"></div><button id="gapDl">Download my_skill_gap_list.csv</button></div>
+<h3>Your toolkit map</h3>
+<p>For each task, choose a tool category and note one thing you would check.</p>
+<div class="scroll"><table id="map" style="min-width:560px"><tr><th>My analyst task</th><th>Tool category</th><th>What I will verify</th></tr></table></div>
+<button id="mapDl">Download my toolkit map</button>
+</section>
+
+<section id="recap">
+<h2>Recap</h2>
+<p>It is Friday. Meera shows Arjun a short note:</p>
+<blockquote>Data Analytics earned the most last quarter. Generative AI is growing fastest, but about three in ten of its orders were refunded. I suggest we put the main budget behind Data Analytics, and find out why learners ask for refunds before spending more on Generative AI.</blockquote>
+<p>Arjun had expected to hear "Generative AI". He reads the note twice, moves the budget and asks her to look into the refunds next. Meera's first week ends with a decision made on numbers she had checked herself.</p>
+<div class="cards"><div class="card"><h4>Verify</h4>An LLM predicts plausible text one token at a time. Plausible is not true, so verify numbers, columns and reasons.</div><div class="card"><h4>Choose by task</h4>Pick the tool category from the task and where the data lives, not from whichever product is newest.</div><div class="card"><h4>Protect credibility</h4>Employers increasingly expect AI fluency. What protects you is checking the answer before anyone acts on it.</div></div>
+<div class="note"><strong>Try next:</strong> find one analyst job posting that interests you and label its AI asks the same way.<br><strong>Coming next: Prompts and Context Packs.</strong> An assistant has to guess what "money made" means. Next you will learn how to tell it, so it does not have to guess.</div>
+</section>
+</div></main>
+<footer>Generative AI for Data Analytics &amp; Automation: Class 1 (Post-Read)</footer>
+<script type="text/plain" id="csv">order_id,order_date,city,category,amount_inr,status
+ORD00001,2026-04-01,Bengaluru,Data Analytics,24000,completed
+ORD00002,2026-04-02,Delhi NCR,Full Stack,21600,completed
+ORD00003,2026-04-02,Pune,Full Stack,27000,completed
+ORD00004,2026-04-02,Bengaluru,Data Analytics,24000,completed
+ORD00005,2026-04-03,Bengaluru,Full Stack,27000,completed
+ORD00006,2026-04-03,Hyderabad,Product Management,21000,completed
+ORD00007,2026-04-03,Bengaluru,Data Analytics,24000,completed
+ORD00008,2026-04-04,Bangalore,Full Stack,27000,completed
+ORD00009,2026-04-04,Pune,Data Analytics,21600,completed
+ORD00010,2026-04-04,Bangalore,Generative AI,27000,completed
+ORD00011,2026-04-04,Hyderabad,Product Management,16800,completed
+ORD00012,2026-04-04,Bangalore,Generative AI,30000,refunded
+ORD00013,2026-04-05,Delhi NCR,Full Stack,27000,completed
+ORD00014,2026-04-05,Bengaluru,Data Analytics,24000,completed
+ORD00014,2026-04-05,Bengaluru,Data Analytics,24000,completed
+ORD00015,2026-04-05,Delhi NCR,Data Analytics,24000,completed
+ORD00016,2026-04-05,Bangalore,Data Analytics,24000,completed
+ORD00017,2026-04-06,Bengaluru,Data Analytics,21600,completed
+ORD00018,2026-04-06,Delhi NCR,Generative AI,30000,refunded
+ORD00019,2026-04-06,Pune,Data Analytics,21600,completed
+ORD00020,2026-04-06,Delhi NCR,Product Management,16800,completed
+ORD00021,2026-04-06,Bangalore,Data Analytics,24000,completed
+ORD00022,2026-04-07,Delhi NCR,Generative AI,27000,completed
+ORD00023,2026-04-07,Delhi NCR,Data Analytics,24000,completed
+ORD00024,2026-04-07,Pune,Data Analytics,19200,completed
+ORD00025,2026-04-07,Delhi NCR,Data Analytics,24000,completed
+ORD00025,2026-04-07,Delhi NCR,Data Analytics,24000,completed
+ORD00026,2026-04-07,Delhi NCR,Product Management,21000,completed
+ORD00026,2026-04-07,Delhi NCR,Product Management,21000,completed
+ORD00027,2026-04-08,Pune,Full Stack,27000,completed
+ORD00028,2026-04-08,Delhi NCR,Full Stack,24300,completed
+ORD00029,2026-04-08,Bengaluru,Product Management,21000,completed
+ORD00030,2026-04-08,Hyderabad,Data Analytics,19200,completed
+ORD00031,2026-04-09,Bangalore,Full Stack,21600,completed
+ORD00032,2026-04-09,Delhi NCR,Product Management,18900,completed
+ORD00033,2026-04-09,Bengaluru,Product Management,18900,completed
+ORD00034,2026-04-09,Bengaluru,Full Stack,24300,completed
+ORD00035,2026-04-10,Hyderabad,Full Stack,24300,completed
+ORD00036,2026-04-10,Delhi NCR,Data Analytics,19200,completed
+ORD00037,2026-04-10,Bengaluru,Product Management,18900,completed
+ORD00038,2026-04-10,Delhi NCR,Full Stack,24300,refunded
+ORD00039,2026-04-10,Delhi NCR,Product Management,18900,completed
+ORD00040,2026-04-11,Bengaluru,Product Management,21000,completed
+ORD00041,2026-04-11,Delhi NCR,Product Management,18900,completed
+ORD00042,2026-04-11,Bengaluru,Full Stack,24300,completed
+ORD00043,2026-04-11,Bengaluru,Data Analytics,24000,completed
+ORD00044,2026-04-11,Delhi NCR,Data Analytics,19200,completed
+ORD00045,2026-04-11,Delhi NCR,Full Stack,27000,completed
+ORD00046,2026-04-12,Bangalore,Data Analytics,21600,completed
+ORD00047,2026-04-12,Bengaluru,Data Analytics,21600,completed
+ORD00048,2026-04-12,Hyderabad,Full Stack,27000,completed
+ORD00049,2026-04-12,Bangalore,Full Stack,21600,completed
+ORD00050,2026-04-12,Pune,Generative AI,27000,refunded
+ORD00051,2026-04-12,Delhi NCR,Data Analytics,24000,completed
+ORD00052,2026-04-12,Pune,Generative AI,30000,refunded
+ORD00053,2026-04-12,Hyderabad,Product Management,21000,completed
+ORD00054,2026-04-13,Bengaluru,Generative AI,30000,refunded
+ORD00055,2026-04-13,Bangalore,Data Analytics,24000,completed
+ORD00056,2026-04-13,Hyderabad,Full Stack,27000,completed
+ORD00057,2026-04-14,Bangalore,Full Stack,27000,completed
+ORD00058,2026-04-14,Bengaluru,Product Management,18900,completed
+ORD00059,2026-04-14,Bengaluru,Full Stack,24300,completed
+ORD00060,2026-04-14,Pune,Full Stack,27000,completed
+ORD00061,2026-04-14,Bengaluru,Generative AI,27000,completed
+ORD00062,2026-04-15,Bengaluru,Full Stack,27000,completed
+ORD00063,2026-04-15,Delhi NCR,Full Stack,24300,completed
+ORD00064,2026-04-15,Hyderabad,Product Management,21000,payment_failed
+ORD00065,2026-04-15,Delhi NCR,Full Stack,27000,completed
+ORD00066,2026-04-15,Delhi NCR,Full Stack,24300,completed
+ORD00067,2026-04-16,Hyderabad,Full Stack,27000,completed
+ORD00068,2026-04-16,Hyderabad,Full Stack,24300,completed
+ORD00069,2026-04-16,Delhi NCR,Product Management,21000,payment_failed
+ORD00070,2026-04-16,Pune,Data Analytics,24000,completed
+ORD00071,2026-04-16,Hyderabad,Data Analytics,24000,payment_failed
+ORD00072,2026-04-16,Delhi NCR,Data Analytics,21600,completed
+ORD00073,2026-04-17,Hyderabad,Generative AI,30000,completed
+ORD00074,2026-04-17,Hyderabad,Product Management,16800,completed
+ORD00075,2026-04-17,Pune,Product Management,21000,completed
+ORD00076,2026-04-17,Pune,Full Stack,27000,completed
+ORD00077,2026-04-17,Bengaluru,Generative AI,27000,refunded
+ORD00078,2026-04-17,Hyderabad,Full Stack,24300,completed
+ORD00079,2026-04-18,Bengaluru,Product Management,18900,completed
+ORD00080,2026-04-18,Delhi NCR,Full Stack,27000,completed
+ORD00081,2026-04-18,Pune,Data Analytics,21600,completed
+ORD00082,2026-04-18,Bengaluru,Product Management,21000,completed
+ORD00083,2026-04-18,Pune,Generative AI,30000,refunded
+ORD00084,2026-04-18,Bengaluru,Product Management,21000,completed
+ORD00085,2026-04-18,Bengaluru,Product Management,16800,completed
+ORD00086,2026-04-18,Hyderabad,Generative AI,30000,completed
+ORD00087,2026-04-18,Bengaluru,Data Analytics,19200,completed
+ORD00088,2026-04-19,Hyderabad,Data Analytics,19200,completed
+ORD00089,2026-04-19,Pune,Product Management,21000,completed
+ORD00090,2026-04-19,Hyderabad,Data Analytics,21600,completed
+ORD00091,2026-04-19,Bengaluru,Generative AI,24000,completed
+ORD00092,2026-04-19,Delhi NCR,Product Management,21000,completed
+ORD00093,2026-04-19,Pune,Full Stack,27000,completed
+ORD00094,2026-04-19,Pune,Data Analytics,24000,completed
+ORD00095,2026-04-19,Delhi NCR,Generative AI,24000,completed
+ORD00096,2026-04-19,Bengaluru,Product Management,18900,completed
+ORD00097,2026-04-20,Delhi NCR,Full Stack,27000,completed
+ORD00098,2026-04-20,Hyderabad,Product Management,21000,completed
+ORD00099,2026-04-20,Hyderabad,Full Stack,27000,completed
+ORD00100,2026-04-20,Hyderabad,Generative AI,30000,completed
+ORD00101,2026-04-21,Delhi NCR,Product Management,18900,refunded
+ORD00102,2026-04-21,Bengaluru,Data Analytics,24000,completed
+ORD00103,2026-04-21,Bangalore,Full Stack,27000,completed
+ORD00104,2026-04-21,Bengaluru,Full Stack,24300,completed
+ORD00105,2026-04-21,Hyderabad,Generative AI,30000,completed
+ORD00106,2026-04-21,Delhi NCR,Full Stack,27000,completed
+ORD00107,2026-04-22,Delhi NCR,Generative AI,27000,completed
+ORD00108,2026-04-22,Pune,Product Management,18900,completed
+ORD00109,2026-04-22,Bengaluru,Data Analytics,24000,completed
+ORD00110,2026-04-22,Hyderabad,Data Analytics,21600,completed
+ORD00111,2026-04-22,Hyderabad,Full Stack,27000,completed
+ORD00111,2026-04-22,Hyderabad,Full Stack,27000,completed
+ORD00112,2026-04-22,Delhi NCR,Generative AI,30000,completed
+ORD00113,2026-04-22,Bengaluru,Product Management,16800,completed
+ORD00114,2026-04-23,Pune,Data Analytics,21600,completed
+ORD00115,2026-04-23,Bengaluru,Product Management,21000,refunded
+ORD00116,2026-04-24,Delhi NCR,Data Analytics,21600,completed
+ORD00117,2026-04-25,Pune,Full Stack,21600,completed
+ORD00118,2026-04-25,Hyderabad,Data Analytics,19200,completed
+ORD00119,2026-04-25,Bengaluru,Generative AI,24000,completed
+ORD00120,2026-04-26,Pune,Product Management,21000,completed
+ORD00121,2026-04-26,Pune,Data Analytics,21600,completed
+ORD00122,2026-04-26,Pune,Full Stack,24300,completed
+ORD00123,2026-04-26,Hyderabad,Data Analytics,21600,completed
+ORD00124,2026-04-26,Delhi NCR,Product Management,21000,completed
+ORD00125,2026-04-26,Bengaluru,Full Stack,27000,completed
+ORD00126,2026-04-26,Hyderabad,Generative AI,24000,completed
+ORD00127,2026-04-26,Hyderabad,Data Analytics,24000,completed
+ORD00128,2026-04-27,Delhi NCR,Generative AI,30000,completed
+ORD00129,2026-04-27,Hyderabad,Data Analytics,24000,completed
+ORD00130,2026-04-27,Pune,Product Management,21000,completed
+ORD00131,2026-04-28,Delhi NCR,Product Management,21000,completed
+ORD00132,2026-04-28,Hyderabad,Full Stack,27000,completed
+ORD00133,2026-04-28,Hyderabad,Product Management,21000,completed
+ORD00134,2026-04-28,Hyderabad,Full Stack,27000,completed
+ORD00135,2026-04-28,Bangalore,Data Analytics,24000,completed
+ORD00136,2026-04-29,Bangalore,Product Management,18900,completed
+ORD00137,2026-04-29,Pune,Data Analytics,21600,completed
+ORD00138,2026-04-29,Hyderabad,Data Analytics,24000,completed
+ORD00139,2026-04-29,Hyderabad,Full Stack,24300,completed
+ORD00140,2026-04-29,Pune,Data Analytics,24000,completed
+ORD00141,2026-04-30,Bengaluru,Full Stack,27000,completed
+ORD00142,2026-04-30,Bangalore,Data Analytics,24000,completed
+ORD00143,2026-04-30,Pune,Full Stack,27000,completed
+ORD00144,2026-05-01,Pune,Generative AI,27000,completed
+ORD00145,2026-05-02,Delhi NCR,Full Stack,24300,payment_failed
+ORD00146,2026-05-02,Bangalore,Generative AI,30000,refunded
+ORD00147,2026-05-02,Bengaluru,Full Stack,27000,completed
+ORD00147,2026-05-02,Bengaluru,Full Stack,27000,completed
+ORD00148,2026-05-02,Bengaluru,Product Management,21000,refunded
+ORD00149,2026-05-02,Delhi NCR,Full Stack,27000,completed
+ORD00150,2026-05-03,Delhi NCR,Full Stack,27000,completed
+ORD00151,2026-05-03,Pune,Data Analytics,24000,completed
+ORD00152,2026-05-03,Delhi NCR,Data Analytics,19200,completed
+ORD00153,2026-05-03,Pune,Product Management,18900,completed
+ORD00154,2026-05-03,Hyderabad,Data Analytics,21600,completed
+ORD00155,2026-05-03,Delhi NCR,Product Management,21000,completed
+ORD00156,2026-05-03,Bengaluru,Full Stack,24300,completed
+ORD00157,2026-05-04,Delhi NCR,Product Management,16800,completed
+ORD00158,2026-05-04,Delhi NCR,Full Stack,27000,completed
+ORD00159,2026-05-04,Bangalore,Generative AI,27000,completed
+ORD00160,2026-05-04,Hyderabad,Generative AI,30000,refunded
+ORD00161,2026-05-04,Bengaluru,Data Analytics,24000,completed
+ORD00162,2026-05-04,Bengaluru,Data Analytics,24000,completed
+ORD00163,2026-05-04,Bengaluru,Full Stack,27000,completed
+ORD00164,2026-05-04,Bengaluru,Data Analytics,24000,refunded
+ORD00165,2026-05-05,Pune,Data Analytics,19200,completed
+ORD00166,2026-05-05,Hyderabad,Data Analytics,19200,completed
+ORD00167,2026-05-05,Delhi NCR,Generative AI,30000,completed
+ORD00168,2026-05-05,Bengaluru,Product Management,21000,completed
+ORD00169,2026-05-05,Delhi NCR,Product Management,21000,completed
+ORD00169,2026-05-05,Delhi NCR,Product Management,21000,completed
+ORD00170,2026-05-06,Bangalore,Data Analytics,21600,completed
+ORD00171,2026-05-06,Bengaluru,Full Stack,24300,completed
+ORD00172,2026-05-06,Delhi NCR,Generative AI,27000,completed
+ORD00172,2026-05-06,Delhi NCR,Generative AI,27000,completed
+ORD00173,2026-05-06,Hyderabad,Product Management,18900,completed
+ORD00174,2026-05-06,Pune,Generative AI,27000,completed
+ORD00175,2026-05-06,Pune,Data Analytics,21600,completed
+ORD00176,2026-05-06,Bangalore,Full Stack,21600,completed
+ORD00177,2026-05-06,Bengaluru,Data Analytics,24000,completed
+ORD00178,2026-05-07,Bengaluru,Full Stack,24300,completed
+ORD00179,2026-05-07,Delhi NCR,Product Management,21000,completed
+ORD00180,2026-05-08,Bengaluru,Full Stack,27000,completed
+ORD00181,2026-05-08,Bangalore,Data Analytics,19200,completed
+ORD00182,2026-05-08,Bengaluru,Full Stack,27000,completed
+ORD00183,2026-05-09,Hyderabad,Full Stack,21600,completed
+ORD00184,2026-05-09,Pune,Data Analytics,24000,completed
+ORD00185,2026-05-09,Delhi NCR,Full Stack,27000,completed
+ORD00186,2026-05-09,Pune,Data Analytics,21600,completed
+ORD00187,2026-05-09,Bengaluru,Product Management,18900,completed
+ORD00188,2026-05-10,Delhi NCR,Data Analytics,24000,completed
+ORD00189,2026-05-10,Pune,Generative AI,24000,refunded
+ORD00190,2026-05-10,Hyderabad,Full Stack,27000,completed
+ORD00191,2026-05-10,Delhi NCR,Data Analytics,19200,completed
+ORD00192,2026-05-10,Pune,Data Analytics,19200,completed
+ORD00193,2026-05-10,Hyderabad,Generative AI,24000,completed
+ORD00194,2026-05-10,Pune,Full Stack,24300,payment_failed
+ORD00195,2026-05-10,Delhi NCR,Full Stack,24300,completed
+ORD00196,2026-05-10,Bengaluru,Full Stack,24300,payment_failed
+ORD00197,2026-05-10,Delhi NCR,Full Stack,24300,completed
+ORD00198,2026-05-11,Hyderabad,Full Stack,24300,completed
+ORD00199,2026-05-11,Hyderabad,Generative AI,30000,completed
+ORD00200,2026-05-11,Delhi NCR,Full Stack,27000,completed
+ORD00201,2026-05-11,Delhi NCR,Full Stack,27000,completed
+ORD00202,2026-05-11,Pune,Full Stack,27000,completed
+ORD00203,2026-05-12,Bangalore,Data Analytics,24000,completed
+ORD00204,2026-05-12,Hyderabad,Full Stack,24300,completed
+ORD00205,2026-05-12,Bengaluru,Data Analytics,24000,completed
+ORD00206,2026-05-12,Delhi NCR,Generative AI,30000,refunded
+ORD00207,2026-05-12,Delhi NCR,Product Management,21000,completed
+ORD00208,2026-05-12,Bengaluru,Full Stack,27000,completed
+ORD00209,2026-05-13,Pune,Product Management,18900,completed
+ORD00210,2026-05-13,Bangalore,Generative AI,30000,completed
+ORD00211,2026-05-13,Pune,Data Analytics,24000,completed
+ORD00212,2026-05-13,Hyderabad,Full Stack,27000,completed
+ORD00213,2026-05-13,Bengaluru,Data Analytics,21600,completed
+ORD00214,2026-05-13,Bangalore,Data Analytics,19200,refunded
+ORD00215,2026-05-13,Bangalore,Full Stack,27000,completed
+ORD00216,2026-05-14,Bengaluru,Full Stack,27000,completed
+ORD00217,2026-05-14,Delhi NCR,Product Management,18900,completed
+ORD00218,2026-05-14,Bengaluru,Generative AI,30000,completed
+ORD00219,2026-05-14,Bengaluru,Data Analytics,24000,completed
+ORD00220,2026-05-14,Pune,Full Stack,24300,completed
+ORD00221,2026-05-14,Bengaluru,Data Analytics,21600,completed
+ORD00222,2026-05-14,Pune,Generative AI,30000,completed
+ORD00223,2026-05-15,Hyderabad,Data Analytics,21600,refunded
+ORD00224,2026-05-15,Hyderabad,Data Analytics,21600,completed
+ORD00225,2026-05-15,Hyderabad,Generative AI,24000,refunded
+ORD00226,2026-05-15,Delhi NCR,Data Analytics,24000,completed
+ORD00227,2026-05-15,Hyderabad,Full Stack,24300,completed
+ORD00228,2026-05-15,Hyderabad,Product Management,21000,payment_failed
+ORD00229,2026-05-16,Bengaluru,Data Analytics,19200,completed
+ORD00229,2026-05-16,Bengaluru,Data Analytics,19200,completed
+ORD00230,2026-05-16,Hyderabad,Generative AI,27000,completed
+ORD00231,2026-05-16,Pune,Data Analytics,21600,completed
+ORD00232,2026-05-17,Bengaluru,Generative AI,27000,completed
+ORD00233,2026-05-17,Bangalore,Generative AI,30000,completed
+ORD00234,2026-05-17,Bengaluru,Data Analytics,24000,completed
+ORD00235,2026-05-17,Pune,Data Analytics,24000,completed
+ORD00236,2026-05-17,Hyderabad,Full Stack,27000,refunded
+ORD00237,2026-05-17,Hyderabad,Product Management,21000,completed
+ORD00238,2026-05-17,Hyderabad,Full Stack,24300,completed
+ORD00239,2026-05-17,Bengaluru,Generative AI,30000,completed
+ORD00240,2026-05-18,Delhi NCR,Product Management,21000,completed
+ORD00241,2026-05-18,Bangalore,Data Analytics,19200,completed
+ORD00242,2026-05-18,Bangalore,Product Management,21000,completed
+ORD00243,2026-05-18,Pune,Generative AI,30000,completed
+ORD00244,2026-05-19,Pune,Full Stack,27000,completed
+ORD00245,2026-05-19,Pune,Data Analytics,19200,completed
+ORD00246,2026-05-19,Pune,Full Stack,27000,refunded
+ORD00247,2026-05-19,Pune,Generative AI,30000,payment_failed
+ORD00248,2026-05-19,Bengaluru,Generative AI,24000,refunded
+ORD00249,2026-05-19,Pune,Generative AI,27000,completed
+ORD00250,2026-05-20,Delhi NCR,Generative AI,30000,completed
+ORD00251,2026-05-20,Hyderabad,Full Stack,27000,completed
+ORD00252,2026-05-20,Delhi NCR,Full Stack,24300,completed
+ORD00253,2026-05-20,Delhi NCR,Data Analytics,21600,completed
+ORD00254,2026-05-20,Hyderabad,Product Management,18900,completed
+ORD00255,2026-05-20,Delhi NCR,Data Analytics,24000,completed
+ORD00256,2026-05-21,Bangalore,Generative AI,24000,completed
+ORD00257,2026-05-21,Pune,Full Stack,21600,completed
+ORD00258,2026-05-22,Delhi NCR,Generative AI,30000,completed
+ORD00259,2026-05-22,Delhi NCR,Data Analytics,19200,completed
+ORD00260,2026-05-22,Bengaluru,Data Analytics,19200,completed
+ORD00261,2026-05-22,Bengaluru,Full Stack,27000,completed
+ORD00262,2026-05-22,Pune,Data Analytics,24000,completed
+ORD00263,2026-05-22,Pune,Data Analytics,24000,refunded
+ORD00264,2026-05-23,Hyderabad,Product Management,21000,completed
+ORD00265,2026-05-23,Delhi NCR,Data Analytics,19200,completed
+ORD00266,2026-05-23,Delhi NCR,Data Analytics,21600,completed
+ORD00267,2026-05-23,Pune,Data Analytics,24000,completed
+ORD00268,2026-05-23,Bangalore,Data Analytics,24000,completed
+ORD00269,2026-05-24,Bengaluru,Data Analytics,24000,completed
+ORD00270,2026-05-24,Bengaluru,Full Stack,21600,completed
+ORD00271,2026-05-24,Hyderabad,Full Stack,24300,completed
+ORD00272,2026-05-25,Pune,Generative AI,30000,completed
+ORD00272,2026-05-25,Pune,Generative AI,30000,completed
+ORD00273,2026-05-25,Bengaluru,Data Analytics,24000,completed
+ORD00274,2026-05-25,Pune,Data Analytics,24000,completed
+ORD00275,2026-05-26,Delhi NCR,Data Analytics,24000,completed
+ORD00276,2026-05-26,Pune,Data Analytics,21600,completed
+ORD00277,2026-05-26,Hyderabad,Data Analytics,19200,completed
+ORD00278,2026-05-27,Pune,Data Analytics,19200,completed
+ORD00279,2026-05-27,Pune,Data Analytics,19200,completed
+ORD00280,2026-05-27,Pune,Full Stack,24300,completed
+ORD00281,2026-05-27,Pune,Product Management,18900,completed
+ORD00282,2026-05-27,Delhi NCR,Data Analytics,24000,completed
+ORD00283,2026-05-27,Hyderabad,Data Analytics,24000,completed
+ORD00284,2026-05-27,Delhi NCR,Data Analytics,19200,completed
+ORD00285,2026-05-27,Bangalore,Data Analytics,19200,completed
+ORD00286,2026-05-27,Pune,Data Analytics,19200,completed
+ORD00287,2026-05-28,Pune,Full Stack,27000,payment_failed
+ORD00288,2026-05-28,Pune,Full Stack,21600,completed
+ORD00289,2026-05-28,Pune,Full Stack,21600,completed
+ORD00290,2026-05-28,Pune,Data Analytics,19200,completed
+ORD00291,2026-05-28,Pune,Data Analytics,24000,completed
+ORD00292,2026-05-28,Bangalore,Product Management,21000,completed
+ORD00293,2026-05-29,Bengaluru,Product Management,21000,completed
+ORD00294,2026-05-29,Bangalore,Full Stack,24300,refunded
+ORD00295,2026-05-29,Bengaluru,Data Analytics,19200,payment_failed
+ORD00296,2026-05-29,Delhi NCR,Data Analytics,24000,completed
+ORD00297,2026-05-29,Pune,Generative AI,27000,completed
+ORD00298,2026-05-30,Bengaluru,Full Stack,24300,completed
+ORD00299,2026-05-30,Hyderabad,Data Analytics,19200,completed
+ORD00300,2026-05-30,Pune,Data Analytics,24000,completed
+ORD00300,2026-05-30,Pune,Data Analytics,24000,completed
+ORD00301,2026-05-31,Bengaluru,Generative AI,30000,completed
+ORD00302,2026-05-31,Hyderabad,Data Analytics,19200,completed
+ORD00303,2026-05-31,Delhi NCR,Full Stack,21600,completed
+ORD00304,2026-05-31,Bengaluru,Generative AI,27000,completed
+ORD00305,2026-05-31,Pune,Full Stack,27000,completed
+ORD00306,2026-06-01,Bangalore,Data Analytics,24000,completed
+ORD00307,2026-06-01,Bengaluru,Generative AI,30000,completed
+ORD00308,2026-06-01,Delhi NCR,Full Stack,24300,completed
+ORD00309,2026-06-02,Delhi NCR,Data Analytics,19200,completed
+ORD00310,2026-06-03,Bengaluru,Product Management,21000,completed
+ORD00311,2026-06-04,Bangalore,Data Analytics,21600,completed
+ORD00312,2026-06-04,Bangalore,Full Stack,21600,completed
+ORD00313,2026-06-04,Hyderabad,Full Stack,24300,completed
+ORD00314,2026-06-04,Bengaluru,Full Stack,27000,completed
+ORD00315,2026-06-04,Pune,Data Analytics,24000,completed
+ORD00316,2026-06-04,Delhi NCR,Data Analytics,21600,completed
+ORD00317,2026-06-04,Bangalore,Generative AI,30000,completed
+ORD00318,2026-06-04,Hyderabad,Product Management,18900,refunded
+ORD00319,2026-06-04,Pune,Full Stack,24300,completed
+ORD00320,2026-06-04,Bengaluru,Data Analytics,21600,completed
+ORD00321,2026-06-05,Delhi NCR,Data Analytics,21600,completed
+ORD00322,2026-06-05,Hyderabad,Product Management,21000,completed
+ORD00323,2026-06-05,Delhi NCR,Full Stack,24300,completed
+ORD00324,2026-06-05,Delhi NCR,Data Analytics,24000,completed
+ORD00325,2026-06-05,Bangalore,Full Stack,27000,completed
+ORD00326,2026-06-05,Hyderabad,Data Analytics,19200,completed
+ORD00327,2026-06-05,Pune,Full Stack,21600,completed
+ORD00328,2026-06-05,Bangalore,Full Stack,24300,completed
+ORD00328,2026-06-05,Bangalore,Full Stack,24300,completed
+ORD00329,2026-06-05,Bangalore,Generative AI,24000,completed
+ORD00330,2026-06-06,Hyderabad,Full Stack,27000,completed
+ORD00331,2026-06-06,Pune,Product Management,18900,completed
+ORD00332,2026-06-06,Bangalore,Product Management,21000,completed
+ORD00333,2026-06-06,Bangalore,Data Analytics,21600,completed
+ORD00334,2026-06-07,Bangalore,Product Management,18900,payment_failed
+ORD00335,2026-06-07,Delhi NCR,Generative AI,30000,completed
+ORD00336,2026-06-08,Delhi NCR,Data Analytics,24000,completed
+ORD00337,2026-06-08,Delhi NCR,Generative AI,30000,completed
+ORD00338,2026-06-08,Bangalore,Generative AI,24000,completed
+ORD00339,2026-06-08,Pune,Full Stack,21600,completed
+ORD00340,2026-06-08,Delhi NCR,Data Analytics,24000,completed
+ORD00341,2026-06-09,Hyderabad,Data Analytics,24000,completed
+ORD00342,2026-06-09,Bengaluru,Full Stack,21600,completed
+ORD00343,2026-06-09,Pune,Product Management,21000,completed
+ORD00344,2026-06-09,Bangalore,Full Stack,24300,completed
+ORD00345,2026-06-09,Delhi NCR,Full Stack,27000,completed
+ORD00346,2026-06-09,Hyderabad,Generative AI,30000,completed
+ORD00347,2026-06-09,Hyderabad,Data Analytics,24000,completed
+ORD00348,2026-06-09,Hyderabad,Data Analytics,21600,completed
+ORD00349,2026-06-10,Delhi NCR,Full Stack,27000,completed
+ORD00350,2026-06-10,Delhi NCR,Product Management,18900,completed
+ORD00351,2026-06-10,Pune,Full Stack,27000,completed
+ORD00352,2026-06-10,Hyderabad,Generative AI,27000,refunded
+ORD00353,2026-06-11,Bengaluru,Data Analytics,21600,completed
+ORD00354,2026-06-11,Delhi NCR,Generative AI,30000,completed
+ORD00355,2026-06-11,Hyderabad,Generative AI,30000,refunded
+ORD00356,2026-06-11,Bangalore,Full Stack,27000,completed
+ORD00357,2026-06-12,Delhi NCR,Product Management,21000,payment_failed
+ORD00358,2026-06-12,Delhi NCR,Generative AI,24000,refunded
+ORD00359,2026-06-12,Bangalore,Data Analytics,21600,completed
+ORD00360,2026-06-12,Delhi NCR,Data Analytics,21600,completed
+ORD00361,2026-06-12,Bangalore,Data Analytics,24000,payment_failed
+ORD00362,2026-06-12,Bengaluru,Full Stack,24300,completed
+ORD00363,2026-06-12,Bengaluru,Product Management,18900,completed
+ORD00364,2026-06-12,Pune,Product Management,16800,completed
+ORD00365,2026-06-13,Bangalore,Data Analytics,24000,completed
+ORD00366,2026-06-13,Delhi NCR,Data Analytics,21600,completed
+ORD00367,2026-06-13,Bengaluru,Product Management,18900,completed
+ORD00368,2026-06-13,Pune,Full Stack,24300,completed
+ORD00369,2026-06-13,Bengaluru,Data Analytics,19200,completed
+ORD00370,2026-06-14,Hyderabad,Product Management,18900,completed
+ORD00371,2026-06-14,Pune,Generative AI,30000,refunded
+ORD00372,2026-06-14,Pune,Full Stack,21600,completed
+ORD00373,2026-06-14,Hyderabad,Data Analytics,19200,completed
+ORD00374,2026-06-14,Bangalore,Data Analytics,24000,completed
+ORD00375,2026-06-15,Hyderabad,Data Analytics,24000,completed
+ORD00376,2026-06-15,Bengaluru,Data Analytics,19200,completed
+ORD00377,2026-06-15,Delhi NCR,Generative AI,24000,completed
+ORD00378,2026-06-15,Hyderabad,Full Stack,21600,completed
+ORD00379,2026-06-15,Bengaluru,Full Stack,21600,completed
+ORD00380,2026-06-16,Hyderabad,Data Analytics,21600,completed
+ORD00381,2026-06-16,Delhi NCR,Generative AI,27000,payment_failed
+ORD00382,2026-06-16,Bengaluru,Full Stack,24300,payment_failed
+ORD00383,2026-06-16,Bengaluru,Full Stack,27000,completed
+ORD00384,2026-06-16,Delhi NCR,Full Stack,27000,completed
+ORD00385,2026-06-17,Hyderabad,Data Analytics,24000,completed
+ORD00386,2026-06-17,Pune,Product Management,21000,completed
+ORD00387,2026-06-18,Bangalore,Full Stack,27000,completed
+ORD00388,2026-06-18,Hyderabad,Generative AI,27000,completed
+ORD00389,2026-06-18,Hyderabad,Product Management,21000,completed
+ORD00390,2026-06-18,Delhi NCR,Data Analytics,24000,refunded
+ORD00391,2026-06-18,Hyderabad,Data Analytics,21600,completed
+ORD00392,2026-06-18,Bengaluru,Data Analytics,24000,completed
+ORD00393,2026-06-18,Bangalore,Generative AI,27000,refunded
+ORD00394,2026-06-19,Pune,Generative AI,27000,payment_failed
+ORD00395,2026-06-19,Delhi NCR,Product Management,18900,completed
+ORD00396,2026-06-19,Hyderabad,Full Stack,24300,completed
+ORD00397,2026-06-19,Pune,Generative AI,30000,completed
+ORD00398,2026-06-20,Delhi NCR,Full Stack,21600,completed
+ORD00399,2026-06-20,Bangalore,Full Stack,27000,completed
+ORD00400,2026-06-20,Hyderabad,Full Stack,27000,completed
+ORD00401,2026-06-20,Delhi NCR,Generative AI,30000,completed
+ORD00402,2026-06-21,Pune,Data Analytics,19200,refunded
+ORD00403,2026-06-21,Hyderabad,Generative AI,30000,completed
+ORD00404,2026-06-21,Bangalore,Data Analytics,24000,refunded
+ORD00404,2026-06-21,Bangalore,Data Analytics,24000,refunded
+ORD00405,2026-06-21,Delhi NCR,Generative AI,30000,completed
+ORD00406,2026-06-22,Hyderabad,Generative AI,30000,refunded
+ORD00407,2026-06-22,Bangalore,Full Stack,21600,completed
+ORD00408,2026-06-22,Hyderabad,Data Analytics,24000,completed
+ORD00409,2026-06-22,Bangalore,Data Analytics,21600,refunded
+ORD00410,2026-06-22,Bengaluru,Data Analytics,24000,completed
+ORD00411,2026-06-22,Delhi NCR,Product Management,21000,completed
+ORD00412,2026-06-23,Bengaluru,Product Management,21000,completed
+ORD00413,2026-06-23,Bangalore,Full Stack,27000,completed
+ORD00414,2026-06-23,Delhi NCR,Data Analytics,24000,completed
+ORD00415,2026-06-23,Bengaluru,Data Analytics,19200,refunded
+ORD00416,2026-06-24,Delhi NCR,Product Management,18900,completed
+ORD00417,2026-06-24,Bangalore,Generative AI,30000,completed
+ORD00418,2026-06-24,Bengaluru,Generative AI,27000,completed
+ORD00419,2026-06-24,Delhi NCR,Product Management,18900,refunded
+ORD00420,2026-06-24,Bangalore,Data Analytics,21600,completed
+ORD00421,2026-06-25,Hyderabad,Data Analytics,21600,completed
+ORD00422,2026-06-25,Bangalore,Generative AI,27000,completed
+ORD00423,2026-06-25,Delhi NCR,Data Analytics,19200,completed
+ORD00424,2026-06-25,Pune,Full Stack,21600,completed
+ORD00425,2026-06-25,Hyderabad,Generative AI,30000,refunded
+ORD00426,2026-06-25,Hyderabad,Full Stack,21600,completed
+ORD00427,2026-06-25,Delhi NCR,Product Management,21000,completed
+ORD00428,2026-06-26,Bengaluru,Data Analytics,19200,completed
+ORD00429,2026-06-26,Delhi NCR,Data Analytics,24000,completed
+ORD00430,2026-06-26,Bangalore,Full Stack,27000,completed
+ORD00431,2026-06-27,Bengaluru,Generative AI,24000,refunded
+ORD00432,2026-06-27,Hyderabad,Product Management,21000,completed
+ORD00433,2026-06-27,Bangalore,Full Stack,27000,completed
+ORD00434,2026-06-27,Pune,Full Stack,24300,completed
+ORD00435,2026-06-27,Hyderabad,Generative AI,30000,completed
+ORD00436,2026-06-27,Bengaluru,Full Stack,27000,payment_failed
+ORD00437,2026-06-28,Hyderabad,Data Analytics,21600,completed
+ORD00438,2026-06-28,Bangalore,Data Analytics,24000,completed
+ORD00439,2026-06-28,Pune,Full Stack,27000,completed
+ORD00440,2026-06-28,Delhi NCR,Generative AI,27000,completed
+ORD00441,2026-06-28,Pune,Generative AI,30000,completed
+ORD00442,2026-06-28,Hyderabad,Full Stack,21600,completed
+ORD00443,2026-06-28,Hyderabad,Data Analytics,19200,completed
+ORD00444,2026-06-29,Hyderabad,Full Stack,21600,completed
+ORD00445,2026-06-30,Hyderabad,Data Analytics,21600,completed
+ORD00446,2026-06-30,Bangalore,Data Analytics,24000,completed
+ORD00447,2026-06-30,Hyderabad,Full Stack,24300,completed
+ORD00448,2026-06-30,Hyderabad,Full Stack,24300,payment_failed
+ORD00449,2026-06-30,Bangalore,Data Analytics,24000,completed
+ORD00450,2026-06-30,Hyderabad,Data Analytics,24000,completed
+ORD00451,2026-07-01,Delhi NCR,Product Management,18900,completed
+ORD00452,2026-07-01,Bangalore,Full Stack,21600,completed
+ORD00453,2026-07-01,Delhi NCR,Generative AI,30000,completed
+ORD00454,2026-07-01,Hyderabad,Data Analytics,19200,completed
+ORD00455,2026-07-02,Delhi NCR,Data Analytics,24000,completed
+ORD00456,2026-07-02,Delhi NCR,Data Analytics,21600,completed
+ORD00457,2026-07-02,Hyderabad,Generative AI,27000,completed
+ORD00458,2026-07-02,Delhi NCR,Full Stack,21600,completed
+ORD00459,2026-07-02,Bengaluru,Product Management,21000,completed
+ORD00460,2026-07-02,Hyderabad,Data Analytics,24000,completed
+ORD00461,2026-07-02,Pune,Data Analytics,19200,completed
+ORD00462,2026-07-03,Bengaluru,Full Stack,27000,refunded
+ORD00463,2026-07-03,Delhi NCR,Product Management,18900,completed
+ORD00464,2026-07-03,Hyderabad,Generative AI,24000,completed
+ORD00465,2026-07-03,Pune,Product Management,21000,completed
+ORD00466,2026-07-03,Bengaluru,Data Analytics,24000,completed
+ORD00467,2026-07-04,Bengaluru,Product Management,16800,completed
+ORD00468,2026-07-04,Bangalore,Data Analytics,19200,completed
+ORD00469,2026-07-04,Bengaluru,Generative AI,30000,completed
+ORD00470,2026-07-04,Delhi NCR,Data Analytics,19200,completed
+ORD00471,2026-07-04,Bengaluru,Generative AI,24000,completed
+ORD00472,2026-07-05,Delhi NCR,Product Management,18900,completed
+ORD00473,2026-07-05,Hyderabad,Data Analytics,24000,refunded
+ORD00474,2026-07-05,Bengaluru,Product Management,21000,refunded
+ORD00475,2026-07-05,Bengaluru,Full Stack,27000,completed
+ORD00476,2026-07-05,Hyderabad,Generative AI,30000,completed
+ORD00477,2026-07-06,Hyderabad,Generative AI,30000,completed
+ORD00478,2026-07-06,Bangalore,Generative AI,24000,refunded
+ORD00479,2026-07-06,Delhi NCR,Data Analytics,24000,payment_failed
+ORD00480,2026-07-06,Hyderabad,Data Analytics,24000,completed
+ORD00481,2026-07-06,Bengaluru,Generative AI,27000,refunded
+ORD00482,2026-07-06,Hyderabad,Data Analytics,24000,completed
+ORD00483,2026-07-06,Pune,Data Analytics,24000,completed
+ORD00484,2026-07-07,Bangalore,Data Analytics,19200,completed
+ORD00485,2026-07-07,Hyderabad,Generative AI,30000,completed
+ORD00486,2026-07-08,Delhi NCR,Full Stack,24300,completed
+ORD00487,2026-07-08,Delhi NCR,Data Analytics,21600,refunded
+ORD00488,2026-07-08,Pune,Generative AI,30000,refunded
+ORD00489,2026-07-08,Hyderabad,Data Analytics,24000,completed
+ORD00490,2026-07-08,Pune,Generative AI,27000,completed
+ORD00491,2026-07-08,Delhi NCR,Data Analytics,19200,completed
+ORD00492,2026-07-08,Bangalore,Product Management,21000,refunded
+ORD00493,2026-07-08,Pune,Full Stack,24300,completed
+ORD00494,2026-07-08,Pune,Generative AI,24000,completed
+ORD00494,2026-07-08,Pune,Generative AI,24000,completed
+ORD00495,2026-07-09,Pune,Full Stack,27000,completed
+ORD00496,2026-07-09,Bangalore,Full Stack,27000,completed
+ORD00497,2026-07-09,Delhi NCR,Data Analytics,21600,completed
+ORD00498,2026-07-09,Bengaluru,Full Stack,27000,completed
+ORD00499,2026-07-09,Hyderabad,Full Stack,24300,completed
+ORD00499,2026-07-09,Hyderabad,Full Stack,24300,completed
+ORD00500,2026-07-09,Delhi NCR,Data Analytics,21600,completed
+ORD00501,2026-07-10,Delhi NCR,Generative AI,27000,completed
+ORD00502,2026-07-10,Bengaluru,Data Analytics,24000,payment_failed
+ORD00503,2026-07-10,Pune,Generative AI,24000,refunded
+ORD00504,2026-07-10,Hyderabad,Data Analytics,24000,payment_failed
+ORD00505,2026-07-10,Hyderabad,Data Analytics,19200,completed
+ORD00506,2026-07-10,Hyderabad,Generative AI,30000,payment_failed
+ORD00507,2026-07-11,Bangalore,Data Analytics,24000,completed
+ORD00508,2026-07-11,Hyderabad,Full Stack,27000,completed
+ORD00509,2026-07-11,Hyderabad,Generative AI,27000,completed
+ORD00510,2026-07-11,Bangalore,Generative AI,30000,completed
+ORD00511,2026-07-12,Hyderabad,Full Stack,27000,completed
+ORD00512,2026-07-12,Delhi NCR,Full Stack,27000,completed
+ORD00513,2026-07-12,Bangalore,Data Analytics,19200,completed
+ORD00514,2026-07-12,Bengaluru,Data Analytics,24000,completed
+ORD00515,2026-07-13,Bengaluru,Generative AI,24000,completed
+ORD00516,2026-07-13,Hyderabad,Generative AI,24000,completed
+ORD00517,2026-07-14,Delhi NCR,Generative AI,24000,refunded
+ORD00518,2026-07-14,Delhi NCR,Data Analytics,19200,completed
+ORD00519,2026-07-14,Delhi NCR,Full Stack,24300,completed
+ORD00520,2026-07-14,Hyderabad,Data Analytics,24000,completed
+ORD00521,2026-07-14,Bengaluru,Generative AI,27000,refunded
+ORD00522,2026-07-14,Delhi NCR,Data Analytics,24000,completed
+ORD00523,2026-07-15,Hyderabad,Full Stack,24300,payment_failed
+ORD00524,2026-07-15,Bangalore,Data Analytics,24000,completed
+ORD00525,2026-07-15,Bengaluru,Data Analytics,24000,completed
+ORD00526,2026-07-15,Delhi NCR,Full Stack,27000,completed
+ORD00527,2026-07-15,Hyderabad,Generative AI,24000,completed
+ORD00528,2026-07-15,Delhi NCR,Data Analytics,24000,payment_failed
+ORD00529,2026-07-16,Bangalore,Data Analytics,21600,completed
+ORD00530,2026-07-16,Hyderabad,Product Management,18900,completed
+ORD00531,2026-07-16,Bangalore,Generative AI,24000,payment_failed
+ORD00532,2026-07-16,Hyderabad,Data Analytics,24000,completed
+ORD00533,2026-07-17,Hyderabad,Product Management,21000,completed
+ORD00534,2026-07-17,Pune,Data Analytics,24000,payment_failed
+ORD00535,2026-07-17,Pune,Data Analytics,24000,refunded
+ORD00536,2026-07-17,Pune,Full Stack,27000,completed
+ORD00537,2026-07-18,Bengaluru,Full Stack,24300,completed
+ORD00538,2026-07-18,Hyderabad,Generative AI,27000,completed
+ORD00539,2026-07-18,Hyderabad,Data Analytics,21600,completed
+ORD00540,2026-07-19,Hyderabad,Full Stack,24300,completed
+ORD00541,2026-07-19,Hyderabad,Data Analytics,21600,completed
+ORD00542,2026-07-19,Delhi NCR,Generative AI,30000,completed
+ORD00543,2026-07-19,Pune,Generative AI,30000,completed
+ORD00543,2026-07-19,Pune,Generative AI,30000,completed
+ORD00544,2026-07-19,Bangalore,Product Management,21000,completed
+ORD00545,2026-07-20,Hyderabad,Generative AI,27000,refunded
+ORD00546,2026-07-20,Delhi NCR,Full Stack,27000,completed
+ORD00547,2026-07-20,Bengaluru,Data Analytics,24000,completed
+ORD00548,2026-07-20,Bengaluru,Generative AI,24000,completed
+ORD00549,2026-07-20,Delhi NCR,Product Management,18900,refunded
+ORD00550,2026-07-20,Delhi NCR,Data Analytics,24000,completed
+ORD00551,2026-07-20,Hyderabad,Data Analytics,19200,completed
+ORD00552,2026-07-20,Bangalore,Data Analytics,21600,completed
+ORD00553,2026-07-21,Hyderabad,Full Stack,27000,completed
+ORD00554,2026-07-21,Bengaluru,Generative AI,30000,completed
+ORD00555,2026-07-21,Delhi NCR,Generative AI,30000,completed
+ORD00556,2026-07-21,Hyderabad,Full Stack,21600,refunded
+ORD00557,2026-07-21,Bengaluru,Data Analytics,21600,completed
+ORD00558,2026-07-21,Pune,Data Analytics,24000,completed
+ORD00559,2026-07-21,Pune,Data Analytics,21600,completed
+ORD00560,2026-07-21,Pune,Generative AI,30000,completed
+ORD00561,2026-07-21,Bengaluru,Generative AI,30000,completed
+ORD00562,2026-07-22,Bengaluru,Full Stack,21600,completed
+ORD00563,2026-07-22,Delhi NCR,Data Analytics,21600,refunded
+ORD00564,2026-07-22,Delhi NCR,Data Analytics,21600,completed
+ORD00565,2026-07-22,Bengaluru,Full Stack,27000,completed
+ORD00566,2026-07-22,Pune,Data Analytics,24000,payment_failed
+ORD00566,2026-07-22,Pune,Data Analytics,24000,payment_failed
+ORD00567,2026-07-22,Bengaluru,Data Analytics,24000,completed
+ORD00568,2026-07-23,Bengaluru,Data Analytics,24000,completed
+ORD00568,2026-07-23,Bengaluru,Data Analytics,24000,completed
+ORD00569,2026-07-23,Hyderabad,Generative AI,27000,refunded
+ORD00570,2026-07-23,Hyderabad,Product Management,18900,completed
+ORD00571,2026-07-23,Bengaluru,Product Management,21000,payment_failed
+ORD00572,2026-07-23,Pune,Product Management,21000,refunded
+ORD00573,2026-07-23,Bengaluru,Product Management,18900,completed
+ORD00574,2026-07-23,Bangalore,Generative AI,30000,completed
+ORD00575,2026-07-23,Hyderabad,Generative AI,24000,refunded
+ORD00576,2026-07-23,Hyderabad,Full Stack,27000,completed
+ORD00577,2026-07-23,Bengaluru,Data Analytics,24000,completed
+ORD00578,2026-07-24,Hyderabad,Data Analytics,19200,completed
+ORD00579,2026-07-24,Hyderabad,Generative AI,27000,refunded
+ORD00580,2026-07-24,Hyderabad,Product Management,21000,completed
+ORD00581,2026-07-24,Bengaluru,Data Analytics,24000,completed
+ORD00581,2026-07-24,Bengaluru,Data Analytics,24000,completed
+ORD00582,2026-07-24,Pune,Generative AI,27000,completed
+ORD00583,2026-07-25,Hyderabad,Product Management,18900,completed
+ORD00584,2026-07-25,Delhi NCR,Generative AI,24000,completed
+ORD00585,2026-07-25,Delhi NCR,Full Stack,27000,completed
+ORD00586,2026-07-25,Delhi NCR,Generative AI,27000,refunded
+ORD00587,2026-07-25,Bengaluru,Generative AI,30000,completed
+ORD00588,2026-07-26,Delhi NCR,Data Analytics,21600,completed
+ORD00589,2026-07-26,Bengaluru,Generative AI,30000,completed
+ORD00590,2026-07-26,Hyderabad,Product Management,21000,refunded
+ORD00591,2026-07-26,Hyderabad,Generative AI,30000,refunded
+ORD00592,2026-07-26,Bengaluru,Generative AI,27000,completed
+ORD00593,2026-07-26,Bengaluru,Data Analytics,24000,refunded
+ORD00594,2026-07-26,Delhi NCR,Data Analytics,24000,completed
+ORD00595,2026-07-26,Pune,Product Management,21000,completed
+ORD00596,2026-07-26,Pune,Data Analytics,19200,completed
+ORD00597,2026-07-26,Pune,Product Management,18900,completed
+ORD00598,2026-07-26,Bengaluru,Generative AI,27000,refunded
+ORD00599,2026-07-26,Bengaluru,Product Management,21000,completed
+ORD00600,2026-07-27,Bengaluru,Product Management,18900,payment_failed
+ORD00601,2026-07-27,Bangalore,Generative AI,30000,refunded
+ORD00602,2026-07-27,Bengaluru,Data Analytics,21600,completed
+ORD00603,2026-07-27,Pune,Product Management,18900,completed
+ORD00604,2026-07-27,Pune,Generative AI,27000,completed
+ORD00605,2026-07-27,Pune,Data Analytics,24000,completed
+ORD00606,2026-07-27,Pune,Product Management,16800,completed
+ORD00607,2026-07-27,Hyderabad,Data Analytics,21600,refunded
+ORD00608,2026-07-27,Delhi NCR,Product Management,18900,completed
+ORD00609,2026-07-28,Bengaluru,Data Analytics,24000,completed
+ORD00610,2026-07-28,Bangalore,Data Analytics,21600,completed
+ORD00611,2026-07-28,Hyderabad,Generative AI,30000,completed
+ORD00612,2026-07-28,Delhi NCR,Generative AI,24000,refunded
+ORD00613,2026-07-29,Bengaluru,Generative AI,27000,completed
+ORD00614,2026-07-29,Delhi NCR,Data Analytics,24000,completed
+ORD00615,2026-07-29,Bengaluru,Generative AI,24000,completed
+ORD00616,2026-07-29,Delhi NCR,Data Analytics,19200,completed
+ORD00617,2026-07-29,Bengaluru,Data Analytics,21600,completed
+ORD00618,2026-07-29,Bengaluru,Product Management,18900,completed
+ORD00619,2026-07-29,Delhi NCR,Generative AI,24000,completed
+ORD00620,2026-07-30,Delhi NCR,Generative AI,30000,completed
+ORD00621,2026-07-30,Hyderabad,Product Management,21000,completed
+ORD00621,2026-07-30,Hyderabad,Product Management,21000,completed
+ORD00622,2026-07-30,Delhi NCR,Generative AI,30000,refunded
+ORD00623,2026-07-30,Hyderabad,Data Analytics,24000,completed
+ORD00624,2026-07-31,Bengaluru,Generative AI,27000,completed
+ORD00625,2026-07-31,Bengaluru,Data Analytics,21600,refunded
+ORD00626,2026-07-31,Pune,Generative AI,30000,completed
+ORD00626,2026-07-31,Pune,Generative AI,30000,completed
+ORD00627,2026-07-31,Bengaluru,Data Analytics,19200,completed
+ORD00628,2026-07-31,Bengaluru,Full Stack,21600,completed
+ORD00629,2026-07-31,Pune,Product Management,18900,completed
+ORD00630,2026-08-01,Bengaluru,Data Analytics,24000,completed
+ORD00631,2026-08-01,Pune,Generative AI,27000,completed
+ORD00632,2026-08-01,Hyderabad,Full Stack,27000,completed
+ORD00633,2026-08-01,Bangalore,Product Management,21000,completed
+ORD00634,2026-08-01,Bengaluru,Generative AI,30000,refunded
+ORD00635,2026-08-02,Hyderabad,Data Analytics,24000,completed
+ORD00636,2026-08-02,Delhi NCR,Data Analytics,21600,completed
+ORD00637,2026-08-02,Hyderabad,Product Management,21000,completed
+ORD00638,2026-08-02,Delhi NCR,Generative AI,30000,completed
+ORD00639,2026-08-02,Pune,Generative AI,30000,completed
+ORD00640,2026-08-02,Bengaluru,Generative AI,30000,completed
+ORD00641,2026-08-02,Hyderabad,Data Analytics,24000,completed
+ORD00642,2026-08-02,Pune,Generative AI,24000,completed
+ORD00643,2026-08-02,Hyderabad,Full Stack,24300,completed
+ORD00644,2026-08-03,Hyderabad,Full Stack,24300,completed
+ORD00645,2026-08-03,Bangalore,Data Analytics,21600,completed
+ORD00646,2026-08-03,Hyderabad,Data Analytics,24000,completed
+ORD00647,2026-08-04,Pune,Full Stack,27000,completed
+ORD00648,2026-08-04,Delhi NCR,Full Stack,27000,completed
+ORD00649,2026-08-04,Bengaluru,Data Analytics,19200,completed
+ORD00650,2026-08-04,Pune,Generative AI,30000,completed
+ORD00651,2026-08-04,Delhi NCR,Full Stack,27000,completed
+ORD00652,2026-08-05,Bangalore,Generative AI,30000,completed
+ORD00653,2026-08-05,Pune,Full Stack,24300,completed
+ORD00654,2026-08-05,Hyderabad,Generative AI,24000,completed
+ORD00655,2026-08-05,Delhi NCR,Full Stack,21600,completed
+ORD00656,2026-08-05,Delhi NCR,Full Stack,24300,completed
+ORD00657,2026-08-05,Hyderabad,Full Stack,24300,payment_failed
+ORD00658,2026-08-06,Pune,Generative AI,27000,completed
+ORD00659,2026-08-06,Hyderabad,Data Analytics,24000,completed
+ORD00660,2026-08-06,Bangalore,Data Analytics,19200,completed
+ORD00661,2026-08-07,Hyderabad,Data Analytics,24000,completed
+ORD00662,2026-08-07,Bengaluru,Full Stack,27000,completed
+ORD00663,2026-08-07,Delhi NCR,Product Management,16800,payment_failed
+ORD00664,2026-08-08,Hyderabad,Generative AI,30000,refunded
+ORD00665,2026-08-08,Delhi NCR,Data Analytics,24000,completed
+ORD00666,2026-08-08,Bangalore,Data Analytics,24000,completed
+ORD00667,2026-08-08,Delhi NCR,Generative AI,24000,completed
+ORD00668,2026-08-08,Delhi NCR,Data Analytics,24000,completed
+ORD00669,2026-08-08,Delhi NCR,Full Stack,27000,completed
+ORD00670,2026-08-08,Bengaluru,Data Analytics,21600,completed
+ORD00671,2026-08-08,Bengaluru,Data Analytics,24000,completed
+ORD00672,2026-08-08,Hyderabad,Full Stack,21600,completed
+ORD00673,2026-08-08,Bengaluru,Data Analytics,24000,completed
+ORD00674,2026-08-09,Delhi NCR,Generative AI,30000,refunded
+ORD00674,2026-08-09,Delhi NCR,Generative AI,30000,refunded
+ORD00675,2026-08-09,Bengaluru,Full Stack,27000,completed
+ORD00676,2026-08-09,Bengaluru,Product Management,18900,completed
+ORD00677,2026-08-09,Delhi NCR,Data Analytics,24000,completed
+ORD00678,2026-08-09,Bengaluru,Full Stack,27000,completed
+ORD00679,2026-08-09,Hyderabad,Generative AI,30000,refunded
+ORD00680,2026-08-09,Pune,Full Stack,24300,completed
+ORD00681,2026-08-10,Hyderabad,Data Analytics,24000,completed
+ORD00682,2026-08-10,Delhi NCR,Data Analytics,21600,completed
+ORD00683,2026-08-10,Bangalore,Full Stack,27000,completed
+ORD00684,2026-08-10,Bengaluru,Data Analytics,21600,completed
+ORD00685,2026-08-10,Bengaluru,Full Stack,24300,completed
+ORD00686,2026-08-10,Delhi NCR,Full Stack,24300,completed
+ORD00687,2026-08-10,Pune,Product Management,21000,completed
+ORD00688,2026-08-10,Delhi NCR,Generative AI,30000,refunded
+ORD00689,2026-08-10,Pune,Generative AI,27000,completed
+ORD00690,2026-08-11,Bengaluru,Full Stack,21600,completed
+ORD00691,2026-08-11,Pune,Full Stack,27000,payment_failed
+ORD00692,2026-08-11,Bengaluru,Generative AI,27000,completed
+ORD00693,2026-08-11,Delhi NCR,Product Management,21000,completed
+ORD00694,2026-08-12,Delhi NCR,Full Stack,24300,completed
+ORD00695,2026-08-12,Bengaluru,Generative AI,30000,completed
+ORD00696,2026-08-13,Bangalore,Data Analytics,24000,completed
+ORD00697,2026-08-13,Pune,Data Analytics,24000,completed
+ORD00698,2026-08-13,Pune,Data Analytics,19200,completed
+ORD00699,2026-08-13,Hyderabad,Generative AI,30000,completed
+ORD00700,2026-08-13,Delhi NCR,Generative AI,30000,completed
+ORD00701,2026-08-13,Bengaluru,Full Stack,24300,completed
+ORD00702,2026-08-13,Bengaluru,Product Management,18900,completed
+ORD00703,2026-08-13,Bengaluru,Product Management,16800,completed
+ORD00704,2026-08-13,Hyderabad,Generative AI,27000,completed
+ORD00705,2026-08-13,Bengaluru,Data Analytics,21600,completed
+ORD00706,2026-08-14,Hyderabad,Data Analytics,21600,refunded
+ORD00707,2026-08-14,Pune,Full Stack,24300,completed
+ORD00708,2026-08-14,Bengaluru,Generative AI,30000,refunded
+ORD00709,2026-08-14,Bengaluru,Generative AI,24000,refunded
+ORD00710,2026-08-15,Bengaluru,Data Analytics,21600,completed
+ORD00711,2026-08-15,Pune,Generative AI,27000,completed
+ORD00712,2026-08-15,Delhi NCR,Generative AI,30000,completed
+ORD00713,2026-08-15,Pune,Generative AI,30000,completed
+ORD00713,2026-08-15,Pune,Generative AI,30000,completed
+ORD00714,2026-08-16,Bangalore,Generative AI,30000,completed
+ORD00715,2026-08-16,Hyderabad,Generative AI,27000,refunded
+ORD00716,2026-08-16,Delhi NCR,Full Stack,27000,completed
+ORD00717,2026-08-16,Delhi NCR,Product Management,21000,completed
+ORD00718,2026-08-16,Pune,Product Management,21000,completed
+ORD00719,2026-08-16,Pune,Product Management,18900,completed
+ORD00720,2026-08-16,Hyderabad,Full Stack,27000,completed
+ORD00721,2026-08-17,Pune,Generative AI,30000,refunded
+ORD00722,2026-08-17,Hyderabad,Full Stack,21600,completed
+ORD00723,2026-08-17,Bengaluru,Data Analytics,24000,completed
+ORD00724,2026-08-17,Bangalore,Data Analytics,24000,completed
+ORD00725,2026-08-17,Pune,Product Management,18900,completed
+ORD00726,2026-08-17,Bengaluru,Data Analytics,19200,completed
+ORD00727,2026-08-18,Delhi NCR,Full Stack,21600,completed
+ORD00728,2026-08-18,Pune,Product Management,21000,completed
+ORD00729,2026-08-19,Delhi NCR,Data Analytics,24000,completed
+ORD00730,2026-08-19,Bengaluru,Generative AI,30000,completed
+ORD00730,2026-08-19,Bengaluru,Generative AI,30000,completed
+ORD00731,2026-08-19,Hyderabad,Data Analytics,19200,completed
+ORD00732,2026-08-19,Bangalore,Data Analytics,19200,completed
+ORD00733,2026-08-19,Bangalore,Data Analytics,24000,completed
+ORD00734,2026-08-19,Bengaluru,Generative AI,30000,refunded
+ORD00735,2026-08-20,Bengaluru,Full Stack,24300,completed
+ORD00736,2026-08-20,Bengaluru,Data Analytics,21600,completed
+ORD00737,2026-08-20,Bengaluru,Product Management,21000,completed
+ORD00738,2026-08-20,Delhi NCR,Generative AI,30000,completed
+ORD00738,2026-08-20,Delhi NCR,Generative AI,30000,completed
+ORD00739,2026-08-21,Pune,Generative AI,30000,completed
+ORD00740,2026-08-21,Hyderabad,Full Stack,24300,completed
+ORD00741,2026-08-21,Hyderabad,Full Stack,24300,completed
+ORD00742,2026-08-21,Pune,Data Analytics,24000,completed
+ORD00743,2026-08-21,Hyderabad,Generative AI,24000,completed
+ORD00744,2026-08-22,Bangalore,Generative AI,30000,completed
+ORD00745,2026-08-22,Hyderabad,Data Analytics,21600,completed
+ORD00746,2026-08-22,Pune,Data Analytics,24000,completed
+ORD00747,2026-08-22,Hyderabad,Product Management,21000,completed
+ORD00748,2026-08-22,Hyderabad,Data Analytics,21600,completed
+ORD00749,2026-08-22,Hyderabad,Generative AI,24000,refunded
+ORD00750,2026-08-22,Delhi NCR,Data Analytics,21600,completed
+ORD00751,2026-08-22,Bengaluru,Generative AI,24000,completed
+ORD00752,2026-08-22,Hyderabad,Full Stack,27000,completed
+ORD00753,2026-08-22,Bengaluru,Data Analytics,21600,completed
+ORD00754,2026-08-23,Bengaluru,Generative AI,30000,completed
+ORD00755,2026-08-23,Pune,Data Analytics,24000,completed
+ORD00756,2026-08-23,Bangalore,Generative AI,30000,refunded
+ORD00757,2026-08-24,Bengaluru,Generative AI,24000,completed
+ORD00758,2026-08-24,Bangalore,Data Analytics,24000,completed
+ORD00759,2026-08-24,Hyderabad,Data Analytics,24000,completed
+ORD00759,2026-08-24,Hyderabad,Data Analytics,24000,completed
+ORD00760,2026-08-24,Bengaluru,Generative AI,30000,completed
+ORD00761,2026-08-25,Pune,Full Stack,24300,completed
+ORD00762,2026-08-25,Hyderabad,Full Stack,27000,completed
+ORD00763,2026-08-25,Hyderabad,Generative AI,27000,payment_failed
+ORD00764,2026-08-25,Bengaluru,Data Analytics,21600,completed
+ORD00765,2026-08-25,Delhi NCR,Product Management,18900,completed
+ORD00766,2026-08-25,Pune,Generative AI,30000,completed
+ORD00767,2026-08-26,Hyderabad,Data Analytics,19200,completed
+ORD00768,2026-08-26,Pune,Generative AI,24000,refunded
+ORD00769,2026-08-26,Bengaluru,Data Analytics,24000,completed
+ORD00770,2026-08-26,Bangalore,Product Management,18900,completed
+ORD00771,2026-08-26,Bengaluru,Full Stack,24300,completed
+ORD00772,2026-08-26,Bengaluru,Product Management,16800,completed
+ORD00773,2026-08-26,Bengaluru,Generative AI,30000,refunded
+ORD00774,2026-08-27,Hyderabad,Data Analytics,24000,completed
+ORD00775,2026-08-27,Hyderabad,Generative AI,30000,completed
+ORD00776,2026-08-27,Delhi NCR,Full Stack,27000,completed
+ORD00777,2026-08-27,Delhi NCR,Generative AI,27000,refunded
+ORD00778,2026-08-27,Delhi NCR,Data Analytics,19200,completed
+ORD00779,2026-08-27,Bengaluru,Generative AI,27000,completed
+ORD00780,2026-08-27,Hyderabad,Data Analytics,19200,completed
+ORD00781,2026-08-28,Pune,Generative AI,27000,completed
+ORD00782,2026-08-28,Hyderabad,Data Analytics,24000,completed
+ORD00783,2026-08-28,Pune,Full Stack,27000,completed
+ORD00784,2026-08-28,Hyderabad,Generative AI,30000,refunded
+ORD00785,2026-08-28,Hyderabad,Product Management,21000,completed
+ORD00786,2026-08-29,Hyderabad,Data Analytics,19200,completed
+ORD00787,2026-08-29,Pune,Generative AI,24000,refunded
+ORD00788,2026-08-29,Delhi NCR,Generative AI,27000,refunded
+ORD00789,2026-08-29,Hyderabad,Full Stack,24300,refunded
+ORD00790,2026-08-29,Bengaluru,Full Stack,21600,completed
+ORD00791,2026-08-29,Hyderabad,Data Analytics,24000,completed
+ORD00792,2026-08-30,Hyderabad,Data Analytics,24000,completed
+ORD00793,2026-08-30,Bengaluru,Full Stack,27000,completed
+ORD00794,2026-08-30,Bangalore,Product Management,21000,completed
+ORD00795,2026-08-30,Bengaluru,Generative AI,30000,refunded
+ORD00796,2026-08-30,Hyderabad,Data Analytics,24000,completed
+ORD00797,2026-08-30,Bengaluru,Product Management,21000,completed
+ORD00798,2026-08-30,Bengaluru,Data Analytics,24000,completed
+ORD00799,2026-08-30,Hyderabad,Generative AI,27000,completed
+ORD00800,2026-08-30,Bangalore,Generative AI,27000,completed
+ORD00801,2026-08-30,Pune,Generative AI,27000,refunded
+ORD00802,2026-08-31,Bengaluru,Generative AI,27000,completed
+ORD00803,2026-08-31,Bengaluru,Generative AI,24000,completed
+ORD00804,2026-08-31,Hyderabad,Generative AI,30000,refunded
+ORD00805,2026-08-31,Bengaluru,Product Management,16800,payment_failed
+ORD00806,2026-08-31,Delhi NCR,Generative AI,30000,completed
+ORD00807,2026-09-01,Hyderabad,Data Analytics,24000,completed
+ORD00808,2026-09-01,Delhi NCR,Full Stack,27000,completed
+ORD00809,2026-09-01,Delhi NCR,Full Stack,24300,completed
+ORD00810,2026-09-01,Pune,Generative AI,27000,refunded
+ORD00811,2026-09-01,Hyderabad,Full Stack,21600,completed
+ORD00812,2026-09-01,Bengaluru,Generative AI,24000,refunded
+ORD00813,2026-09-01,Hyderabad,Generative AI,27000,refunded
+ORD00814,2026-09-02,Bangalore,Full Stack,27000,completed
+ORD00815,2026-09-02,Hyderabad,Full Stack,27000,completed
+ORD00816,2026-09-02,Bangalore,Data Analytics,21600,completed
+ORD00816,2026-09-02,Bangalore,Data Analytics,21600,completed
+ORD00817,2026-09-02,Delhi NCR,Generative AI,27000,completed
+ORD00818,2026-09-02,Delhi NCR,Product Management,18900,completed
+ORD00819,2026-09-02,Hyderabad,Full Stack,21600,completed
+ORD00820,2026-09-03,Hyderabad,Data Analytics,24000,completed
+ORD00821,2026-09-03,Delhi NCR,Full Stack,24300,completed
+ORD00822,2026-09-04,Bengaluru,Product Management,21000,completed
+ORD00823,2026-09-04,Delhi NCR,Product Management,18900,completed
+ORD00824,2026-09-04,Delhi NCR,Full Stack,24300,completed
+ORD00825,2026-09-04,Hyderabad,Generative AI,30000,refunded
+ORD00826,2026-09-04,Bangalore,Data Analytics,21600,payment_failed
+ORD00827,2026-09-05,Pune,Generative AI,24000,completed
+ORD00828,2026-09-05,Hyderabad,Generative AI,27000,completed
+ORD00829,2026-09-05,Hyderabad,Generative AI,24000,refunded
+ORD00830,2026-09-05,Bengaluru,Data Analytics,24000,completed
+ORD00831,2026-09-05,Bangalore,Generative AI,30000,completed
+ORD00832,2026-09-06,Hyderabad,Data Analytics,19200,completed
+ORD00833,2026-09-06,Bangalore,Product Management,18900,completed
+ORD00834,2026-09-06,Bengaluru,Product Management,16800,completed
+ORD00835,2026-09-06,Bangalore,Data Analytics,24000,payment_failed
+ORD00836,2026-09-06,Delhi NCR,Data Analytics,24000,completed
+ORD00837,2026-09-07,Hyderabad,Generative AI,30000,completed
+ORD00838,2026-09-07,Bangalore,Generative AI,30000,completed
+ORD00839,2026-09-07,Delhi NCR,Generative AI,30000,refunded
+ORD00840,2026-09-07,Pune,Full Stack,24300,completed
+ORD00841,2026-09-07,Hyderabad,Generative AI,24000,completed
+ORD00842,2026-09-08,Delhi NCR,Data Analytics,24000,completed
+ORD00843,2026-09-08,Pune,Product Management,18900,payment_failed
+ORD00844,2026-09-08,Pune,Data Analytics,24000,refunded
+ORD00845,2026-09-08,Hyderabad,Data Analytics,19200,completed
+ORD00846,2026-09-08,Hyderabad,Generative AI,30000,completed
+ORD00847,2026-09-08,Pune,Generative AI,27000,completed
+ORD00848,2026-09-08,Pune,Generative AI,27000,refunded
+ORD00849,2026-09-08,Bengaluru,Generative AI,30000,refunded
+ORD00850,2026-09-08,Hyderabad,Generative AI,27000,completed
+ORD00851,2026-09-08,Bengaluru,Full Stack,27000,completed
+ORD00852,2026-09-09,Bangalore,Data Analytics,21600,completed
+ORD00853,2026-09-09,Pune,Product Management,21000,completed
+ORD00854,2026-09-09,Bangalore,Generative AI,27000,completed
+ORD00855,2026-09-09,Bengaluru,Product Management,18900,completed
+ORD00856,2026-09-09,Delhi NCR,Generative AI,24000,refunded
+ORD00857,2026-09-10,Bengaluru,Product Management,21000,completed
+ORD00858,2026-09-10,Delhi NCR,Product Management,21000,completed
+ORD00859,2026-09-10,Bengaluru,Data Analytics,21600,completed
+ORD00860,2026-09-10,Bengaluru,Data Analytics,21600,completed
+ORD00861,2026-09-10,Delhi NCR,Full Stack,27000,completed
+ORD00862,2026-09-10,Hyderabad,Generative AI,27000,completed
+ORD00863,2026-09-11,Bengaluru,Product Management,16800,payment_failed
+ORD00864,2026-09-11,Delhi NCR,Data Analytics,24000,completed
+ORD00865,2026-09-11,Pune,Data Analytics,19200,refunded
+ORD00866,2026-09-11,Pune,Generative AI,27000,refunded
+ORD00867,2026-09-11,Delhi NCR,Data Analytics,21600,completed
+ORD00868,2026-09-11,Bengaluru,Full Stack,27000,completed
+ORD00869,2026-09-11,Delhi NCR,Generative AI,27000,completed
+ORD00870,2026-09-12,Pune,Full Stack,24300,completed
+ORD00871,2026-09-12,Pune,Data Analytics,19200,completed
+ORD00872,2026-09-12,Pune,Full Stack,21600,completed
+ORD00873,2026-09-12,Bangalore,Product Management,21000,completed
+ORD00874,2026-09-12,Delhi NCR,Generative AI,30000,completed
+ORD00875,2026-09-12,Hyderabad,Generative AI,30000,completed
+ORD00876,2026-09-12,Delhi NCR,Product Management,21000,completed
+ORD00877,2026-09-12,Hyderabad,Full Stack,21600,completed
+ORD00878,2026-09-12,Hyderabad,Data Analytics,24000,completed
+ORD00879,2026-09-12,Delhi NCR,Product Management,18900,completed
+ORD00880,2026-09-12,Delhi NCR,Generative AI,27000,completed
+ORD00881,2026-09-13,Delhi NCR,Full Stack,21600,completed
+ORD00882,2026-09-13,Bengaluru,Product Management,21000,completed
+ORD00883,2026-09-13,Hyderabad,Data Analytics,21600,completed
+ORD00884,2026-09-13,Delhi NCR,Product Management,16800,completed
+ORD00885,2026-09-13,Bangalore,Data Analytics,21600,completed
+ORD00886,2026-09-14,Bangalore,Full Stack,27000,refunded
+ORD00887,2026-09-14,Bangalore,Product Management,16800,completed
+ORD00888,2026-09-14,Delhi NCR,Data Analytics,21600,payment_failed
+ORD00889,2026-09-14,Pune,Generative AI,30000,completed
+ORD00890,2026-09-14,Delhi NCR,Generative AI,24000,completed
+ORD00891,2026-09-15,Pune,Product Management,21000,completed
+ORD00892,2026-09-15,Delhi NCR,Data Analytics,19200,completed
+ORD00893,2026-09-15,Hyderabad,Data Analytics,24000,refunded
+ORD00894,2026-09-15,Hyderabad,Full Stack,27000,completed
+ORD00895,2026-09-15,Bengaluru,Data Analytics,24000,completed
+ORD00896,2026-09-16,Bengaluru,Product Management,21000,completed
+ORD00897,2026-09-16,Hyderabad,Product Management,16800,completed
+ORD00898,2026-09-16,Hyderabad,Generative AI,24000,payment_failed
+ORD00899,2026-09-16,Pune,Data Analytics,24000,completed
+ORD00900,2026-09-17,Hyderabad,Full Stack,27000,completed
+ORD00901,2026-09-17,Delhi NCR,Product Management,21000,completed
+ORD00902,2026-09-17,Hyderabad,Generative AI,30000,completed
+ORD00903,2026-09-17,Hyderabad,Data Analytics,24000,completed
+ORD00904,2026-09-17,Delhi NCR,Data Analytics,24000,completed
+ORD00905,2026-09-18,Pune,Generative AI,27000,completed
+ORD00906,2026-09-18,Pune,Data Analytics,21600,completed
+ORD00907,2026-09-18,Hyderabad,Data Analytics,24000,completed
+ORD00908,2026-09-18,Bengaluru,Generative AI,27000,completed
+ORD00909,2026-09-18,Bangalore,Generative AI,30000,refunded
+ORD00909,2026-09-18,Bangalore,Generative AI,30000,refunded
+ORD00910,2026-09-19,Pune,Product Management,21000,completed
+ORD00911,2026-09-19,Bengaluru,Generative AI,24000,completed
+ORD00912,2026-09-19,Delhi NCR,Data Analytics,21600,completed
+ORD00913,2026-09-19,Bengaluru,Data Analytics,21600,completed
+ORD00914,2026-09-19,Pune,Full Stack,24300,completed
+ORD00915,2026-09-19,Hyderabad,Generative AI,30000,completed
+ORD00916,2026-09-20,Hyderabad,Product Management,21000,completed
+ORD00917,2026-09-20,Bengaluru,Full Stack,21600,completed
+ORD00918,2026-09-20,Bengaluru,Generative AI,30000,completed
+ORD00919,2026-09-20,Hyderabad,Full Stack,27000,completed
+ORD00920,2026-09-20,Pune,Full Stack,24300,completed
+ORD00921,2026-09-20,Bangalore,Full Stack,24300,completed
+ORD00922,2026-09-20,Delhi NCR,Generative AI,27000,refunded
+ORD00923,2026-09-20,Pune,Full Stack,27000,completed
+ORD00923,2026-09-20,Pune,Full Stack,27000,completed
+ORD00924,2026-09-20,Pune,Product Management,18900,completed
+ORD00925,2026-09-21,Hyderabad,Generative AI,30000,completed
+ORD00926,2026-09-21,Bengaluru,Data Analytics,24000,completed
+ORD00927,2026-09-22,Pune,Data Analytics,24000,completed
+ORD00928,2026-09-22,Bangalore,Data Analytics,24000,completed
+ORD00928,2026-09-22,Bangalore,Data Analytics,24000,completed
+ORD00929,2026-09-22,Hyderabad,Data Analytics,24000,completed
+ORD00930,2026-09-22,Pune,Generative AI,30000,completed
+ORD00931,2026-09-23,Pune,Generative AI,30000,completed
+ORD00932,2026-09-23,Hyderabad,Full Stack,27000,refunded
+ORD00933,2026-09-23,Hyderabad,Data Analytics,21600,completed
+ORD00934,2026-09-24,Hyderabad,Data Analytics,21600,completed
+ORD00935,2026-09-24,Delhi NCR,Data Analytics,19200,completed
+ORD00936,2026-09-24,Delhi NCR,Data Analytics,24000,completed
+ORD00937,2026-09-24,Bengaluru,Full Stack,24300,completed
+ORD00938,2026-09-24,Delhi NCR,Data Analytics,24000,completed
+ORD00939,2026-09-24,Pune,Generative AI,27000,refunded
+ORD00940,2026-09-24,Delhi NCR,Data Analytics,19200,completed
+ORD00941,2026-09-25,Delhi NCR,Generative AI,30000,completed
+ORD00942,2026-09-25,Hyderabad,Data Analytics,24000,completed
+ORD00943,2026-09-25,Bengaluru,Data Analytics,19200,payment_failed
+ORD00944,2026-09-25,Pune,Data Analytics,24000,completed
+ORD00944,2026-09-25,Pune,Data Analytics,24000,completed
+ORD00945,2026-09-25,Bengaluru,Full Stack,27000,completed
+ORD00946,2026-09-25,Bengaluru,Data Analytics,24000,completed
+ORD00947,2026-09-25,Hyderabad,Data Analytics,21600,completed
+ORD00948,2026-09-26,Delhi NCR,Generative AI,30000,completed
+ORD00949,2026-09-26,Bengaluru,Generative AI,27000,completed
+ORD00950,2026-09-27,Hyderabad,Product Management,21000,completed
+ORD00951,2026-09-27,Bengaluru,Full Stack,21600,completed
+ORD00952,2026-09-27,Bengaluru,Generative AI,27000,completed
+ORD00953,2026-09-27,Delhi NCR,Data Analytics,24000,refunded
+ORD00954,2026-09-27,Pune,Generative AI,30000,completed
+ORD00955,2026-09-27,Hyderabad,Generative AI,30000,refunded
+ORD00956,2026-09-27,Delhi NCR,Generative AI,24000,completed
+ORD00957,2026-09-27,Delhi NCR,Full Stack,24300,completed
+ORD00958,2026-09-27,Hyderabad,Data Analytics,19200,completed
+ORD00959,2026-09-28,Bengaluru,Generative AI,30000,refunded
+ORD00960,2026-09-28,Bengaluru,Data Analytics,24000,completed
+ORD00961,2026-09-29,Delhi NCR,Full Stack,27000,completed
+ORD00962,2026-09-29,Bengaluru,Product Management,16800,completed
+ORD00963,2026-09-29,Delhi NCR,Data Analytics,19200,completed
+ORD00964,2026-09-29,Bangalore,Product Management,21000,completed
+ORD00965,2026-09-30,Hyderabad,Full Stack,27000,completed
+ORD00966,2026-09-30,Pune,Generative AI,30000,refunded
+ORD00967,2026-09-30,Delhi NCR,Data Analytics,21600,refunded
+ORD00968,2026-09-30,Delhi NCR,Data Analytics,19200,completed
+ORD00969,2026-09-30,Hyderabad,Generative AI,30000,refunded
+ORD00970,2026-09-30,Bangalore,Generative AI,24000,refunded
+</script>
+<script>
+const $=id=>document.getElementById(id), AGG=[["Data Analytics", "Q2", "completed", 0, 3208800], ["Data Analytics", "Q2", "completed", 1, 91200], ["Data Analytics", "Q2", "payment_failed", 0, 67200], ["Data Analytics", "Q2", "refunded", 0, 196800], ["Data Analytics", "Q2", "refunded", 1, 24000], ["Data Analytics", "Q3", "completed", 0, 3393600], ["Data Analytics", "Q3", "completed", 1, 141600], ["Data Analytics", "Q3", "payment_failed", 0, 230400], ["Data Analytics", "Q3", "payment_failed", 1, 24000], ["Data Analytics", "Q3", "refunded", 0, 292800], ["Full Stack", "Q2", "completed", 0, 3091500], ["Full Stack", "Q2", "completed", 1, 78300], ["Full Stack", "Q2", "payment_failed", 0, 175500], ["Full Stack", "Q2", "refunded", 0, 102600], ["Full Stack", "Q3", "completed", 0, 2281500], ["Full Stack", "Q3", "completed", 1, 51300], ["Full Stack", "Q3", "payment_failed", 0, 75600], ["Full Stack", "Q3", "refunded", 0, 126900], ["Generative AI", "Q2", "completed", 0, 1605000], ["Generative AI", "Q2", "completed", 1, 57000], ["Generative AI", "Q2", "payment_failed", 0, 84000], ["Generative AI", "Q2", "refunded", 0, 588000], ["Generative AI", "Q3", "completed", 0, 3039000], ["Generative AI", "Q3", "completed", 1, 174000], ["Generative AI", "Q3", "payment_failed", 0, 105000], ["Generative AI", "Q3", "refunded", 0, 1521000], ["Generative AI", "Q3", "refunded", 1, 60000], ["Product Management", "Q2", "completed", 0, 1348200], ["Product Management", "Q2", "completed", 1, 42000], ["Product Management", "Q2", "payment_failed", 0, 102900], ["Product Management", "Q2", "refunded", 0, 98700], ["Product Management", "Q3", "completed", 0, 1318800], ["Product Management", "Q3", "completed", 1, 21000], ["Product Management", "Q3", "payment_failed", 0, 109200], ["Product Management", "Q3", "refunded", 0, 102900]], CUM=[[37,24000],[59,45600],[80,72600],[103,96600],[126,123600],[148,144600],[171,168600],[192,195600],[213,217200],[235,244200],[257,261000],[280,291000],[302,318000],[325,342000],[348,366000],[370,390000],[391,414000],[414,435600],[438,465600],[459,487200],[481,504000],[502,528000],[525,555000],[547,579000],[568,598200],[590,622200],[612,646200],[634,667200],[656,688200],[677,715200],[699,739500],[722,760500],[744,779700],[765,801300],[787,820200],[810,839100],[833,863400],[855,887700],[877,906900],[900,925800],[923,950100],[945,969000],[968,990000],[990,1008900],[1013,1033200],[1036,1057200],[1058,1076400],[1080,1103400],[1101,1125000],[1124,1146600],[1146,1173600],[1167,1195200],[1190,1222200],[1212,1246200],[1235,1276200],[1257,1297200],[1282,1327200],[1303,1351200],[1325,1378200],[1346,1405200],[1369,1424100],[1392,1448400],[1413,1475400],[1437,1502400],[1460,1529400],[1482,1553700],[1505,1574700],[1527,1601700],[1549,1626000],[1571,1653000],[1593,1677300],[1616,1698300],[1637,1722300],[1660,1746300],[1682,1767900],[1705,1797900],[1727,1814700],[1748,1835700],[1769,1862700],[1794,1889700],[1816,1914000],[1839,1932900],[1861,1959900],[1882,1981500],[1905,2002500],[1928,2032500],[1951,2053500],[1974,2070300],[1997,2100300],[2020,2119500],[2042,2138700],[2063,2159700],[2085,2181300],[2109,2205300],[2131,2226300],[2152,2253300],[2173,2277300],[2196,2301300],[2219,2320200],[2241,2347200],[2263,2368200],[2285,2395200],[2308,2425200],[2331,2444100],[2354,2468100],[2375,2495100],[2398,2519400],[2421,2549400],[2443,2576400],[2466,2603400],[2487,2622300],[2510,2646300],[2532,2667900],[2554,2694900],[2576,2721900],[2599,2751900],[2622,2768700],[2643,2790300],[2667,2811300],[2689,2832900],[2710,2854500],[2732,2873700],[2756,2897700],[2777,2918700],[2798,2940300],[2819,2964600],[2841,2986200],[2863,3007200],[2886,3034200],[2909,3058200],[2931,3082200],[2954,3112200],[2976,3136200],[2997,3157200],[3019,3178200],[3041,3205200],[3063,3226200],[3085,3253200],[3106,3277200],[3127,3296100],[3148,3317700],[3170,3341700],[3192,3366000],[3213,3390000],[3236,3417000],[3257,3441000],[3278,3468000],[3300,3495000],[3323,3519300],[3346,3549300],[3369,3576300],[3392,3603300],[3416,3624300],[3438,3651300],[3460,3678300],[3481,3702300],[3503,3721500],[3524,3740400],[3546,3762000],[3568,3783000],[3591,3807300],[3613,3824100],[3635,3851100],[3657,3878100],[3681,3908100],[3704,3932100],[3727,3956100],[3750,3983100],[3774,4007100],[3795,4026300],[3817,4045500],[3840,4075500],[3863,4096500],[3885,4117500],[3907,4138500],[3928,4160100],[3951,4184400],[3974,4211400],[3997,4238400],[4019,4257300],[4041,4284300],[4062,4305900],[4083,4327500],[4106,4351500],[4129,4375800],[4151,4396800],[4174,4423800],[4195,4443000],[4218,4470000],[4240,4491600],[4261,4515600],[4283,4542600],[4304,4564200],[4327,4583100],[4349,4607100],[4372,4631100],[4394,4658100],[4416,4677300],[4437,4696500],[4460,4720500],[4482,4744800],[4504,4769100],[4528,4793400],[4550,4817700],[4572,4842000],[4595,4872000],[4617,4899000],[4639,4926000],[4660,4953000],[4681,4977000],[4703,5001300],[4726,5025300],[4750,5055300],[4772,5076300],[4795,5103300],[4816,5122200],[4838,5152200],[4859,5176200],[4881,5203200],[4904,5224800],[4926,5244000],[4947,5271000],[4970,5298000],[4992,5316900],[5016,5346900],[5039,5370900],[5060,5395200],[5083,5416800],[5105,5446800],[5128,5468400],[5150,5490000],[5174,5514000],[5196,5538000],[5218,5562300],[5241,5583300],[5264,5602500],[5287,5621700],[5310,5648700],[5331,5670300],[5355,5697300],[5377,5727300],[5400,5751300],[5421,5775300],[5444,5802300],[5466,5823300],[5488,5847600],[5512,5877600],[5534,5898600],[5555,5917800],[5576,5938800],[5598,5968800],[5619,5995800],[5640,6015000],[5662,6042000],[5685,6072000],[5710,6096000],[5732,6123000],[5755,6153000],[5777,6180000],[5799,6204300],[5821,6225900],[5843,6244800],[5865,6268800],[5887,6292800],[5908,6314400],[5931,6344400],[5953,6363600],[5976,6382800],[5999,6409800],[6020,6433800],[6042,6457800],[6064,6478800],[6086,6498000],[6108,6519600],[6129,6543600],[6150,6567600],[6173,6591600],[6196,6613200],[6218,6637500],[6240,6667500],[6262,6697500],[6285,6721500],[6306,6745500],[6328,6769500],[6349,6791100],[6371,6810300],[6392,6829500],[6413,6848700],[6434,6873000],[6455,6891900],[6477,6915900],[6499,6939900],[6521,6959100],[6542,6978300],[6563,6997500],[6585,7024500],[6606,7046100],[6627,7067700],[6648,7086900],[6669,7110900],[6690,7131900],[6713,7152900],[6735,7177200],[6759,7196400],[6781,7220400],[6803,7247400],[6826,7271700],[6848,7290900],[6869,7314900],[6890,7338900],[6914,7368900],[6936,7388100],[6958,7409700],[6982,7436700],[7003,7463700],[7024,7487700],[7048,7517700],[7070,7542000],[7092,7561200],[7115,7582200],[7136,7603800],[7157,7625400],[7179,7649700],[7202,7676700],[7223,7700700],[7245,7722300],[7267,7752300],[7290,7771200],[7311,7795500],[7334,7817100],[7356,7838700],[7378,7859700],[7400,7884000],[7422,7908000],[7443,7935000],[7465,7954200],[7486,7975800],[7507,8000100],[7528,8024400],[7550,8048400],[7572,8075400],[7593,8094300],[7614,8115300],[7635,8136900],[7657,8155800],[7680,8185800],[7702,8209800],[7725,8239800],[7747,8263800],[7768,8285400],[7790,8309400],[7812,8333400],[7835,8355000],[7856,8376000],[7877,8400300],[7899,8427300],[7922,8457300],[7944,8481300],[7966,8502900],[7988,8529900],[8010,8548800],[8031,8575800],[8055,8602800],[8078,8624400],[8101,8654400],[8125,8684400],[8146,8711400],[8169,8732400],[8193,8756400],[8214,8778000],[8236,8799600],[8258,8823600],[8281,8847900],[8304,8866800],[8325,8883600],[8346,8907600],[8368,8929200],[8391,8948100],[8412,8972400],[8435,8991600],[8457,9010500],[8480,9040500],[8501,9062100],[8523,9081300],[8544,9105300],[8566,9129300],[8589,9148500],[8612,9172500],[8634,9194100],[8657,9215700],[8679,9237300],[8703,9264300],[8727,9288600],[8750,9315600],[8772,9342600],[8794,9366600],[8815,9387600],[8836,9414600],[8859,9441600],[8881,9462600],[8904,9486600],[8926,9508200],[8949,9532200],[8972,9559200],[8995,9586200],[9017,9605100],[9039,9629400],[9061,9659400],[9083,9681000],[9104,9708000],[9126,9735000],[9149,9765000],[9171,9784200],[9194,9814200],[9216,9838200],[9238,9862200],[9261,9892200],[9285,9922200],[9306,9943800],[9328,9967800],[9350,9989400],[9373,10013400],[9395,10034400],[9418,10055400],[9439,10082400],[9461,10106400],[9485,10125600],[9507,10144500],[9529,10174500],[9553,10201500],[9576,10220400],[9597,10242000],[9619,10263600],[9641,10290600],[9663,10309800],[9684,10331400],[9708,10361400],[9730,10383000],[9752,10404000],[9775,10423200],[9797,10447200],[9818,10474200],[9843,10498200],[9865,10519200],[9886,10546200],[9907,10570500],[9930,10600500],[9954,10627500],[9976,10649100],[9997,10673100],[10018,10700100],[10041,10727100],[10063,10757100],[10085,10778700],[10107,10797900],[10129,10819500],[10151,10841100],[10172,10865100],[10194,10889400],[10217,10913700],[10238,10937700],[10260,10961700],[10282,10980600],[10303,11002200],[10326,11032200],[10348,11051400],[10370,11075400],[10392,11097000],[10415,11124000],[10437,11145600],[10460,11166600],[10482,11190600],[10503,11209800],[10527,11236800],[10549,11255700],[10572,11279700],[10593,11300700],[10616,11324700],[10639,11341500],[10660,11360700],[10684,11390700],[10706,11409900],[10730,11433900],[10752,11452800],[10775,11476800],[10799,11497800],[10822,11524800],[10845,11554800],[10868,11584800],[10891,11608800],[10914,11632800],[10936,11656800],[10961,11683800],[10983,11707800],[11004,11731800],[11025,11751000],[11048,11781000],[11070,11805300],[11093,11826900],[11116,11856900],[11138,11880900],[11160,11907900],[11182,11927100],[11204,11948100],[11225,11972400],[11247,11996400],[11269,12020400],[11290,12047400],[11311,12074400],[11333,12096000],[11356,12123000],[11378,12147300],[11400,12171600],[11422,12193200],[11445,12220200],[11469,12244200],[11492,12268200],[11515,12292200],[11537,12311400],[11561,12341400],[11582,12365400],[11604,12392400],[11627,12419400],[11649,12449400],[11671,12476400],[11693,12503400],[11714,12522600],[11737,12546600],[11761,12570600],[11784,12594600],[11808,12618600],[11830,12637800],[11852,12662100],[11874,12686100],[11899,12713100],[11921,12737100],[11944,12761400],[11965,12785400],[11988,12809400],[12010,12836400],[12033,12860400],[12056,12884400],[12077,12906000],[12099,12924900],[12122,12948900],[12144,12972900],[12166,12993900],[12188,13017900],[12210,13041900],[12231,13068900],[12254,13093200],[12277,13120200],[12299,13141800],[12321,13166100],[12343,13187700],[12366,13217700],[12388,13247700],[12410,13277700],[12431,13298700],[12455,13325700],[12477,13352700],[12500,13376700],[12524,13400700],[12547,13419600],[12569,13443600],[12591,13462800],[12612,13484400],[12634,13511400],[12658,13541400],[12681,13571400],[12704,13593000],[12727,13614600],[12748,13638600],[12769,13660200],[12791,13690200],[12815,13720200],[12838,13741800],[12861,13763400],[12883,13785000],[12906,13812000],[12928,13836000],[12950,13860000],[12973,13884000],[12996,13908000],[13019,13932000],[13043,13959000],[13065,13977900],[13089,13998900],[13111,14019900],[13134,14038800],[13156,14068800],[13180,14092800],[13202,14119800],[13225,14143800],[13247,14163000],[13271,14190000],[13293,14211000],[13316,14235000],[13339,14259000],[13361,14286000],[13383,14304900],[13406,14328900],[13428,14355900],[13452,14382900],[13476,14412900],[13498,14434500],[13522,14464500],[13545,14485500],[13569,14515500],[13593,14542500],[13617,14566500],[13639,14590500],[13660,14611500],[13681,14630700],[13702,14649600],[13727,14676600],[13750,14697600],[13774,14716500],[13797,14746500],[13820,14768100],[13841,14787000],[13863,14814000],[13884,14838000],[13905,14854800],[13928,14876400],[13950,14895300],[13973,14919300],[13994,14940900],[14017,14970900],[14041,14994900],[14065,15021900],[14087,15045900],[14111,15069900],[14133,15089100],[14156,15110700],[14179,15129600],[14202,15153600],[14225,15183600],[14247,15204600],[14269,15225600],[14293,15255600],[14315,15279600],[14339,15306600],[14363,15328200],[14385,15358200],[14407,15388200],[14430,15407400],[14453,15429000],[14474,15447900],[14497,15471900],[14519,15498900],[14541,15525900],[14562,15546900],[14587,15576900],[14609,15600900],[14631,15622500],[14653,15643500],[14676,15673500],[14698,15703500],[14722,15733500],[14744,15757500],[14766,15781500],[14788,15805800],[14810,15830100],[14831,15851700],[14853,15875700],[14874,15902700],[14896,15929700],[14919,15948900],[14941,15978900],[14963,16005900],[14985,16035900],[15006,16060200],[15029,16084200],[15051,16105800],[15073,16130100],[15096,16154400],[15118,16181400],[15140,16205400],[15161,16224600],[15183,16248600],[15206,16275600],[15229,16292400],[15253,16322400],[15275,16346400],[15296,16370400],[15319,16394400],[15341,16418400],[15363,16445400],[15386,16467000],[15409,16491000],[15431,16512600],[15454,16536600],[15478,16566600],[15502,16596600],[15525,16623600],[15548,16642500],[15570,16666500],[15593,16693500],[15617,16723500],[15638,16747800],[15660,16771800],[15682,16793400],[15703,16820400],[15726,16842000],[15749,16866300],[15771,16890600],[15792,16911600],[15816,16941600],[15838,16968600],[15861,16990200],[15883,17017200],[15907,17044200],[15929,17065200],[15951,17089500],[15975,17119500],[15996,17143500],[16017,17167500],[16038,17186700],[16061,17216700],[16084,17246700],[16107,17271000],[16130,17289900],[16153,17306700],[16176,17333700],[16199,17355300],[16222,17376900],[16243,17401200],[16268,17431200],[16293,17455200],[16316,17476800],[16338,17503800],[16361,17533800],[16383,17563800],[16405,17593800],[16427,17623800],[16451,17650800],[16473,17677800],[16495,17698800],[16516,17719800],[16537,17738700],[16559,17765700],[16582,17795700],[16604,17817300],[16627,17841300],[16648,17865300],[16669,17884200],[16692,17903400],[16714,17925000],[16735,17946000],[16757,17970000],[16781,18000000],[16805,18030000],[16827,18049200],[16848,18068400],[16869,18092400],[16894,18122400],[16917,18146700],[16940,18168300],[16963,18189300],[16986,18219300],[17009,18249300],[17031,18279300],[17053,18303600],[17075,18327900],[17096,18351900],[17119,18375900],[17141,18405900],[17163,18427500],[17184,18451500],[17206,18472500],[17228,18494100],[17252,18518100],[17274,18539700],[17298,18563700],[17320,18590700],[17343,18612300],[17367,18642300],[17388,18666300],[17411,18696300],[17435,18720300],[17456,18744300],[17478,18768300],[17500,18792300],[17524,18822300],[17545,18846600],[17567,18873600],[17591,18900600],[17614,18922200],[17636,18941100],[17658,18971100],[17680,18990300],[17703,19014300],[17726,19038300],[17747,19057200],[17770,19081500],[17793,19098300],[17818,19128300],[17840,19152300],[17863,19182300],[17885,19209300],[17909,19236300],[17931,19255500],[17955,19282500],[17977,19301700],[17999,19328700],[18021,19352700],[18042,19379700],[18066,19409700],[18088,19430700],[18110,19449900],[18133,19473900],[18157,19500900],[18180,19525200],[18203,19546800],[18225,19570800],[18247,19594800],[18270,19621800],[18291,19642800],[18316,19672800],[18338,19696800],[18361,19717800],[18384,19741800],[18407,19768800],[18429,19795800],[18452,19822800],[18476,19849800],[18500,19873800],[18524,19903800],[18548,19920600],[18571,19950600],[18593,19974600],[18615,20001600],[18637,20025900],[18660,20052900],[18682,20074500],[18707,20098500],[18731,20125500],[18752,20152500],[18774,20179500],[18795,20201100],[18816,20222700],[18839,20249700],[18861,20268600],[18883,20290200],[18905,20314200],[18927,20338500],[18950,20359500],[18972,20378400],[18994,20402700],[19018,20432700],[19040,20454300],[19062,20478300],[19085,20505300],[19109,20529300],[19132,20553300],[19154,20583300],[19176,20602500],[19197,20621400],[19220,20638200],[19242,20662200],[19264,20686200],[19287,20716200],[19309,20746200],[19333,20776200],[19354,20800500],[19377,20824500],[19399,20848500],[19421,20867400],[19443,20891400],[19465,20910600],[19488,20940600],[19510,20967600],[19533,20994600],[19558,21024600],[19581,21051600],[19604,21078600],[19625,21100200],[19646,21121200],[19668,21148200],[19691,21167100],[19715,21191100],[19738,21212100],[19760,21233100],[19783,21254700],[19806,21276300],[19828,21303300],[19851,21330300],[19875,21347100],[19897,21371100],[19919,21390300],[19942,21417300],[19964,21438900],[19987,21465900],[20010,21492900],[20031,21517200],[20052,21536400],[20073,21558000],[20094,21579000],[20117,21609000],[20140,21639000],[20162,21660000],[20184,21681600],[20206,21705600],[20228,21724500],[20251,21751500],[20273,21773100],[20296,21794100],[20318,21815700],[20340,21832500],[20361,21854100],[20383,21881100],[20404,21897900],[20427,21919500],[20449,21949500],[20472,21973500],[20493,21994500],[20515,22013700],[20538,22037700],[20560,22064700],[20583,22088700],[20606,22109700],[20628,22126500],[20652,22150500],[20673,22174500],[20695,22201500],[20717,22222500],[20740,22252500],[20762,22276500],[20784,22300500],[20806,22327500],[20827,22349100],[20849,22373100],[20873,22400100],[20896,22430100],[20919,22460100],[20940,22481100],[20964,22505100],[20986,22526700],[21009,22548300],[21030,22572600],[21053,22602600],[21075,22623600],[21098,22645200],[21122,22675200],[21144,22702200],[21165,22726500],[21186,22750800],[21210,22777800],[21231,22804800],[21252,22831800],[21273,22850700],[21296,22880700],[21319,22904700],[21340,22928700],[21361,22952700],[21382,22976700],[21404,23000700],[21426,23030700],[21448,23060700],[21471,23087700],[21493,23109300],[21515,23130900],[21537,23150100],[21559,23174100],[21582,23198400],[21604,23222400],[21627,23249400],[21649,23268600],[21672,23298600],[21694,23322600],[21718,23341800],[21739,23365800],[21760,23389800],[21783,23416800],[21806,23440800],[21828,23462400],[21851,23492400],[21875,23519400],[21897,23540400],[21920,23562000],[21944,23589000],[21967,23613000],[21989,23643000],[22013,23673000],[22036,23697000],[22058,23721300],[22080,23740500],[22105,23770500],[22128,23794500],[22150,23821500],[22173,23838300],[22195,23857500],[22216,23878500],[22238,23905500],[22261,23935500],[22284,23957100],[22306,23976300],[22330,24006300],[22353,24030300]];
+const inr=n=>'₹'+n.toLocaleString('en-IN');
+const el=(tag,html,cls)=>{const e=document.createElement(tag);e.innerHTML=html;if(cls)e.className=cls;return e};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function save(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;a.click()}
+const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+function bars(box,data,fmt,max){const m=max||Math.max(...data.map(d=>d[1])),top=Math.max(...data.map(d=>d[1]));
+ box.innerHTML=data.map(([n,v])=>`<div class="bar${v===top?' top':''}"><span>${n}</span><span><i style="width:${v/m*100}%"></i></span><b>${fmt(v)}</b></div>`).join('')}
+function pick(box,labels,fn,first=0){labels.forEach((l,i)=>{const b=el('button',l);b.type='button';b.setAttribute('aria-pressed',i===first);b.onclick=()=>{[...box.children].forEach(c=>c.setAttribute('aria-pressed',c===b));fn(i)};box.append(b)});fn(first)}
+$('dl').onclick=()=>save('vidyora_orders.csv',$('csv').textContent);
+
+function revenue(){const s={};AGG.forEach(([c,qt,st,d,a])=>{if(qt!=='Q3'||($('fd').checked&&d)||($('fr').checked&&st==='refunded')||($('ff').checked&&st==='payment_failed'))return;s[c]=(s[c]||0)+a});
+ bars($('rev'),Object.entries(s).sort((a,b)=>b[1]-a[1]),inr,4899000)}
+const setF=v=>{['fd','fr','ff'].forEach(i=>$(i).checked=v);revenue()};
+$('a1').onclick=()=>setF(false);$('a2').onclick=()=>setF(true);['fd','fr','ff'].forEach(i=>$(i).onchange=revenue);revenue();
+
+const words=['Revenue',' grew',' because',' of',' referrals','.'];let li=1,ph=0;
+function loop(){$('loopText').textContent=words.slice(0,li).join('')+(ph===1?' ▢':'');document.querySelectorAll('.node').forEach((n,i)=>n.classList.toggle('on',i===ph))}
+$('loopBtn').onclick=()=>{if(ph===0)ph=1;else if(ph===1){ph=2;li++}else{ph=0;if(li>=words.length)li=1}loop()};loop();
+
+const TOK=[["Revenue grew 12% in Bengaluru",["Revenue"," grew"," ","12","%"," in"," Bengaluru"]],["strawberry",["st","raw","berry"]],["₹12,45,678",["₹","12",",","45",",","678"]]];
+pick($('tokBtns'),TOK.map(t=>t[0]),i=>{$('toks').innerHTML=TOK[i][1].map(t=>`<span class="tok">${t.replace(/ /g,'␣')}</span>`).join('')+`<p><strong>${TOK[i][1].length} tokens</strong> <small>(␣ marks a space)</small></p>`});
+
+function ctx(){const lim=+$('ctx').value;let k=0;while(k<CUM.length&&CUM[k][0]<=lim)k++;
+ $('ctxV').textContent=lim.toLocaleString('en-IN');$('cRows').textContent=`${k.toLocaleString('en-IN')} of 1,000`;$('cSum').textContent=inr(k?CUM[k-1][1]:0);
+ $('seenB').style.width=k/10+'%';$('lostB').style.width=100-k/10+'%';$('cBox').classList.toggle('warn',k<1000)}
+$('ctx').oninput=ctx;ctx();
+
+const W=["refunds","discounts","seasonality","competition","monsoon"],SC=[3,2.4,1.5,.8,-.5];
+const probs=t=>{const x=SC.map(s=>Math.exp(s/t)),z=x.reduce((a,b)=>a+b);return x.map(v=>v/z)};
+function temp(){const t=+$('tmp').value;$('tmpV').textContent=t.toFixed(1);bars($('tbars'),probs(t).map((p,i)=>[W[i],p*100]),v=>v.toFixed(1)+'%',100);$('picks').textContent=''}
+$('tmp').oninput=temp;temp();
+$('sample').onclick=()=>{const p=probs(+$('tmp').value);$('picks').innerHTML=Array.from({length:8},()=>{let r=Math.random(),i=0;while(i<4&&(r-=p[i])>0)i++;return `<span class="tok">${W[i]}</span>`}).join('')};
+
+const F=["revenue in pune grew because of referrals","revenue in delhi fell because of refunds","signups in pune fell because of exams","signups in delhi grew because of discounts"],NX={};
+F.forEach(s=>{const w=['<s>',...s.split(' '),'</s>'];w.slice(1).forEach((b,i)=>(NX[w[i]]=NX[w[i]]||[]).push(b))});
+$('facts').innerHTML=F.map(s=>`<li>${s}</li>`).join('');
+$('gen').onclick=()=>{let w='<s>',out=[];while(true){const c=NX[w];w=c[Math.floor(Math.random()*c.length)];if(w==='</s>')break;out.push(w)}
+ const s=out.join(' '),ok=F.includes(s);$('gens').prepend(el('div',`<strong>${ok?'✓ In the data':'✗ Invented'}:</strong> ${s}`,'sent'+(ok?'':' warn')));while($('gens').children.length>6)$('gens').lastChild.remove()};
+
+function conv(){const v=['l1','b1','l2','b2'].map(i=>Math.max(0,+$(i).value||0)),[l1,b1,l2,b2]=v,p=(b,l)=>l?b/l*100:NaN,f=x=>isFinite(x)?x.toFixed(2)+'%':'–';
+ $('c1').textContent=f(p(b1,l1));$('c2').textContent=f(p(b2,l2));$('avg').textContent=f((p(b1,l1)+p(b2,l2))/2);$('real').textContent=f(p(b1+b2,l1+l2))}
+['l1','b1','l2','b2'].forEach(i=>$(i).oninput=conv);conv();
+
+const TR=[["refund my money","refund"],["i want a refund","refund"],["money not refunded","refund"],["please refund the fee","refund"],["video not loading","technical"],["app keeps crashing","technical"],["video is buffering","technical"],["login page not loading","technical"]];
+const tk=s=>s.toLowerCase().match(/\b\w\w+\b/g)||[],VOC=new Set(TR.flatMap(t=>tk(t[0])));
+function classify(){const ws=tk($('msg').value),kn=ws.filter(w=>VOC.has(w));
+ const sc=['refund','technical'].map(c=>{const all=TR.filter(t=>t[1]===c).flatMap(t=>tk(t[0]));return kn.reduce((s,w)=>s+Math.log((all.filter(x=>x===w).length+1)/(all.length+VOC.size)),Math.log(.5))});
+ const pr=1/(1+Math.exp(sc[1]-sc[0])),lab=pr>=.5?'refund':'technical';
+ $('pred').innerHTML=kn.length?`Predicted: <strong>${lab}</strong> (${Math.round(Math.max(pr,1-pr)*100)}% confidence)`:'No known words: the model is only guessing (50/50).';
+ $('known').innerHTML=ws.map(w=>`<span class="tok">${w}${VOC.has(w)?' ✓':' ?'}</span>`).join('')+'<br><small>✓ seen in training, ? ignored by the model</small>'}
+const MS=["refund not received","the lecture video is not loading","give me back what i paid, the app is useless"];
+pick($('msgBtns'),['Message 1','Message 2','Message 3'],i=>{$('msg').value=MS[i];classify()});$('msg').oninput=classify;
+
+const CATS=[["Chat assistants","ChatGPT, Claude, Gemini, Microsoft Copilot","Quick questions, SQL and Python drafts, exploring a CSV, writing summaries","Do not know your business definitions unless you give them"],
+["AI inside spreadsheets","Copilot in Excel, Gemini in Google Sheets","Formulas, pivots, cleaning and tagging text inside the sheet","Usually needs a paid plan"],
+["AI inside BI tools","Power BI Copilot, Tableau Pulse","DAX help, narrative summaries, watching key metrics","Depends on a well-built data model"],
+["AI inside the warehouse","Gemini in BigQuery, Databricks Genie, Snowflake Cortex","Plain English to SQL, running AI on millions of rows","Query and model costs"],
+["AI-native analysis tools","Julius AI, Hex","Upload or connect data and analyse by asking","Company approval, free-tier limits"],
+["AI coding assistants","GitHub Copilot, Cursor, Claude Code","Writing, explaining and fixing analysis code","You must review what it writes"],
+["Workflow automation","n8n, Power Automate, Zapier, Make","Scheduled reports and alerts with an AI step","Errors repeat silently if nobody checks"],
+["LLM APIs","Gemini API, OpenAI API","Building your own tools in Python","API keys, cost and rate limits"]];
+$('cats').innerHTML=CATS.map(c=>`<div class="card"><h4>${c[0]}</h4><em>${c[1]}</em><p><strong>Best for:</strong> ${c[2]}<br><strong>Watch out:</strong> ${c[3]}</p></div>`).join('');
+const SIT=[["Show all",null,""],["One-time question, small file",[0],"Reach for a chat assistant."],["Question on a large governed table",[3],"Reach for AI inside the warehouse."],["Number leadership checks weekly",[2,6],"Use AI inside the BI tool, or an automated workflow."]];
+pick($('sit'),SIT.map(s=>s[0]),i=>{$('sitMsg').textContent=SIT[i][2];[...$('cats').children].forEach((c,j)=>c.classList.toggle('dim',!!SIT[i][1]&&!SIT[i][1].includes(j)))});
+
+bars($('market'),[["India, data and analytics (Jan 2026)",40],["US, data and analytics (Dec 2025)",45],["Data Analyst sample (5,098 postings)",49.6],["BI Analyst sample (1,782 postings)",49]],v=>(v===40||v===45?'about ':'')+v+'%',100);
+const ROLES=[["Data Analyst","SQL, Excel, Python, dashboards","Use AI to draft queries and summaries","Verifying AI output"],["Business Analyst","Requirements, processes, stakeholders","AI-assisted user stories and documents, spotting automation chances","Judging which AI use case is worth building"],["BI Analyst","Data models, dashboards, metric definitions","Copilot-style tools, AI agents on top of governed data","Clear, governed metric definitions"],["Product Analyst","Funnels, retention, experiments","Automating analysis with AI, measuring AI features","Experiment design and evaluating AI quality"]];
+pick($('roleTabs'),ROLES.map(r=>r[0]),i=>{const r=ROLES[i];$('role').innerHTML=`<p><strong>Core work:</strong> ${r[1]}</p><p><strong>Typical AI ask:</strong> ${r[2]}</p><p><strong>Skill that sets you apart:</strong> ${r[3]}</p>`;[...$('roleTabs').children].forEach((b,j)=>{b.setAttribute('role','tab');b.setAttribute('aria-selected',i===j)})});
+
+document.querySelectorAll('.quiz').forEach(z=>{const o=[...z.querySelectorAll('.opt')];o.forEach((b,i)=>b.onclick=()=>{z.classList.add('done');o.forEach((x,j)=>{x.classList.remove('right','wrong');if(j===+z.dataset.a)x.classList.add('right')});if(i!==+z.dataset.a)b.classList.add('wrong')})});
+
+$('copy').onclick=()=>{const t=$('prompt').textContent,done=m=>$('copy').textContent=m;
+ const fallback=()=>{const r=document.createRange();r.selectNodeContents($('prompt'));getSelection().removeAllRanges();getSelection().addRange(r);done('Selected: press Ctrl/Cmd+C')};
+ navigator.clipboard?navigator.clipboard.writeText(t).then(()=>done('Copied'),fallback):fallback()};
+["Removed duplicate orders","Excluded refunded and failed payments","Numbers match the reference table","Stated its assumptions","Noticed the high refund rate","Recommendation is supported by the numbers"].forEach(c=>$('score').append(el('tr',`<td>${c}</td>`+['ChatGPT','Claude','Gemini','Copilot'].map(a=>`<td><input type="checkbox" aria-label="${a}: ${c}"></td>`).join(''))));
+bars($('refunds'),[["Generative AI",30.5],["Data Analytics",6.6],["Product Management",6.4],["Full Stack",3.9]],v=>v+'% refunded',100);
+
+const POSTS=[["A: Data Analyst, Global Capability Centre, Bengaluru (Future Standard)",["Validate, reconcile and quality-check operational data.","Put data quality rules and anomaly detection signals in place and escalate issues.","Contribute to data governance, lineage and metric definitions.","The centre describes itself as delivering engineering, data science, AI/ML and digital product work."],"https://job-boards.greenhouse.io/futurestandard/jobs/8561753002","","Little or no open AI ask in the duties. The implied asks are verification and governed context. This is the key discovery."],
+["B: Business Analyst, fintech, Bengaluru (FV Bank)",["Gather and document requirements, write user stories and acceptance criteria.","Maintain a data dictionary and workflow documentation.","Support AI initiatives by designing and refining prompts.","Identify automation opportunities. AI tools and prompt engineering are preferred skills."],"https://www.foundit.in/job/business-analyst-fintech-fv-bank-bengaluru-bangalore-37417519","This opening is now closed; it is used for practice only.","AI fluency and prompting are written openly. The data dictionary is governed context, and finding automation opportunities is automation."],
+["C: AI Product Analyst, consumer app, Bengaluru (AppsForBharat)",["Track activation, retention, conversion and churn.","Plan and evaluate A/B tests.","Use AI tools to build and automate analytics workflows and reporting.","Show that you have independently built AI-based analysis or reporting processes before."],"https://freehire.me/jobs/appsforbharat-ai-product-analyst-firstprinciple-appsforbharat-pjmzqdqr","","Automation and build skill are written openly and are central to the role. A/B testing is the base for measuring AI, although the posting frames it around product experiments."]];
+const saved=store.get('llm-notes')||{};
+function field(key,label){const i=document.createElement('input');i.type='text';i.value=saved[key]||'';i.setAttribute('aria-label',label);i.dataset.k=key;i.oninput=()=>{saved[key]=i.value;store.set('llm-notes',saved)};return i}
+POSTS.forEach((p,n)=>{const c=el('div',`<h4>${p[0]}</h4><ul>${p[1].map(x=>`<li>${x}</li>`).join('')}</ul><p><small><a href="${p[2]}">Original posting</a>. ${p[3]}</small></p>`,'panel');
+ ['AI asks written openly','AI-related asks that are implied','One skill I am missing'].forEach((l,j)=>{const w=el('label',l);w.append(field(`p${n}${j}`,l));c.append(w)});
+ c.append(el('details',`<summary>Compare with a suggested reading</summary><p>${p[4]}</p>`));$('posts').append(c)});
+
+const SK=[["Using AI assistants",1,"Classes 1 and 3"],["Prompting for analytics",1,"Class 2"],["Verifying AI output",0,"Class 3"],["Data privacy with AI",0,"Class 3"],["Metric definitions and context",0,"Classes 2 and 4"],["AI in BI tools and warehouse",1,"Class 4"],["Workflow automation",0,"Class 8"],["LLM APIs in Python",0,"Classes 6 and 7"],["Evaluating AI and A/B tests",0,"Class 10"]];
+const rt=store.get('llm-rate')||SK.map(s=>s[1]);
+function gapList(){return SK.map((s,i)=>[s[0],rt[i],s[2]]).filter(s=>s[1]<2).sort((a,b)=>a[1]-b[1])}
+function gaps(){const g=gapList();$('gaps').innerHTML=g.length?`<div class="scroll"><table><tr><th>Skill</th><th>My rating</th><th>Covered in</th></tr>${g.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>`:'<p>No gaps: every skill is rated 2.</p>';store.set('llm-rate',rt)}
+SK.forEach((s,i)=>{const tr=el('tr',`<td>${s[0]}</td><td><div class="row" role="group" aria-label="${s[0]}"></div></td>`);$('rate').append(tr);const box=tr.querySelector('.row');
+ [0,1,2].forEach(v=>{const b=el('button',v);b.setAttribute('aria-pressed',rt[i]===v);b.onclick=()=>{rt[i]=v;[...box.children].forEach((c,j)=>c.setAttribute('aria-pressed',j===v));gaps()};box.append(b)})});gaps();
+$('gapDl').onclick=()=>save('my_skill_gap_list.csv','skill,my_rating,covered_in\n'+gapList().map(r=>r.map(q).join(',')).join('\n'));
+
+const TASKS=["Explore a new CSV","Write a SQL query on a large table","Summarise customer feedback","Send a weekly KPI report","Draft a metric definition"];
+TASKS.forEach((t,i)=>{const tr=el('tr',`<td>${t}</td><td></td><td></td>`),s=document.createElement('select');s.setAttribute('aria-label','Tool category for '+t);
+ s.innerHTML='<option value="">Choose…</option>'+CATS.map(c=>`<option>${c[0]}</option>`).join('');s.value=saved['t'+i]||'';s.onchange=()=>{saved['t'+i]=s.value;store.set('llm-notes',saved)};
+ tr.cells[1].append(s);tr.cells[2].append(field('v'+i,'What I will verify for '+t));$('map').append(tr)});
+$('mapDl').onclick=()=>save('my_toolkit_map.csv','task,tool_category,what_i_will_verify\n'+TASKS.map((t,i)=>[t,saved['t'+i]||'',saved['v'+i]||''].map(q).join(',')).join('\n'));
+
+const links=[...document.querySelectorAll('nav a')];
+addEventListener('scroll',()=>{const h=document.documentElement;$('bar').style.width=scrollY/(h.scrollHeight-innerHeight)*100+'%';
+ let cur='';document.querySelectorAll('section').forEach(s=>{if(s.getBoundingClientRect().top<140)cur=s.id});links.forEach(a=>a.classList.toggle('on',a.hash==='#'+cur))},{passive:true});
+</script>
+</body>
+</html>
