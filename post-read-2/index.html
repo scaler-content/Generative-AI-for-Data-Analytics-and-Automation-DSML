@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prompts &amp; Context Packs</title>
+<style>
+:root{--ink:#10362f;--soft:#48665f;--mint:#b8ead6;--pale:#eaf8f2;--bg:#f7fcfa;--line:#cbe5da;--teal:#0f6b57;--coral:#a63d2a;--coralbg:#fdeee9;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+h1,h2,h3,h4{font-family:"Avenir Next",Avenir,"Trebuchet MS",system-ui,sans-serif;line-height:1.25;margin:0 0 .5em}
+h1{font-size:clamp(2.4rem,7vw,4.4rem);letter-spacing:-.02em}
+h2{font-size:clamp(1.55rem,3.4vw,2.1rem);margin-top:0}
+h3{font-size:1.22rem;margin-top:2.2em}
+a{color:var(--teal)}
+header{background:var(--mint);padding:56px 20px 40px}
+.wrap{max-width:860px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--white);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+nav .wrap{display:flex;gap:4px;padding:6px 16px}
+nav a{padding:6px 10px;border-radius:6px;text-decoration:none;font-size:.9rem;color:var(--soft)}
+nav a.on{background:var(--ink);color:var(--white)}
+#bar{position:fixed;top:0;left:0;height:3px;background:var(--teal);width:0;z-index:9}
+main{padding:0 20px}section{padding:56px 0 8px;scroll-margin-top:30px}
+section+section{border-top:1px solid var(--line)}
+blockquote{margin:1.4em 0;padding:16px 22px;background:var(--pale);border-left:5px solid var(--teal);border-radius:0 10px 10px 0;font-size:1.08rem}
+.note{border:1px solid var(--line);border-radius:10px;padding:12px 18px;background:var(--white);margin:1.4em 0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;margin:1.4em 0}
+.panel>h4{margin-bottom:.8em}
+button,.btn{font:inherit;font-size:.93rem;cursor:pointer;border:1.5px solid var(--teal);background:var(--white);color:var(--teal);border-radius:8px;padding:6px 14px}
+button[aria-pressed=true],button[aria-selected=true],button.solid{background:var(--teal);color:var(--white)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--teal)}
+input[type=text],textarea,select{font:inherit;font-size:.93rem;width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--white);color:var(--ink)}
+.scroll{overflow-x:auto;margin:1.2em 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--white);font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--pale)}
+caption{text-align:left;color:var(--soft);padding-bottom:6px}
+.bars{display:grid;gap:10px;margin-top:14px}
+.bar{display:grid;grid-template-columns:165px 1fr 110px;gap:10px;align-items:center;font-size:.9rem}
+.bar i{display:block;height:22px;background:var(--mint);border:1px solid var(--teal);border-radius:4px;transition:width .35s}
+.bar.top i{background:var(--teal)}.bar.top{font-weight:700}
+.bar b{font-weight:inherit;text-align:right;font-variant-numeric:tabular-nums}
+.stats{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
+.stat{flex:1 1 160px;background:var(--pale);border-radius:10px;padding:10px 14px}.stat strong{display:block;font-size:1.45rem;line-height:1.3}
+.warn{background:var(--coralbg);color:var(--coral)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--white);margin:1em 0;padding:0 16px}
+summary{cursor:pointer;padding:10px 0;font-weight:600;color:var(--teal)}
+pre{background:var(--ink);color:#dff7ee;padding:14px;border-radius:8px;overflow-x:auto;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace}
+.tok{display:inline-block;padding:4px 8px;margin:3px;border-radius:6px;background:var(--mint);font-family:ui-monospace,Consolas,monospace;white-space:pre}
+.tok:nth-child(even){background:var(--pale);outline:1px solid var(--line)}
+.flow{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.node{flex:1 1 150px;border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--white);font-size:.92rem}
+.node.on{border-color:var(--teal);background:var(--mint)}
+.desk{display:flex;height:42px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin:10px 0}
+.desk span{display:flex;align-items:center;justify-content:center;font-size:.85rem;white-space:nowrap;overflow:hidden}
+.seen{background:var(--mint)}.lost{background:repeating-linear-gradient(45deg,var(--coralbg),var(--coralbg) 8px,#fff 8px,#fff 16px);color:var(--coral)}
+.sent{font-size:1.1rem;padding:8px 12px;border-radius:8px;background:var(--pale);margin:8px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--white);font-size:.93rem}
+.card h4{margin-bottom:.3em}.card.dim{opacity:.35}
+.ladder{display:grid;gap:8px}.ladder div{background:var(--pale);border-radius:10px;padding:12px 16px}
+.ladder div:nth-child(1){background:var(--mint)}.ladder div:nth-child(2){margin-left:5%}.ladder div:nth-child(3){margin-left:10%;background:var(--white);border:1px solid var(--line)}
+.quiz{background:var(--pale);border-radius:14px;padding:20px;margin:2em 0}
+.quiz button.opt{display:block;width:100%;text-align:left;margin:8px 0;color:var(--ink);border-color:var(--line)}
+.quiz button.right{background:var(--teal);color:#fff;border-color:var(--teal)}
+.quiz button.wrong{background:var(--coralbg);border-color:var(--coral)}
+.why{font-size:.93rem;margin:-2px 0 10px 12px;display:none}.quiz.done .why{display:block}
+footer{background:var(--ink);color:var(--mint);text-align:center;padding:28px 20px;margin-top:60px}
+@media(max-width:600px){body{font-size:16px}.bar{grid-template-columns:1fr auto;gap:2px 10px}.bar span:nth-child(2){grid-column:1/-1;order:3}.ladder div{margin-left:0!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+textarea{min-height:64px}
+.pre{white-space:pre-wrap}
+.miss{border:1px dashed var(--coral);color:var(--coral);border-radius:6px;padding:2px 8px}
+.parts label{display:inline-block;margin-right:14px}
+</style>
+</head>
+<body>
+<div id="bar" aria-hidden="true"></div>
+<header><div class="wrap">
+<h1>Prompts &amp; Context Packs</h1>
+<p style="max-width:62ch">How to write prompts that behave the same way every time, and how to teach an AI assistant what your business means by its own words.</p>
+<p><strong>By the end you will be able to</strong> write structured, reusable prompts, ask for output that code can read, and build a context pack. You will leave with a <a href="#templates">prompt template library</a> and <a href="#context">Context Pack v1</a>.</p>
+</div></header>
+<nav aria-label="Sections"><div class="wrap">
+<a href="#problem">The problem</a><a href="#basic">Basic prompts</a><a href="#anatomy">Prompt anatomy</a><a href="#json">JSON output</a><a href="#context">Context packs</a><a href="#docs">Documentation</a><a href="#templates">Templates</a><a href="#practice">Practice</a><a href="#recap">Recap</a>
+</div></nav>
+<main><div class="wrap">
+
+<section id="problem">
+<h2>One metric, many answers</h2>
+<p><strong>Kartvana</strong> is a small online store that sells home products. <strong>Farhan</strong> is its data analyst. <strong>Priya</strong>, who heads the business, sends him a message on Monday:</p>
+<blockquote>What was our net revenue in November, and did we grow over October? I need it for the review with finance.</blockquote>
+<p>Farhan has two files: 1,200 orders and 400 customers, covering October and November 2026.</p>
+<div class="row"><button class="solid" id="dlO">Download kartvana_orders.csv</button><button class="solid" id="dlC">Download kartvana_customers.csv</button></div>
+<details><summary>Preview the orders</summary><div class="scroll"><table><tr><th>order_id</th><th>order_date</th><th>customer_id</th><th>category</th><th>gross_amount</th><th>discount_amount</th><th>gst_amount</th><th>shipping_fee</th><th>status</th><th>is_test</th></tr><tr><td>KV00001</td><td>2026-10-01</td><td>C0118</td><td>Decor</td><td>2151</td><td>0</td><td>328</td><td>49</td><td>delivered</td><td>0</td></tr><tr><td>KV00002</td><td>2026-10-01</td><td>C0347</td><td>Decor</td><td>2047</td><td>205</td><td>281</td><td>49</td><td>returned</td><td>0</td></tr><tr><td>KV00003</td><td>2026-10-01</td><td>C0220</td><td>Kitchen</td><td>2014</td><td>0</td><td>307</td><td>0</td><td>delivered</td><td>0</td></tr><tr><td>KV00004</td><td>2026-10-01</td><td>C0153</td><td>Furnishing</td><td>2222</td><td>0</td><td>339</td><td>99</td><td>delivered</td><td>0</td></tr><tr><td>KV00005</td><td>2026-10-01</td><td>C0174</td><td>Kitchen</td><td>3229</td><td>0</td><td>493</td><td>0</td><td>delivered</td><td>0</td></tr></table></div></details>
+<div class="panel"><h4>What does "net revenue" mean? Choose, and see whether Kartvana grew</h4>
+<div class="row" id="defs"></div>
+<p class="parts"><label><input type="checkbox" id="kd"> Delivered orders only</label><label><input type="checkbox" id="kt"> Exclude test orders</label><label><input type="checkbox" id="ks"> Subtract discount</label><label><input type="checkbox" id="kg"> Subtract GST</label></p>
+<div class="bars" id="rev"></div><div class="stats" aria-live="polite"><div class="stat" id="chgBox">November vs October<strong id="chg"></strong></div></div></div>
+<p>Every version is arithmetically correct. By some meanings Kartvana grew, by others it shrank, and <strong>only one is what Kartvana's finance team means</strong>. Priya did not say which she wants. If Farhan types her message into a chat assistant as it is, the assistant decides, by guessing.</p>
+<details class="code"><summary>See the Python</summary><pre><code>delivered = orders[(orders.status == &quot;delivered&quot;) &amp; (orders.is_test == 0)]
+
+definitions = {
+    &quot;1. All orders, gross amount&quot;:            orders.gross_amount,
+    &quot;2. All orders, after discount&quot;:          orders.gross_amount - orders.discount_amount,
+    &quot;3. Delivered, after discount&quot;:           delivered.gross_amount - delivered.discount_amount,
+    &quot;4. Delivered, after discount and GST&quot;:   delivered.gross_amount - delivered.discount_amount - delivered.gst_amount,
+}
+
+rows = []
+for name, value in definitions.items():
+    total = value.groupby(orders.loc[value.index, &quot;month&quot;]).sum()
+    rows.append([name, total[&quot;2026-10&quot;], total[&quot;2026-11&quot;],
+                 round((total[&quot;2026-11&quot;] / total[&quot;2026-10&quot;] - 1) * 100, 1)])
+
+pd.DataFrame(rows, columns=[&quot;meaning of net revenue&quot;, &quot;October&quot;, &quot;November&quot;, &quot;change_pct&quot;])</code></pre></details>
+</section>
+
+<section id="basic">
+<h2>Why basic prompts fail for repeatable work</h2>
+<p>A <strong>prompt</strong> is the instruction you give an AI model. A short prompt is fine for a one-time, low-risk question. It fails when the same work must be repeated and trusted. Farhan's first attempt:</p>
+<pre class="pre">What was net revenue in November? Did we grow?</pre>
+<div class="scroll"><table><tr><th>What the prompt leaves out</th><th>What the assistant has to guess</th></tr>
+<tr><td>Meaning of net revenue</td><td>Which amounts to subtract</td></tr>
+<tr><td>Which orders count</td><td>Cancelled, returned, placed and test orders</td></tr>
+<tr><td>Comparison period</td><td>Previous month, or the same month last year</td></tr>
+<tr><td>Audience</td><td>An analyst, or a business head</td></tr>
+<tr><td>Output shape</td><td>A paragraph, a table or a single number</td></tr></table></div>
+<p>It is like ordering food by saying only "bring something good". You will get food, and it may be different every time.</p>
+<div class="note"><strong>Important:</strong> a guess that happens to be right today is still a problem, because you cannot count on the same guess next time. A report whose meaning changes from month to month damages trust in the analyst, not in the tool.</div>
+<div class="quiz" data-a="2"><h4>Quick check 1</h4><p>Farhan's short prompt gave a sensible answer today. Why should he still not reuse it for the monthly review?</p>
+<button class="opt">A. Short prompts are rejected by most assistants after a few uses</button><div class="why">Assistants do not reject a prompt for being short or reused.</div>
+<button class="opt">B. An assistant can answer a given question correctly only one time</button><div class="why">There is no limit on how often a question can be answered correctly.</div>
+<button class="opt">C. The prompt leaves key choices open, so a later run may differ</button><div class="why">Correct. Definitions, filters and periods are unstated, so they can be chosen differently next time.</div>
+<button class="opt">D. A sensible answer proves that the data file had errors in it</button><div class="why">One answer's quality says nothing about errors in the file.</div></div>
+</section>
+
+<section id="anatomy">
+<h2>Prompt anatomy, few-shot and chain-of-thought</h2>
+<h3>The five parts</h3>
+<div class="panel"><h4>Build Farhan's prompt: switch parts off to see what goes missing</h4>
+<div id="parts"></div><p><strong>The prompt</strong></p><pre class="pre" id="built" aria-live="polite"></pre><button data-copy="built">Copy prompt</button></div>
+<p>Writing the parts separately makes it obvious when one is missing, and lets you change one part without rewriting the rest.</p>
+<details class="code"><summary>See the Python</summary><pre><code>def build_prompt(role, context, task, output_format, constraints):
+    return (f&quot;Role: {role}\n\n&quot;
+            f&quot;Context: {context}\n\n&quot;
+            f&quot;Task: {task}\n\n&quot;
+            f&quot;Format: {output_format}\n\n&quot;
+            f&quot;Constraints: {constraints}&quot;)
+
+prompt = build_prompt(
+    role=&quot;You are a data analyst at an online home-products store.&quot;,
+    context=&quot;Net revenue = gross amount minus discount minus GST, for delivered, non-test orders. &quot;
+            &quot;Months are based on order date. The reader is the business head.&quot;,
+    task=&quot;Compare net revenue for November 2026 with October 2026 using the attached orders file.&quot;,
+    output_format=&quot;A table with month and net revenue, then two sentences on what changed.&quot;,
+    constraints=&quot;Use only the attached data. State any assumption. Do not guess reasons for the change.&quot;,
+)
+print(prompt)</code></pre></details>
+<h3>Few-shot prompting</h3>
+<p><strong>Few-shot</strong> means showing the model a few examples of input and the output you want, so that it copies the pattern. It is like showing a new colleague two filled rows of a sheet before asking them to fill the rest.</p>
+<div class="panel"><h4>Add examples to a request classifier</h4><div class="row" id="shots"></div><pre class="pre" id="few"></pre>
+<p>The prompt ends at <code>Type:</code>, so the natural continuation is one label, written the same way as in the examples.</p></div>
+<details class="code"><summary>See the Python</summary><pre><code>examples = [
+    (&quot;Why did Lighting sales drop?&quot;, &quot;root_cause&quot;),
+    (&quot;Send me last month&#x27;s orders for Jaipur.&quot;, &quot;data_pull&quot;),
+    (&quot;Can we get a chart of returns by category on the dashboard?&quot;, &quot;dashboard_change&quot;),
+]
+new_request = &quot;I need the list of customers who returned an item in November.&quot;
+
+few_shot = &quot;Classify each request as data_pull, root_cause or dashboard_change.\n\n&quot;
+for text, label in examples:
+    few_shot += f&quot;Request: {text}\nType: {label}\n\n&quot;
+few_shot += f&quot;Request: {new_request}\nType:&quot;
+print(few_shot)</code></pre></details>
+<h3>Chain-of-thought</h3>
+<p><strong>Chain-of-thought</strong> means asking the model to work through the steps before giving the final answer.</p>
+<pre class="pre">Compare November and October net revenue.
+Work step by step:
+1. List the filters you apply and how many rows remain.
+2. Show net revenue for each month.
+3. Calculate the percentage change.
+4. Only then write the conclusion.</pre>
+<p>Many current assistants already reason through steps on their own. Asking for named steps is still useful, because it gives you something to check.</p>
+<div class="note"><strong>If the model shows its steps, can I trust the final number?</strong><br>No. Steps make errors easier to find. They do not prevent them. Check the row counts and recompute the key number.</div>
+<div class="quiz" data-a="0"><h4>Quick check 2</h4><p>Farhan wants every incoming request labelled with exactly the same three type names. Which technique helps most?</p>
+<button class="opt">A. Give a few labelled examples that use exactly those three names</button><div class="why">Correct. Examples show the exact labels and pattern, which the model then follows.</div>
+<button class="opt">B. Ask the model to think for longer before it gives each new label</button><div class="why">More reasoning does not tell the model which label names to use.</div>
+<button class="opt">C. Add a role line saying that the model is a very senior analyst</button><div class="why">A role sets tone and viewpoint, not a fixed list of labels.</div>
+<button class="opt">D. Ask the model to explain the history of each request it labels</button><div class="why">Longer explanations add text and make labels harder to collect.</div></div>
+</section>
+
+<section id="json">
+<h2>Structured JSON output</h2>
+<p>A paragraph is good for a person. A program needs fields with fixed names. <strong>JSON</strong> is a plain-text format that stores data as named values, and it is what code and APIs expect.</p>
+<pre class="pre">Return only JSON with these keys:
+month (text, YYYY-MM), net_revenue (number), change_pct (number),
+assumptions (list of text). No text before or after the JSON.</pre>
+<div class="panel"><h4>Check a reply before your program uses it</h4>
+<div class="row" id="replies"></div>
+<p><label for="reply">Reply (you can edit it)</label><textarea id="reply" spellcheck="false"></textarea></p>
+<p><label><input type="checkbox" id="strip"> Ignore any text before the first {</label></p>
+<div class="sent" id="verdict" aria-live="polite"></div></div>
+<p>The second reply fails at once because of the friendly text before the JSON. Remove the greeting and it reads as JSON, but it still has missing keys and a number written as words. <strong>Valid JSON and correct content are separate checks.</strong></p>
+<div class="note"><strong>Important:</strong> a reply can pass every format check and still contain a wrong number. The check protects your program, not your conclusion.</div>
+<details class="code"><summary>See the Python</summary><pre><code>good_reply = &#x27;{&quot;month&quot;: &quot;2026-11&quot;, &quot;net_revenue&quot;: 685467, &quot;change_pct&quot;: -17.1, &quot;assumptions&quot;: [&quot;delivered orders only&quot;]}&#x27;
+bad_reply  = &#x27;Sure! {&quot;month&quot;: &quot;November&quot;, &quot;net_revenue&quot;: &quot;6.85 lakh&quot;}&#x27;
+
+required = {&quot;month&quot;: str, &quot;net_revenue&quot;: (int, float), &quot;change_pct&quot;: (int, float), &quot;assumptions&quot;: list}
+
+def check_reply(text):
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        return [&quot;not valid JSON&quot;]
+    problems = [f&quot;missing key: {k}&quot; for k in required if k not in data]
+    problems += [f&quot;wrong type: {k}&quot; for k, t in required.items() if k in data and not isinstance(data[k], t)]
+    return problems or [&quot;ok&quot;]
+
+print(&quot;Good reply:&quot;, check_reply(good_reply))
+print(&quot;Bad reply :&quot;, check_reply(bad_reply))</code></pre></details>
+</section>
+
+<section id="context">
+<h2>Context packs</h2>
+<p>A <strong>context pack</strong> is a short document that tells the AI how your business works. You write it once and reuse it in every prompt. Wording tricks cannot supply facts the model does not have: in analytics work, the right context usually decides accuracy more than clever phrasing.</p>
+<div class="cards">
+<div class="card"><h4>Business glossary</h4>What your company's words mean</div>
+<div class="card"><h4>Metric definitions</h4>Formula, grain, filters and owner</div>
+<div class="card"><h4>Data dictionary</h4>Each table and column, with meaning</div>
+<div class="card"><h4>Join rules</h4>How tables connect</div>
+<div class="card"><h4>Sample rows</h4>What real values look like</div></div>
+<p><strong>Grain</strong> means what one row or one number stands for, such as one order, or one month.</p>
+<h3>Start with a data dictionary</h3>
+<p>Code can read column names, types and example values from each table. The meaning of each column has to come from a person who knows the business.</p>
+<details><summary>Show the skeleton for both tables</summary><div class="scroll"><table><tr><th>table</th><th>column</th><th>type</th><th>example</th></tr><tr><td>orders</td><td>order_id</td><td>text</td><td>KV00001</td></tr><tr><td>orders</td><td>order_date</td><td>date</td><td>2026-10-01</td></tr><tr><td>orders</td><td>customer_id</td><td>text</td><td>C0118</td></tr><tr><td>orders</td><td>category</td><td>text</td><td>Decor</td></tr><tr><td>orders</td><td>gross_amount</td><td>int64</td><td>2151</td></tr><tr><td>orders</td><td>discount_amount</td><td>int64</td><td>0</td></tr><tr><td>orders</td><td>gst_amount</td><td>int64</td><td>328</td></tr><tr><td>orders</td><td>shipping_fee</td><td>int64</td><td>49</td></tr><tr><td>orders</td><td>status</td><td>text</td><td>delivered</td></tr><tr><td>orders</td><td>is_test</td><td>int64</td><td>0</td></tr><tr><td>customers</td><td>customer_id</td><td>text</td><td>C0001</td></tr><tr><td>customers</td><td>city</td><td>text</td><td>Mumbai</td></tr><tr><td>customers</td><td>signup_date</td><td>date</td><td>2026-08-22</td></tr><tr><td>customers</td><td>segment</td><td>text</td><td>new</td></tr></table></div></details>
+<details class="code"><summary>See the Python</summary><pre><code>def data_dictionary(name, df):
+    return pd.DataFrame({
+        &quot;table&quot;: name,
+        &quot;column&quot;: df.columns,
+        &quot;type&quot;: [str(t) for t in df.dtypes],
+        &quot;example&quot;: [str(df[c].iloc[0]) for c in df.columns],
+    })
+
+dictionary = pd.concat([
+    data_dictionary(&quot;orders&quot;, orders.drop(columns=&quot;month&quot;)),
+    data_dictionary(&quot;customers&quot;, customers),
+], ignore_index=True)
+dictionary</code></pre></details>
+<h3>Kartvana Context Pack v1</h3>
+<div class="panel"><pre class="pre" id="pack"># Kartvana Context Pack v1
+
+## Glossary
+- Delivered order: status = delivered.
+- Test order: is_test = 1. Never count it.
+- Active customer: a customer with at least one delivered, non-test order in the month.
+
+## Metrics (owner: Finance)
+- Net revenue = SUM(gross_amount - discount_amount - gst_amount).
+  Grain: month of order_date. Filters: delivered, non-test. Shipping fee is not included.
+- Average order value = net revenue / number of delivered, non-test orders.
+- Return rate = returned / (delivered + returned), non-test orders.
+
+## Data dictionary
+- orders: one row per order. order_id is unique. gross_amount includes GST. Amounts are in rupees.
+  status is one of delivered, returned, cancelled, placed.
+- customers: one row per customer. segment is new, repeat or loyal.
+
+## Join rule
+- orders.customer_id = customers.customer_id (many orders to one customer).
+
+## Sample rowsorder_id,order_date,customer_id,category,gross_amount,discount_amount,gst_amount,shipping_fee,status,is_test
+KV00001,2026-10-01,C0118,Decor,2151,0,328,49,delivered,0
+KV00002,2026-10-01,C0347,Decor,2047,205,281,49,returned,0
+KV00003,2026-10-01,C0220,Kitchen,2014,0,307,0,delivered,0
+</pre><div class="row"><button data-copy="pack">Copy</button><button class="solid" id="dlP">Download kartvana_context_pack.md</button></div></div>
+<h3>Where context lives at work</h3>
+<div class="cards"><div class="card"><h4>Power BI semantic model</h4>Measures and relationships defined once and used by every report.</div><div class="card"><h4>dbt Semantic Layer</h4>Metric definitions kept alongside the data transformation code.</div><div class="card"><h4>ChatGPT or Claude Projects</h4>Files and instructions saved so that each new chat starts with them. If your plan does not include Projects, paste the context pack at the start of the chat.</div></div>
+<div class="note"><strong>Why not paste the whole database instead?</strong><br>Rows show values, not rules. No number of rows tells a model that finance excludes GST. A short, clear definition does.</div>
+<div class="quiz" data-a="3"><h4>Quick check 3</h4><p>An assistant keeps including GST in net revenue although the prompt is politely worded. What is the best fix?</p>
+<button class="opt">A. Ask again in stronger words and demand a very careful answer</button><div class="why">Stronger wording adds no information about how finance defines the metric.</div>
+<button class="opt">B. Paste several thousand more order rows into the same chat</button><div class="why">More rows show values but still do not state the rule.</div>
+<button class="opt">C. Raise the temperature so that it tries other approaches too</button><div class="why">A higher temperature only makes the guesses vary more.</div>
+<button class="opt">D. Add the metric definition with its formula and its filters</button><div class="why">Correct. The definition supplies the missing rule.</div></div>
+</section>
+
+<section id="docs">
+<h2>AI-assisted documentation</h2>
+<p>Finance now asks Farhan how the number was calculated. He has a query that works and no notes. AI is good at drafting documentation, and you remain responsible for it being true.</p>
+<p>A documentation prompt:</p>
+<pre class="pre">Role: You are documenting SQL for a finance reader.
+Task: Add a comment to each clause of the query and write a three-line summary.
+Constraints: Do not change the logic. If a column's meaning is unclear, ask.
+Context: &lt;paste the context pack and the query&gt;</pre>
+<div class="panel"><h4>Farhan's query</h4><div class="row" id="sqlT"></div><pre id="sql"></pre>
+<div class="scroll"><table><caption>Result, identical for both versions</caption><tr><th>month</th><th>net_revenue</th></tr><tr><td>2026-10</td><td>8,26,704</td></tr><tr><td>2026-11</td><td>6,85,467</td></tr></table></div></div>
+<div class="note"><strong>Always compare results.</strong> A tool asked to add comments can also change the logic, so run the commented query and check that it returns what the original did.</div>
+<details class="code"><summary>See the Python</summary><pre><code>con = sqlite3.connect(&quot;:memory:&quot;)
+orders.assign(order_date=orders.order_date.dt.strftime(&quot;%Y-%m-%d&quot;)).to_sql(&quot;orders&quot;, con, index=False)
+
+query = &quot;&quot;&quot;
+SELECT month, SUM(gross_amount - discount_amount - gst_amount) AS net_revenue
+FROM orders
+WHERE status = &#x27;delivered&#x27; AND is_test = 0
+GROUP BY month
+ORDER BY month
+&quot;&quot;&quot;
+pd.read_sql(query, con)</code></pre></details>
+<details class="code"><summary>See the Python</summary><pre><code>documented = &quot;&quot;&quot;
+-- Net revenue by month, as defined by Finance
+SELECT month,
+       SUM(gross_amount - discount_amount - gst_amount) AS net_revenue  -- excludes discount and GST
+FROM orders
+WHERE status = &#x27;delivered&#x27;   -- cancelled, returned and placed orders are left out
+  AND is_test = 0            -- internal test orders are left out
+GROUP BY month
+ORDER BY month
+&quot;&quot;&quot;
+print(&quot;Same result as the original:&quot;, pd.read_sql(documented, con).equals(pd.read_sql(query, con)))</code></pre></details>
+</section>
+
+<section id="templates">
+<h2>Reusable templates for recurring asks</h2>
+<p>Priya asks for the same kinds of things again and again. A <strong>template</strong> is a prompt with blanks. Fill the blanks and the rest stays the same every time.</p>
+<div class="panel"><h4>Your template library</h4><div class="row" id="tplT"></div><div id="blanks"></div><pre class="pre" id="tpl" aria-live="polite"></pre>
+<div class="row"><button data-copy="tpl">Copy filled prompt</button><button class="solid" id="dlT">Download prompt_templates.json</button></div></div>
+<p>Keep this file: it is reused later in the module.</p>
+<details class="code"><summary>See the Python</summary><pre><code>templates = {
+    &quot;weekly_kpi_summary&quot;: &quot;Using the context pack, summarise net revenue, average order value and return rate &quot;
+                          &quot;for {start} to {end}, compared with the previous week. &quot;
+                          &quot;Give a table and three bullet points. Do not guess reasons.&quot;,
+    &quot;metric_definition&quot;:  &quot;Define the metric {metric}. Give formula, grain, filters, owner and one example. &quot;
+                          &quot;List any question you need answered before the definition is final.&quot;,
+    &quot;request_triage&quot;:     &quot;Classify this request as data_pull, root_cause or dashboard_change: {request} &quot;
+                          &quot;Return JSON with keys type, urgency and clarifying_questions.&quot;,
+}
+
+print(templates[&quot;weekly_kpi_summary&quot;].format(start=&quot;23 November 2026&quot;, end=&quot;29 November 2026&quot;))
+
+with open(&quot;prompt_templates.json&quot;, &quot;w&quot;) as f:
+    json.dump(templates, f, indent=2)</code></pre></details>
+<div class="quiz" data-a="1"><h4>Quick check 4</h4><p>Three analysts must produce the same weekly KPI summary. What makes their outputs most consistent?</p>
+<button class="opt">A. Each analyst writes a fresh prompt in their own preferred style</button><div class="why">Different wording and definitions lead to different outputs.</div>
+<button class="opt">B. All three use one shared template along with one context pack</button><div class="why">Correct. The template fixes the task and format, and the pack fixes the definitions.</div>
+<button class="opt">C. All three use the longest prompt that each of them can write</button><div class="why">Length alone does not make separate prompts agree.</div>
+<button class="opt">D. Each analyst picks whichever assistant they personally like</button><div class="why">Mixing tools adds one more source of difference.</div></div>
+</section>
+
+<section id="practice">
+<h2>Practice</h2>
+<h3>Fix five broken prompts</h3>
+<p>Rewrite each prompt using the five parts, then check yours: Is the task one clear action? Are terms defined? Is the period stated? Is the output format stated? Is it clear what to do when information is missing?</p>
+<div id="broken"></div>
+<h3>Define net revenue yourself</h3>
+<p>Write your own definition, ask an assistant for November net revenue using it, and compare with a colleague's. The assistant may be the same; the definition is what changes the number.</p>
+<textarea id="mydef" aria-label="My definition of net revenue" placeholder="Net revenue = … for … orders"></textarea>
+<h3>Five questions, with and without the context pack</h3>
+<ol><li>Start a fresh chat, attach <a href="#problem">both CSV files</a> and ask the five questions. Note the answers.</li><li>Start another fresh chat, attach both files and <a href="#context">the context pack</a>, and ask the same questions.</li><li>Type the numbers below. Leave a box empty if the assistant gave no number.</li></ol>
+<div class="scroll"><table id="five" style="min-width:560px"><tr><th>Question</th><th>Without pack</th><th>With pack</th><th class="ref" hidden>Reference</th></tr></table></div>
+<div class="row"><button class="solid" id="scoreBtn">Score my answers</button></div>
+<div class="stats" aria-live="polite"><div class="stat">Correct without the context pack<strong id="s0">–</strong></div><div class="stat">Correct with the context pack<strong id="s1">–</strong></div></div>
+<p><small>An answer counts if it is within half a percent of the reference. The gap between the two scores is the effect of context, measured on your own run. Results differ between tools and days. If an answer is wrong even with the pack, check which definition was ignored.</small></p>
+<details class="code"><summary>See the Python</summary><pre><code>good = orders[(orders.status == &quot;delivered&quot;) &amp; (orders.is_test == 0)].copy()
+good[&quot;net&quot;] = good.gross_amount - good.discount_amount - good.gst_amount
+net = good.groupby(&quot;month&quot;).net.sum()
+nov = good[good.month == &quot;2026-11&quot;]
+
+closed = orders[(orders.month == &quot;2026-11&quot;) &amp; (orders.is_test == 0) &amp; orders.status.isin([&quot;delivered&quot;, &quot;returned&quot;])]
+
+reference = {
+    &quot;Q1 net revenue&quot;: int(net[&quot;2026-11&quot;]),
+    &quot;Q2 change pct&quot;: round(float(net[&quot;2026-11&quot;] / net[&quot;2026-10&quot;] - 1) * 100, 1),
+    &quot;Q3 average order value&quot;: round(float(nov.net.mean())),
+    &quot;Q4 return rate pct&quot;: round(float((closed.status == &quot;returned&quot;).mean()) * 100, 1),
+    &quot;Q5 active customers&quot;: int(nov.customer_id.nunique()),
+}
+pd.Series(reference, dtype=object)</code></pre></details>
+<div class="quiz" data-a="0"><h4>Quick check 5</h4><p>With the context pack attached, an assistant still reports a wrong return rate. What should Farhan do first?</p>
+<button class="opt">A. Compare its filters and formula with the written definition</button><div class="why">Correct. This shows whether the definition was ignored or is itself unclear.</div>
+<button class="opt">B. Delete the context pack, since it clearly did not work at all</button><div class="why">One wrong answer does not make the definitions useless.</div>
+<button class="opt">C. Accept the figure, since the pack was attached to that chat</button><div class="why">Attaching a definition does not guarantee that it was applied.</div>
+<button class="opt">D. Keep asking the same thing until the expected number shows</button><div class="why">Repeating until a number matches hides the cause.</div></div>
+</section>
+
+<section id="recap">
+<h2>Recap</h2>
+<p>On Friday, Farhan sends Priya his answer:</p>
+<blockquote>Net revenue in November was Rs 6,85,467, down 17.1% from October, using finance's definition: delivered orders, after discount and GST. Gross order value rose, but returns and discounts went up.</blockquote>
+<p>Priya was ready to report growth. Finance checks the figure against its books, and it matches. Priya takes the question of discounts and returns into the review, and asks Farhan to share his context pack with the whole team. The next time someone asks for net revenue at Kartvana, it means one thing.</p>
+<div class="cards"><div class="card"><h4>Structure the prompt</h4>State the role, context, task, format and constraints.</div><div class="card"><h4>Write definitions down</h4>Definitions decide accuracy. Put them in a context pack and reuse it.</div><div class="card"><h4>Reuse and check</h4>Templates make output consistent, and checks make it safe to use.</div></div>
+<div class="note"><strong>Try next:</strong> add one more metric to the context pack, with its formula, grain, filters and owner.<br><strong>Coming next: Verify Before You Trust.</strong></div>
+</section>
+</div></main>
+<footer>Generative AI for Data Analytics &amp; Automation: Class 2 (Post-Read)</footer>
+<script type="text/plain" id="ord">order_id,order_date,customer_id,category,gross_amount,discount_amount,gst_amount,shipping_fee,status,is_test
+KV00001,2026-10-01,C0118,Decor,2151,0,328,49,delivered,0
+KV00002,2026-10-01,C0347,Decor,2047,205,281,49,returned,0
+KV00003,2026-10-01,C0220,Kitchen,2014,0,307,0,delivered,0
+KV00004,2026-10-01,C0153,Furnishing,2222,0,339,99,delivered,0
+KV00005,2026-10-01,C0174,Kitchen,3229,0,493,0,delivered,0
+KV00006,2026-10-01,C0298,Decor,1692,169,232,49,delivered,0
+KV00007,2026-10-01,C0166,Decor,1603,0,245,49,delivered,0
+KV00008,2026-10-01,C0285,Kitchen,1717,172,236,0,delivered,0
+KV00009,2026-10-01,C0392,Kitchen,2013,0,307,0,delivered,0
+KV00010,2026-10-01,C0016,Kitchen,1574,0,240,49,delivered,0
+KV00011,2026-10-01,C0190,Decor,991,248,113,0,delivered,0
+KV00012,2026-10-01,C0341,Furnishing,2117,0,323,0,delivered,0
+KV00013,2026-10-01,C0260,Kitchen,2694,269,370,49,delivered,0
+KV00014,2026-10-01,C0166,Decor,1432,0,218,0,delivered,0
+KV00015,2026-10-01,C0299,Kitchen,1560,0,238,49,cancelled,0
+KV00016,2026-10-01,C0019,Decor,1005,0,153,99,delivered,0
+KV00017,2026-10-01,C0270,Furnishing,3279,328,450,0,delivered,0
+KV00018,2026-10-02,C0047,Furnishing,1689,0,258,0,delivered,0
+KV00019,2026-10-02,C0152,Decor,799,0,122,0,delivered,0
+KV00020,2026-10-02,C0152,Decor,1942,0,296,0,delivered,0
+KV00021,2026-10-02,C0355,Kitchen,1167,292,133,0,delivered,0
+KV00022,2026-10-02,C0180,Decor,2063,0,315,0,delivered,0
+KV00023,2026-10-02,C0277,Kitchen,3188,797,365,99,delivered,0
+KV00024,2026-10-02,C0100,Kitchen,3037,304,417,0,delivered,0
+KV00025,2026-10-02,C0094,Lighting,2169,0,331,49,delivered,0
+KV00026,2026-10-02,C0011,Decor,991,0,151,99,delivered,0
+KV00027,2026-10-02,C0023,Decor,1653,0,252,49,delivered,0
+KV00028,2026-10-02,C0229,Furnishing,2544,0,388,49,delivered,0
+KV00029,2026-10-02,C0283,Decor,2151,0,328,0,delivered,1
+KV00030,2026-10-02,C0164,Kitchen,1565,0,239,49,delivered,0
+KV00031,2026-10-02,C0232,Furnishing,3137,0,479,0,delivered,0
+KV00032,2026-10-02,C0102,Kitchen,1612,161,221,49,delivered,0
+KV00033,2026-10-02,C0178,Kitchen,2639,0,403,99,delivered,0
+KV00034,2026-10-03,C0218,Kitchen,1502,0,229,49,delivered,0
+KV00035,2026-10-03,C0282,Kitchen,2461,0,375,99,delivered,0
+KV00036,2026-10-03,C0090,Kitchen,3229,323,443,49,delivered,0
+KV00037,2026-10-03,C0110,Lighting,1625,162,223,49,delivered,0
+KV00038,2026-10-03,C0175,Furnishing,3142,0,479,49,delivered,0
+KV00039,2026-10-03,C0396,Furnishing,1732,173,238,49,delivered,0
+KV00040,2026-10-03,C0372,Kitchen,2222,0,339,0,delivered,0
+KV00041,2026-10-03,C0128,Decor,1384,0,211,49,delivered,0
+KV00042,2026-10-03,C0206,Decor,2042,204,280,0,delivered,0
+KV00043,2026-10-03,C0298,Furnishing,4469,0,682,49,delivered,0
+KV00044,2026-10-03,C0273,Kitchen,3030,0,462,0,delivered,0
+KV00045,2026-10-03,C0320,Furnishing,3738,0,570,0,delivered,0
+KV00046,2026-10-03,C0288,Decor,1894,0,289,0,delivered,0
+KV00047,2026-10-03,C0093,Decor,823,82,113,0,delivered,0
+KV00048,2026-10-03,C0158,Decor,1637,0,250,49,delivered,0
+KV00049,2026-10-03,C0370,Decor,1981,198,272,0,returned,0
+KV00050,2026-10-04,C0218,Lighting,2175,218,299,99,delivered,0
+KV00051,2026-10-04,C0041,Kitchen,2208,0,337,99,delivered,0
+KV00052,2026-10-04,C0296,Lighting,1605,401,184,49,delivered,0
+KV00053,2026-10-04,C0276,Lighting,2499,0,381,99,delivered,1
+KV00054,2026-10-04,C0219,Decor,1889,0,288,0,delivered,1
+KV00055,2026-10-04,C0100,Decor,1522,380,174,49,delivered,0
+KV00056,2026-10-04,C0026,Furnishing,2943,0,449,49,delivered,0
+KV00057,2026-10-04,C0300,Kitchen,2156,0,329,0,delivered,0
+KV00058,2026-10-04,C0133,Furnishing,2259,0,345,0,delivered,0
+KV00059,2026-10-04,C0098,Kitchen,2390,0,365,0,cancelled,0
+KV00060,2026-10-04,C0154,Decor,1358,136,186,0,delivered,0
+KV00061,2026-10-04,C0337,Decor,1975,198,271,0,delivered,0
+KV00062,2026-10-05,C0110,Furnishing,1893,0,289,0,delivered,0
+KV00063,2026-10-05,C0390,Decor,2011,0,307,0,delivered,0
+KV00064,2026-10-05,C0220,Lighting,1767,0,270,99,delivered,0
+KV00065,2026-10-05,C0089,Kitchen,2756,0,420,49,delivered,0
+KV00066,2026-10-05,C0003,Lighting,2057,0,314,0,delivered,0
+KV00067,2026-10-05,C0098,Lighting,2012,0,307,99,delivered,0
+KV00068,2026-10-05,C0294,Lighting,1763,0,269,99,delivered,0
+KV00069,2026-10-05,C0045,Decor,2158,0,329,49,delivered,0
+KV00070,2026-10-05,C0041,Kitchen,1234,308,141,0,delivered,0
+KV00071,2026-10-05,C0307,Lighting,1835,0,280,0,delivered,0
+KV00072,2026-10-05,C0133,Kitchen,1564,0,239,0,delivered,0
+KV00073,2026-10-05,C0251,Decor,947,0,144,49,delivered,0
+KV00074,2026-10-05,C0267,Kitchen,1655,414,189,99,delivered,0
+KV00075,2026-10-06,C0223,Kitchen,1566,0,239,99,delivered,0
+KV00076,2026-10-06,C0064,Kitchen,2620,262,360,99,delivered,0
+KV00077,2026-10-06,C0328,Decor,1163,116,160,0,delivered,0
+KV00078,2026-10-06,C0034,Decor,1814,454,207,0,delivered,0
+KV00079,2026-10-06,C0103,Kitchen,1447,0,221,0,delivered,0
+KV00080,2026-10-06,C0120,Kitchen,2235,0,341,0,delivered,0
+KV00081,2026-10-06,C0380,Kitchen,3208,0,489,49,delivered,0
+KV00082,2026-10-06,C0161,Kitchen,2732,0,417,0,delivered,0
+KV00083,2026-10-06,C0133,Kitchen,1741,0,266,0,delivered,0
+KV00084,2026-10-06,C0190,Lighting,1495,150,205,99,delivered,0
+KV00085,2026-10-06,C0344,Lighting,1219,0,186,0,delivered,0
+KV00086,2026-10-06,C0065,Furnishing,2918,292,401,49,cancelled,0
+KV00087,2026-10-06,C0400,Furnishing,1647,0,251,0,delivered,0
+KV00088,2026-10-06,C0209,Lighting,1093,0,167,0,placed,0
+KV00089,2026-10-06,C0137,Kitchen,3155,0,481,0,delivered,0
+KV00090,2026-10-06,C0231,Furnishing,2556,0,390,99,delivered,0
+KV00091,2026-10-06,C0088,Kitchen,2458,0,375,0,cancelled,0
+KV00092,2026-10-06,C0088,Furnishing,4376,438,601,0,delivered,0
+KV00093,2026-10-06,C0266,Furnishing,1593,0,243,49,delivered,0
+KV00094,2026-10-06,C0156,Decor,1518,152,208,0,delivered,0
+KV00095,2026-10-07,C0042,Kitchen,1114,0,170,99,delivered,0
+KV00096,2026-10-07,C0107,Lighting,938,94,129,0,delivered,0
+KV00097,2026-10-07,C0191,Kitchen,2041,204,280,0,delivered,0
+KV00098,2026-10-07,C0261,Kitchen,1315,0,201,0,delivered,0
+KV00099,2026-10-07,C0390,Lighting,2143,0,327,49,delivered,0
+KV00100,2026-10-07,C0120,Furnishing,3879,0,592,0,delivered,0
+KV00101,2026-10-07,C0206,Decor,944,236,108,99,delivered,0
+KV00102,2026-10-07,C0005,Furnishing,3989,399,548,49,delivered,0
+KV00103,2026-10-07,C0284,Lighting,1849,0,282,49,delivered,0
+KV00104,2026-10-07,C0196,Furnishing,3417,854,391,0,returned,0
+KV00105,2026-10-07,C0342,Kitchen,3107,311,427,0,delivered,0
+KV00106,2026-10-07,C0046,Decor,903,0,138,99,delivered,0
+KV00107,2026-10-07,C0309,Decor,2127,0,324,0,delivered,0
+KV00108,2026-10-07,C0296,Kitchen,3197,320,439,99,cancelled,0
+KV00109,2026-10-07,C0316,Furnishing,1565,156,215,49,delivered,0
+KV00110,2026-10-08,C0383,Lighting,1744,0,266,0,delivered,0
+KV00111,2026-10-08,C0129,Decor,1990,0,304,0,delivered,0
+KV00112,2026-10-08,C0230,Decor,1364,0,208,99,delivered,0
+KV00113,2026-10-08,C0159,Decor,1052,105,144,0,delivered,0
+KV00114,2026-10-08,C0068,Decor,1966,197,270,0,delivered,0
+KV00115,2026-10-08,C0079,Decor,1642,410,188,49,cancelled,0
+KV00116,2026-10-08,C0235,Furnishing,2143,0,327,0,delivered,0
+KV00117,2026-10-08,C0304,Lighting,1544,0,236,0,delivered,0
+KV00118,2026-10-08,C0368,Decor,778,0,119,0,delivered,0
+KV00119,2026-10-08,C0220,Lighting,1882,0,287,99,delivered,0
+KV00120,2026-10-08,C0366,Decor,1402,140,193,0,delivered,0
+KV00121,2026-10-08,C0090,Lighting,1062,0,162,0,delivered,0
+KV00122,2026-10-08,C0142,Lighting,2656,266,365,49,returned,0
+KV00123,2026-10-08,C0060,Furnishing,2891,289,397,99,delivered,0
+KV00124,2026-10-08,C0210,Furnishing,1832,458,210,49,delivered,0
+KV00125,2026-10-08,C0228,Kitchen,1156,0,176,49,delivered,0
+KV00126,2026-10-08,C0377,Furnishing,2139,214,294,99,delivered,0
+KV00127,2026-10-08,C0233,Decor,1108,111,152,0,delivered,0
+KV00128,2026-10-08,C0187,Lighting,1201,120,165,49,delivered,0
+KV00129,2026-10-08,C0329,Lighting,1984,0,303,49,delivered,0
+KV00130,2026-10-08,C0351,Kitchen,2653,0,405,49,delivered,0
+KV00131,2026-10-08,C0124,Furnishing,1716,172,236,49,delivered,0
+KV00132,2026-10-08,C0345,Kitchen,1881,0,287,0,delivered,0
+KV00133,2026-10-08,C0362,Kitchen,3123,312,429,49,delivered,0
+KV00134,2026-10-08,C0190,Decor,2106,211,289,49,delivered,0
+KV00135,2026-10-08,C0198,Lighting,2510,0,383,49,delivered,1
+KV00136,2026-10-08,C0105,Decor,1195,120,164,49,delivered,0
+KV00137,2026-10-08,C0329,Furnishing,3780,0,577,0,delivered,0
+KV00138,2026-10-08,C0339,Kitchen,2044,0,312,99,delivered,0
+KV00139,2026-10-09,C0109,Lighting,1391,0,212,0,delivered,0
+KV00140,2026-10-09,C0274,Kitchen,3002,0,458,99,delivered,0
+KV00141,2026-10-09,C0395,Decor,1310,328,150,0,delivered,0
+KV00142,2026-10-09,C0370,Furnishing,4040,1010,462,99,delivered,0
+KV00143,2026-10-09,C0049,Decor,1444,0,220,49,delivered,0
+KV00144,2026-10-09,C0242,Furnishing,3248,0,495,0,delivered,0
+KV00145,2026-10-09,C0076,Kitchen,2614,0,399,0,delivered,0
+KV00146,2026-10-09,C0103,Decor,1911,0,292,99,delivered,0
+KV00147,2026-10-09,C0186,Furnishing,2409,0,367,49,delivered,0
+KV00148,2026-10-09,C0274,Kitchen,2690,0,410,0,delivered,0
+KV00149,2026-10-09,C0365,Kitchen,1339,0,204,99,delivered,0
+KV00150,2026-10-09,C0087,Lighting,2174,0,332,99,delivered,0
+KV00151,2026-10-09,C0112,Lighting,2399,240,329,99,delivered,0
+KV00152,2026-10-10,C0356,Kitchen,2218,0,338,0,delivered,0
+KV00153,2026-10-10,C0033,Furnishing,4292,0,655,0,delivered,0
+KV00154,2026-10-10,C0078,Lighting,1274,127,175,99,delivered,0
+KV00155,2026-10-10,C0302,Kitchen,1991,0,304,99,delivered,1
+KV00156,2026-10-10,C0063,Kitchen,1133,0,173,0,delivered,0
+KV00157,2026-10-10,C0048,Decor,965,0,147,0,delivered,0
+KV00158,2026-10-10,C0141,Kitchen,1962,0,299,99,returned,0
+KV00159,2026-10-10,C0024,Lighting,1611,0,246,0,returned,0
+KV00160,2026-10-10,C0057,Decor,1782,0,272,49,delivered,0
+KV00161,2026-10-10,C0259,Decor,1255,126,172,0,delivered,0
+KV00162,2026-10-10,C0326,Kitchen,2443,0,373,0,delivered,0
+KV00163,2026-10-10,C0295,Kitchen,2511,0,383,49,delivered,0
+KV00164,2026-10-10,C0157,Decor,1645,164,226,49,delivered,0
+KV00165,2026-10-10,C0373,Furnishing,2237,559,256,99,delivered,0
+KV00166,2026-10-10,C0319,Kitchen,2108,211,289,99,placed,0
+KV00167,2026-10-10,C0386,Kitchen,2872,0,438,0,delivered,0
+KV00168,2026-10-10,C0214,Kitchen,2915,0,445,49,delivered,0
+KV00169,2026-10-10,C0244,Kitchen,2432,0,371,49,delivered,0
+KV00170,2026-10-11,C0123,Lighting,1234,0,188,49,cancelled,0
+KV00171,2026-10-11,C0024,Decor,1299,0,198,0,delivered,0
+KV00172,2026-10-11,C0050,Kitchen,2710,0,413,0,delivered,0
+KV00173,2026-10-11,C0022,Kitchen,1190,0,182,49,delivered,0
+KV00174,2026-10-11,C0135,Decor,1060,106,146,0,delivered,0
+KV00175,2026-10-11,C0373,Furnishing,3781,378,519,49,delivered,0
+KV00176,2026-10-11,C0304,Lighting,1288,0,196,0,delivered,0
+KV00177,2026-10-11,C0238,Decor,2079,520,238,0,returned,0
+KV00178,2026-10-11,C0102,Kitchen,2023,506,231,0,delivered,0
+KV00179,2026-10-11,C0103,Kitchen,1613,0,246,99,delivered,0
+KV00180,2026-10-11,C0366,Furnishing,4266,1066,488,49,delivered,0
+KV00181,2026-10-11,C0149,Kitchen,1746,0,266,0,cancelled,0
+KV00182,2026-10-11,C0127,Kitchen,1382,138,190,49,delivered,0
+KV00183,2026-10-11,C0280,Furnishing,2112,211,290,99,delivered,0
+KV00184,2026-10-11,C0166,Furnishing,2932,0,447,99,cancelled,0
+KV00185,2026-10-11,C0051,Furnishing,1616,404,185,0,delivered,0
+KV00186,2026-10-11,C0330,Decor,1369,0,209,99,delivered,0
+KV00187,2026-10-11,C0165,Lighting,2406,602,275,0,delivered,0
+KV00188,2026-10-12,C0058,Decor,1921,192,264,49,delivered,0
+KV00189,2026-10-12,C0098,Lighting,2028,0,309,0,returned,0
+KV00190,2026-10-12,C0392,Kitchen,3237,0,494,99,delivered,0
+KV00191,2026-10-12,C0086,Furnishing,3874,0,591,0,delivered,0
+KV00192,2026-10-12,C0239,Lighting,1815,182,249,0,delivered,0
+KV00193,2026-10-12,C0025,Decor,1539,154,211,0,delivered,0
+KV00194,2026-10-12,C0212,Lighting,963,0,147,49,delivered,0
+KV00195,2026-10-12,C0175,Furnishing,3505,0,535,0,delivered,0
+KV00196,2026-10-12,C0215,Kitchen,1758,0,268,49,delivered,0
+KV00197,2026-10-12,C0126,Kitchen,2044,204,281,0,returned,0
+KV00198,2026-10-12,C0250,Lighting,2377,238,326,0,delivered,0
+KV00199,2026-10-12,C0112,Kitchen,2974,0,454,49,delivered,0
+KV00200,2026-10-12,C0296,Decor,1904,0,290,49,returned,0
+KV00201,2026-10-12,C0261,Furnishing,1961,0,299,0,returned,0
+KV00202,2026-10-12,C0378,Kitchen,3126,313,429,0,delivered,0
+KV00203,2026-10-12,C0162,Lighting,2669,267,366,0,placed,0
+KV00204,2026-10-12,C0136,Decor,1629,163,224,0,returned,0
+KV00205,2026-10-13,C0060,Furnishing,3407,0,520,49,delivered,0
+KV00206,2026-10-13,C0260,Kitchen,2228,0,340,0,delivered,0
+KV00207,2026-10-13,C0161,Furnishing,3544,354,487,99,delivered,0
+KV00208,2026-10-13,C0065,Furnishing,1920,0,293,0,delivered,0
+KV00209,2026-10-13,C0051,Kitchen,2699,270,371,49,delivered,0
+KV00210,2026-10-13,C0326,Lighting,999,0,152,99,delivered,0
+KV00211,2026-10-13,C0129,Kitchen,2988,299,410,0,delivered,0
+KV00212,2026-10-13,C0089,Kitchen,2297,230,315,99,delivered,0
+KV00213,2026-10-13,C0285,Decor,1154,115,158,49,delivered,0
+KV00214,2026-10-13,C0320,Furnishing,4481,0,684,99,delivered,0
+KV00215,2026-10-13,C0004,Lighting,1176,294,135,0,delivered,0
+KV00216,2026-10-13,C0288,Furnishing,1781,178,245,49,delivered,0
+KV00217,2026-10-13,C0080,Lighting,1369,137,188,0,delivered,0
+KV00218,2026-10-13,C0287,Decor,1137,0,173,99,delivered,0
+KV00219,2026-10-13,C0040,Kitchen,2554,255,351,49,delivered,0
+KV00220,2026-10-13,C0052,Furnishing,1533,0,234,99,delivered,0
+KV00221,2026-10-13,C0342,Kitchen,1081,0,165,49,delivered,0
+KV00222,2026-10-13,C0032,Kitchen,1700,0,259,49,delivered,0
+KV00223,2026-10-13,C0236,Kitchen,1355,136,186,49,cancelled,0
+KV00224,2026-10-13,C0299,Kitchen,2466,0,376,0,delivered,0
+KV00225,2026-10-13,C0015,Decor,1977,198,271,0,delivered,0
+KV00226,2026-10-14,C0062,Decor,1611,161,221,0,delivered,0
+KV00227,2026-10-14,C0311,Kitchen,3150,0,481,0,delivered,0
+KV00228,2026-10-14,C0302,Lighting,2285,0,349,49,delivered,0
+KV00229,2026-10-14,C0050,Kitchen,3053,0,466,49,delivered,0
+KV00230,2026-10-14,C0099,Furnishing,2785,0,425,49,delivered,0
+KV00231,2026-10-14,C0272,Decor,1048,262,120,49,delivered,0
+KV00232,2026-10-14,C0050,Decor,1538,154,211,49,delivered,0
+KV00233,2026-10-14,C0028,Decor,1314,0,200,99,delivered,0
+KV00234,2026-10-14,C0373,Furnishing,4044,404,555,0,delivered,0
+KV00235,2026-10-14,C0084,Furnishing,3415,0,521,49,delivered,0
+KV00236,2026-10-14,C0031,Decor,1276,0,195,49,delivered,0
+KV00237,2026-10-14,C0260,Furnishing,2322,0,354,0,delivered,0
+KV00238,2026-10-14,C0112,Kitchen,2809,0,428,0,delivered,0
+KV00239,2026-10-15,C0267,Lighting,1411,141,194,0,delivered,0
+KV00240,2026-10-15,C0097,Kitchen,2032,0,310,0,delivered,0
+KV00241,2026-10-15,C0355,Kitchen,2269,227,311,49,delivered,0
+KV00242,2026-10-15,C0335,Furnishing,2949,0,450,0,returned,1
+KV00243,2026-10-15,C0166,Furnishing,2184,218,300,49,delivered,0
+KV00244,2026-10-15,C0149,Decor,2097,0,320,0,delivered,0
+KV00245,2026-10-15,C0031,Decor,1846,0,282,0,delivered,0
+KV00246,2026-10-15,C0351,Kitchen,2763,276,379,99,delivered,0
+KV00247,2026-10-15,C0164,Kitchen,2747,0,419,49,delivered,0
+KV00248,2026-10-15,C0165,Kitchen,1600,160,220,49,cancelled,0
+KV00249,2026-10-15,C0098,Lighting,1131,283,129,0,delivered,0
+KV00250,2026-10-15,C0220,Kitchen,1677,0,256,49,delivered,0
+KV00251,2026-10-15,C0063,Lighting,2361,0,360,0,delivered,0
+KV00252,2026-10-15,C0366,Lighting,1857,0,283,99,delivered,0
+KV00253,2026-10-15,C0284,Lighting,1692,169,232,49,delivered,0
+KV00254,2026-10-16,C0332,Decor,1541,154,212,99,delivered,1
+KV00255,2026-10-16,C0055,Decor,1292,129,177,0,delivered,0
+KV00256,2026-10-16,C0036,Furnishing,4085,408,561,99,delivered,0
+KV00257,2026-10-16,C0263,Decor,980,0,149,99,delivered,0
+KV00258,2026-10-16,C0188,Decor,1791,0,273,0,delivered,0
+KV00259,2026-10-16,C0116,Furnishing,1700,170,233,99,delivered,0
+KV00260,2026-10-16,C0241,Decor,1116,0,170,0,delivered,0
+KV00261,2026-10-16,C0199,Kitchen,2685,0,410,99,delivered,0
+KV00262,2026-10-16,C0188,Lighting,1674,0,255,0,delivered,0
+KV00263,2026-10-16,C0398,Furnishing,2538,254,348,0,delivered,0
+KV00264,2026-10-16,C0084,Lighting,2076,0,317,99,delivered,0
+KV00265,2026-10-16,C0074,Kitchen,2090,0,319,49,delivered,0
+KV00266,2026-10-16,C0370,Decor,1408,141,193,0,delivered,0
+KV00267,2026-10-16,C0135,Decor,1010,0,154,49,delivered,0
+KV00268,2026-10-16,C0374,Lighting,2442,0,373,0,delivered,0
+KV00269,2026-10-16,C0248,Lighting,2245,0,342,0,delivered,0
+KV00270,2026-10-16,C0181,Decor,1332,0,203,0,delivered,0
+KV00271,2026-10-16,C0262,Kitchen,1894,0,289,99,delivered,0
+KV00272,2026-10-16,C0060,Furnishing,2133,0,325,0,delivered,0
+KV00273,2026-10-16,C0114,Kitchen,1936,0,295,0,delivered,0
+KV00274,2026-10-16,C0048,Decor,2087,209,286,49,delivered,0
+KV00275,2026-10-16,C0089,Decor,2109,211,290,0,delivered,0
+KV00276,2026-10-16,C0365,Lighting,1170,0,178,0,delivered,0
+KV00277,2026-10-17,C0374,Lighting,1878,470,215,0,delivered,0
+KV00278,2026-10-17,C0238,Kitchen,1800,0,275,99,placed,0
+KV00279,2026-10-17,C0255,Kitchen,3139,785,359,0,delivered,0
+KV00280,2026-10-17,C0273,Kitchen,3045,0,464,49,delivered,0
+KV00281,2026-10-17,C0061,Kitchen,2913,291,400,49,delivered,0
+KV00282,2026-10-17,C0244,Kitchen,2457,614,281,49,delivered,0
+KV00283,2026-10-17,C0054,Kitchen,1549,155,213,99,delivered,0
+KV00284,2026-10-17,C0393,Furnishing,2927,0,446,49,delivered,0
+KV00285,2026-10-17,C0183,Kitchen,2954,295,406,0,delivered,0
+KV00286,2026-10-17,C0112,Kitchen,2578,258,354,49,returned,0
+KV00287,2026-10-17,C0248,Decor,766,77,105,49,delivered,0
+KV00288,2026-10-17,C0009,Decor,1830,183,251,0,returned,0
+KV00289,2026-10-17,C0037,Furnishing,3895,974,446,49,delivered,0
+KV00290,2026-10-17,C0126,Kitchen,1588,159,218,0,cancelled,0
+KV00291,2026-10-17,C0089,Furnishing,4382,0,668,0,delivered,0
+KV00292,2026-10-17,C0142,Decor,1926,0,294,99,cancelled,0
+KV00293,2026-10-17,C0228,Kitchen,1934,0,295,49,cancelled,0
+KV00294,2026-10-17,C0168,Decor,1346,135,185,49,delivered,0
+KV00295,2026-10-17,C0366,Kitchen,1808,181,248,0,placed,0
+KV00296,2026-10-17,C0304,Furnishing,2318,0,354,0,delivered,0
+KV00297,2026-10-17,C0121,Decor,1670,0,255,99,returned,0
+KV00298,2026-10-17,C0099,Kitchen,2113,0,322,0,delivered,0
+KV00299,2026-10-17,C0150,Lighting,1992,0,304,99,delivered,0
+KV00300,2026-10-17,C0304,Furnishing,2251,0,343,0,delivered,0
+KV00301,2026-10-18,C0023,Lighting,2073,0,316,49,delivered,0
+KV00302,2026-10-18,C0260,Furnishing,1679,420,192,49,delivered,0
+KV00303,2026-10-18,C0231,Furnishing,3298,0,503,99,delivered,0
+KV00304,2026-10-18,C0142,Decor,909,91,125,0,delivered,0
+KV00305,2026-10-18,C0397,Furnishing,2545,254,349,49,delivered,0
+KV00306,2026-10-18,C0065,Decor,1063,0,162,0,delivered,0
+KV00307,2026-10-18,C0298,Decor,2081,520,238,49,cancelled,0
+KV00308,2026-10-18,C0052,Kitchen,2531,633,290,99,delivered,0
+KV00309,2026-10-18,C0384,Decor,1031,0,157,49,delivered,0
+KV00310,2026-10-18,C0038,Kitchen,1139,0,174,49,delivered,0
+KV00311,2026-10-18,C0035,Kitchen,2744,0,419,99,delivered,0
+KV00312,2026-10-18,C0060,Decor,1876,188,257,49,delivered,0
+KV00313,2026-10-18,C0348,Decor,1301,0,198,49,delivered,0
+KV00314,2026-10-18,C0305,Lighting,2448,245,336,0,delivered,0
+KV00315,2026-10-18,C0078,Lighting,1636,0,250,0,delivered,0
+KV00316,2026-10-18,C0197,Decor,811,81,111,0,delivered,0
+KV00317,2026-10-18,C0272,Kitchen,2194,0,335,49,delivered,0
+KV00318,2026-10-18,C0040,Decor,1776,178,244,49,delivered,0
+KV00319,2026-10-18,C0173,Decor,974,244,111,49,delivered,0
+KV00320,2026-10-18,C0212,Kitchen,2222,222,305,0,returned,0
+KV00321,2026-10-18,C0152,Decor,1876,0,286,0,delivered,0
+KV00322,2026-10-18,C0094,Lighting,1909,191,262,49,delivered,0
+KV00323,2026-10-18,C0388,Kitchen,1372,0,209,0,delivered,0
+KV00324,2026-10-18,C0215,Decor,1889,0,288,0,delivered,0
+KV00325,2026-10-18,C0083,Decor,1439,0,220,0,delivered,0
+KV00326,2026-10-19,C0224,Lighting,1238,0,189,49,delivered,0
+KV00327,2026-10-19,C0172,Furnishing,2368,237,325,0,placed,0
+KV00328,2026-10-19,C0084,Kitchen,1671,0,255,0,delivered,0
+KV00329,2026-10-19,C0397,Kitchen,2007,0,306,0,cancelled,0
+KV00330,2026-10-19,C0334,Furnishing,2722,0,415,99,delivered,0
+KV00331,2026-10-19,C0216,Decor,1968,0,300,0,delivered,0
+KV00332,2026-10-19,C0263,Furnishing,2135,0,326,0,delivered,0
+KV00333,2026-10-19,C0096,Lighting,2416,242,332,99,delivered,0
+KV00334,2026-10-19,C0351,Decor,1157,116,159,99,delivered,0
+KV00335,2026-10-19,C0349,Furnishing,3849,0,587,0,delivered,0
+KV00336,2026-10-19,C0237,Decor,827,0,126,49,delivered,0
+KV00337,2026-10-19,C0208,Furnishing,2849,285,391,99,placed,0
+KV00338,2026-10-20,C0010,Kitchen,1897,0,289,0,delivered,0
+KV00339,2026-10-20,C0081,Kitchen,1475,0,225,99,delivered,0
+KV00340,2026-10-20,C0018,Kitchen,2247,0,343,0,delivered,0
+KV00341,2026-10-20,C0350,Decor,1182,0,180,0,delivered,0
+KV00342,2026-10-20,C0067,Decor,1265,0,193,0,delivered,0
+KV00343,2026-10-20,C0333,Lighting,2441,610,279,99,delivered,0
+KV00344,2026-10-20,C0153,Kitchen,2987,299,410,99,delivered,0
+KV00345,2026-10-20,C0186,Kitchen,2172,543,248,0,delivered,0
+KV00346,2026-10-20,C0245,Lighting,2015,202,277,99,delivered,0
+KV00347,2026-10-20,C0315,Decor,1482,0,226,99,delivered,0
+KV00348,2026-10-20,C0062,Kitchen,1578,158,217,0,delivered,0
+KV00349,2026-10-20,C0239,Kitchen,2240,0,342,0,cancelled,0
+KV00350,2026-10-20,C0376,Furnishing,2816,0,430,0,delivered,0
+KV00351,2026-10-20,C0357,Lighting,1623,162,223,0,delivered,0
+KV00352,2026-10-20,C0270,Decor,1048,0,160,49,returned,0
+KV00353,2026-10-20,C0103,Lighting,2306,231,317,0,delivered,0
+KV00354,2026-10-20,C0222,Furnishing,4004,1001,458,99,delivered,0
+KV00355,2026-10-20,C0125,Kitchen,2090,209,287,0,delivered,0
+KV00356,2026-10-20,C0155,Decor,2119,0,323,0,delivered,0
+KV00357,2026-10-20,C0315,Decor,2115,212,290,49,delivered,0
+KV00358,2026-10-21,C0158,Lighting,1619,405,185,0,delivered,0
+KV00359,2026-10-21,C0038,Furnishing,3943,0,601,0,delivered,0
+KV00360,2026-10-21,C0332,Decor,915,0,140,99,delivered,0
+KV00361,2026-10-21,C0304,Decor,932,93,128,0,delivered,0
+KV00362,2026-10-21,C0308,Decor,1797,0,274,0,delivered,0
+KV00363,2026-10-21,C0046,Kitchen,1366,137,187,0,delivered,0
+KV00364,2026-10-21,C0009,Kitchen,3108,777,356,0,delivered,0
+KV00365,2026-10-21,C0059,Decor,1198,0,183,0,delivered,0
+KV00366,2026-10-21,C0111,Furnishing,2582,258,355,49,cancelled,0
+KV00367,2026-10-21,C0074,Decor,1764,0,269,99,delivered,0
+KV00368,2026-10-21,C0044,Kitchen,2314,231,318,0,delivered,1
+KV00369,2026-10-21,C0286,Kitchen,1354,0,207,0,delivered,0
+KV00370,2026-10-21,C0241,Furnishing,4308,1077,493,0,delivered,0
+KV00371,2026-10-21,C0113,Decor,1190,119,163,0,delivered,0
+KV00372,2026-10-21,C0114,Decor,1472,147,202,49,delivered,0
+KV00373,2026-10-21,C0147,Decor,1865,186,256,99,delivered,0
+KV00374,2026-10-22,C0131,Kitchen,1773,177,243,99,delivered,0
+KV00375,2026-10-22,C0131,Kitchen,1385,0,211,0,delivered,0
+KV00376,2026-10-22,C0278,Furnishing,3519,0,537,49,delivered,0
+KV00377,2026-10-22,C0002,Kitchen,1518,0,232,99,delivered,0
+KV00378,2026-10-22,C0048,Lighting,991,0,151,49,delivered,0
+KV00379,2026-10-22,C0334,Furnishing,3636,0,555,49,delivered,0
+KV00380,2026-10-22,C0124,Kitchen,3163,316,434,49,delivered,0
+KV00381,2026-10-22,C0174,Kitchen,2723,0,415,49,delivered,0
+KV00382,2026-10-22,C0042,Decor,1167,0,178,49,delivered,0
+KV00383,2026-10-22,C0324,Kitchen,2765,691,316,0,delivered,0
+KV00384,2026-10-22,C0246,Kitchen,2427,0,370,49,delivered,0
+KV00385,2026-10-22,C0284,Furnishing,2869,287,394,99,returned,0
+KV00386,2026-10-22,C0265,Kitchen,1878,188,258,0,delivered,0
+KV00387,2026-10-22,C0127,Furnishing,4471,447,614,99,delivered,0
+KV00388,2026-10-22,C0027,Lighting,1056,0,161,0,delivered,0
+KV00389,2026-10-22,C0212,Decor,1537,154,211,49,delivered,0
+KV00390,2026-10-22,C0258,Kitchen,1509,0,230,0,delivered,0
+KV00391,2026-10-23,C0026,Decor,944,94,130,49,delivered,0
+KV00392,2026-10-23,C0288,Furnishing,1722,0,263,49,delivered,0
+KV00393,2026-10-23,C0353,Decor,1001,100,137,99,delivered,0
+KV00394,2026-10-23,C0210,Lighting,1046,0,160,0,delivered,0
+KV00395,2026-10-23,C0400,Kitchen,2852,0,435,0,delivered,0
+KV00396,2026-10-23,C0120,Kitchen,1630,163,224,0,delivered,0
+KV00397,2026-10-23,C0310,Furnishing,4217,1054,482,0,delivered,0
+KV00398,2026-10-23,C0235,Kitchen,1231,308,141,0,delivered,0
+KV00399,2026-10-23,C0009,Decor,1995,200,274,49,delivered,0
+KV00400,2026-10-23,C0218,Furnishing,3823,0,583,49,delivered,0
+KV00401,2026-10-23,C0274,Furnishing,3710,371,509,0,delivered,0
+KV00402,2026-10-23,C0312,Furnishing,3734,0,570,0,delivered,0
+KV00403,2026-10-23,C0126,Kitchen,2953,0,450,49,delivered,0
+KV00404,2026-10-24,C0229,Decor,992,0,151,0,delivered,0
+KV00405,2026-10-24,C0002,Kitchen,2497,250,343,99,delivered,0
+KV00406,2026-10-24,C0336,Kitchen,2459,0,375,99,delivered,0
+KV00407,2026-10-24,C0353,Furnishing,2737,0,418,99,delivered,0
+KV00408,2026-10-24,C0179,Decor,1885,188,259,49,returned,0
+KV00409,2026-10-24,C0132,Furnishing,2294,0,350,0,delivered,0
+KV00410,2026-10-24,C0249,Furnishing,2443,0,373,49,delivered,0
+KV00411,2026-10-24,C0327,Lighting,1606,161,220,99,returned,0
+KV00412,2026-10-24,C0176,Decor,972,0,148,0,delivered,0
+KV00413,2026-10-24,C0081,Furnishing,3710,0,566,49,delivered,0
+KV00414,2026-10-24,C0245,Furnishing,2067,207,284,0,delivered,0
+KV00415,2026-10-24,C0263,Decor,1668,167,229,49,delivered,0
+KV00416,2026-10-24,C0003,Kitchen,1702,0,260,49,returned,0
+KV00417,2026-10-24,C0100,Furnishing,4417,442,606,0,delivered,0
+KV00418,2026-10-24,C0041,Furnishing,3105,310,426,0,delivered,0
+KV00419,2026-10-24,C0038,Kitchen,1489,149,204,49,delivered,0
+KV00420,2026-10-24,C0181,Decor,2034,0,310,49,delivered,0
+KV00421,2026-10-25,C0036,Kitchen,3185,318,437,49,delivered,0
+KV00422,2026-10-25,C0242,Kitchen,3084,308,423,0,cancelled,0
+KV00423,2026-10-25,C0160,Lighting,908,0,139,49,delivered,0
+KV00424,2026-10-25,C0198,Kitchen,2884,0,440,0,delivered,0
+KV00425,2026-10-25,C0271,Lighting,1045,0,159,0,delivered,0
+KV00426,2026-10-25,C0340,Lighting,1469,147,202,0,delivered,0
+KV00427,2026-10-25,C0236,Kitchen,2713,0,414,0,delivered,0
+KV00428,2026-10-25,C0283,Furnishing,2036,204,279,0,delivered,0
+KV00429,2026-10-25,C0057,Decor,1813,181,249,0,delivered,0
+KV00430,2026-10-25,C0182,Decor,2014,201,277,0,returned,0
+KV00431,2026-10-25,C0114,Lighting,1796,0,274,0,delivered,0
+KV00432,2026-10-25,C0308,Decor,2139,214,294,0,delivered,0
+KV00433,2026-10-25,C0383,Lighting,1325,0,202,0,delivered,0
+KV00434,2026-10-25,C0319,Decor,964,0,147,0,delivered,0
+KV00435,2026-10-25,C0007,Furnishing,3319,0,506,0,delivered,0
+KV00436,2026-10-25,C0078,Kitchen,1548,0,236,49,delivered,0
+KV00437,2026-10-25,C0236,Kitchen,2210,0,337,0,delivered,0
+KV00438,2026-10-25,C0168,Furnishing,1653,165,227,0,delivered,0
+KV00439,2026-10-25,C0210,Lighting,1529,0,233,0,delivered,0
+KV00440,2026-10-25,C0371,Furnishing,3241,324,445,49,delivered,0
+KV00441,2026-10-26,C0068,Lighting,2316,0,353,99,delivered,0
+KV00442,2026-10-26,C0232,Kitchen,2402,240,330,0,delivered,0
+KV00443,2026-10-26,C0078,Furnishing,3533,0,539,0,delivered,0
+KV00444,2026-10-26,C0366,Kitchen,2194,548,251,0,delivered,0
+KV00445,2026-10-26,C0244,Kitchen,1501,0,229,0,delivered,0
+KV00446,2026-10-26,C0074,Kitchen,2026,0,309,0,delivered,0
+KV00447,2026-10-26,C0262,Furnishing,3567,0,544,0,delivered,0
+KV00448,2026-10-26,C0369,Furnishing,2389,239,328,99,cancelled,0
+KV00449,2026-10-26,C0102,Furnishing,2834,283,389,99,delivered,0
+KV00450,2026-10-26,C0352,Kitchen,3200,0,488,0,cancelled,0
+KV00451,2026-10-26,C0211,Kitchen,3043,0,464,0,delivered,0
+KV00452,2026-10-26,C0238,Furnishing,4323,432,594,0,delivered,0
+KV00453,2026-10-26,C0226,Kitchen,3211,0,490,49,returned,0
+KV00454,2026-10-26,C0129,Kitchen,2704,676,309,0,delivered,0
+KV00455,2026-10-26,C0393,Furnishing,1767,0,270,99,delivered,0
+KV00456,2026-10-26,C0044,Kitchen,2130,213,292,99,cancelled,0
+KV00457,2026-10-26,C0029,Lighting,1519,0,232,0,delivered,0
+KV00458,2026-10-26,C0250,Decor,2050,0,313,0,cancelled,0
+KV00459,2026-10-26,C0222,Furnishing,3748,0,572,49,delivered,0
+KV00460,2026-10-26,C0005,Kitchen,2330,0,355,49,delivered,0
+KV00461,2026-10-26,C0014,Furnishing,2824,0,431,0,delivered,0
+KV00462,2026-10-26,C0207,Kitchen,3062,306,420,49,delivered,0
+KV00463,2026-10-26,C0203,Lighting,1629,163,224,49,delivered,0
+KV00464,2026-10-26,C0104,Lighting,2548,0,389,49,delivered,0
+KV00465,2026-10-26,C0243,Kitchen,2045,0,312,49,delivered,0
+KV00466,2026-10-26,C0141,Furnishing,1783,178,245,0,delivered,0
+KV00467,2026-10-26,C0077,Decor,1140,0,174,49,placed,0
+KV00468,2026-10-27,C0338,Decor,1515,379,173,0,delivered,0
+KV00469,2026-10-27,C0263,Decor,1440,0,220,0,delivered,0
+KV00470,2026-10-27,C0279,Furnishing,3666,0,559,99,delivered,0
+KV00471,2026-10-27,C0237,Kitchen,1289,129,177,99,delivered,0
+KV00472,2026-10-27,C0297,Furnishing,3748,0,572,0,delivered,0
+KV00473,2026-10-27,C0173,Decor,1819,455,208,0,delivered,0
+KV00474,2026-10-27,C0351,Kitchen,2423,0,370,49,delivered,0
+KV00475,2026-10-27,C0388,Furnishing,1770,0,270,0,delivered,0
+KV00476,2026-10-27,C0070,Lighting,1999,200,274,0,delivered,0
+KV00477,2026-10-27,C0305,Kitchen,2873,0,438,99,delivered,0
+KV00478,2026-10-27,C0301,Lighting,2502,250,344,0,delivered,0
+KV00479,2026-10-27,C0248,Kitchen,2267,0,346,0,delivered,0
+KV00480,2026-10-27,C0270,Furnishing,3016,302,414,49,delivered,0
+KV00481,2026-10-27,C0082,Kitchen,1970,197,270,0,delivered,0
+KV00482,2026-10-27,C0174,Lighting,1520,0,232,0,delivered,0
+KV00483,2026-10-27,C0071,Kitchen,2917,292,400,99,delivered,0
+KV00484,2026-10-27,C0226,Decor,1431,0,218,0,delivered,0
+KV00485,2026-10-27,C0395,Furnishing,2160,0,329,99,delivered,0
+KV00486,2026-10-28,C0216,Furnishing,3615,362,496,99,delivered,0
+KV00487,2026-10-28,C0104,Kitchen,2338,0,357,99,delivered,0
+KV00488,2026-10-28,C0301,Decor,1099,275,126,0,returned,0
+KV00489,2026-10-28,C0395,Kitchen,3009,0,459,0,delivered,0
+KV00490,2026-10-28,C0184,Kitchen,1861,186,256,49,delivered,0
+KV00491,2026-10-28,C0245,Decor,942,0,144,0,returned,0
+KV00492,2026-10-28,C0302,Kitchen,1177,294,135,0,delivered,0
+KV00493,2026-10-28,C0293,Lighting,1063,0,162,49,delivered,0
+KV00494,2026-10-28,C0372,Kitchen,1210,302,139,99,cancelled,0
+KV00495,2026-10-28,C0130,Furnishing,2273,0,347,0,delivered,0
+KV00496,2026-10-28,C0114,Kitchen,2011,0,307,49,delivered,0
+KV00497,2026-10-28,C0203,Kitchen,1248,0,190,99,returned,0
+KV00498,2026-10-28,C0059,Furnishing,3057,764,350,0,delivered,0
+KV00499,2026-10-28,C0052,Lighting,2416,0,369,49,cancelled,0
+KV00500,2026-10-28,C0025,Furnishing,2211,0,337,49,delivered,0
+KV00501,2026-10-28,C0214,Furnishing,4053,0,618,49,delivered,0
+KV00502,2026-10-28,C0193,Decor,2027,0,309,49,returned,0
+KV00503,2026-10-28,C0184,Decor,1106,111,152,0,delivered,0
+KV00504,2026-10-28,C0236,Decor,2035,204,279,0,delivered,0
+KV00505,2026-10-28,C0154,Lighting,1076,269,123,0,returned,0
+KV00506,2026-10-28,C0169,Kitchen,2656,266,365,0,delivered,0
+KV00507,2026-10-29,C0354,Kitchen,2829,283,388,0,delivered,0
+KV00508,2026-10-29,C0053,Kitchen,2151,0,328,99,delivered,0
+KV00509,2026-10-29,C0175,Lighting,1743,174,239,49,delivered,0
+KV00510,2026-10-29,C0399,Furnishing,3888,0,593,99,delivered,0
+KV00511,2026-10-29,C0327,Furnishing,3403,0,519,0,delivered,0
+KV00512,2026-10-29,C0088,Lighting,2525,0,385,49,delivered,0
+KV00513,2026-10-29,C0020,Kitchen,1732,433,198,0,delivered,0
+KV00514,2026-10-29,C0226,Furnishing,2238,0,341,0,delivered,0
+KV00515,2026-10-29,C0214,Decor,1035,0,158,0,delivered,0
+KV00516,2026-10-29,C0288,Kitchen,3032,303,416,99,delivered,0
+KV00517,2026-10-29,C0087,Furnishing,1674,0,255,49,delivered,0
+KV00518,2026-10-29,C0315,Kitchen,2782,278,382,0,delivered,0
+KV00519,2026-10-29,C0191,Furnishing,4310,0,657,0,delivered,0
+KV00520,2026-10-29,C0257,Decor,942,94,129,0,delivered,0
+KV00521,2026-10-29,C0184,Kitchen,2953,0,450,0,delivered,0
+KV00522,2026-10-29,C0048,Furnishing,2106,211,289,99,delivered,0
+KV00523,2026-10-29,C0165,Lighting,2120,530,243,49,delivered,0
+KV00524,2026-10-29,C0080,Furnishing,4290,0,654,99,delivered,0
+KV00525,2026-10-29,C0132,Kitchen,3130,0,477,0,delivered,0
+KV00526,2026-10-29,C0189,Lighting,1589,159,218,49,cancelled,0
+KV00527,2026-10-30,C0188,Kitchen,2337,234,321,49,delivered,0
+KV00528,2026-10-30,C0245,Kitchen,2277,569,261,99,delivered,0
+KV00529,2026-10-30,C0209,Lighting,1526,0,233,0,delivered,0
+KV00530,2026-10-30,C0331,Lighting,1727,432,198,99,returned,0
+KV00531,2026-10-30,C0062,Decor,1736,0,265,0,returned,0
+KV00532,2026-10-30,C0065,Decor,772,0,118,0,delivered,0
+KV00533,2026-10-30,C0088,Kitchen,2309,0,352,99,delivered,0
+KV00534,2026-10-30,C0212,Decor,973,0,148,49,delivered,0
+KV00535,2026-10-30,C0256,Lighting,1415,0,216,0,delivered,0
+KV00536,2026-10-30,C0012,Kitchen,1445,144,198,0,delivered,0
+KV00537,2026-10-30,C0275,Lighting,2598,0,396,99,delivered,0
+KV00538,2026-10-30,C0216,Decor,1866,0,285,0,delivered,0
+KV00539,2026-10-30,C0133,Kitchen,1495,0,228,0,delivered,0
+KV00540,2026-10-30,C0319,Kitchen,1568,0,239,99,delivered,0
+KV00541,2026-10-30,C0020,Lighting,1743,174,239,99,delivered,0
+KV00542,2026-10-30,C0246,Kitchen,2077,0,317,49,cancelled,0
+KV00543,2026-10-30,C0256,Kitchen,2947,0,450,0,delivered,0
+KV00544,2026-10-30,C0001,Kitchen,1652,0,252,0,delivered,0
+KV00545,2026-10-30,C0373,Furnishing,2102,0,321,99,delivered,0
+KV00546,2026-10-30,C0188,Kitchen,2801,0,427,49,delivered,0
+KV00547,2026-10-31,C0301,Lighting,2014,0,307,49,delivered,0
+KV00548,2026-10-31,C0187,Furnishing,3845,384,528,99,delivered,0
+KV00549,2026-10-31,C0263,Decor,889,89,122,99,delivered,0
+KV00550,2026-10-31,C0257,Lighting,1017,0,155,49,delivered,0
+KV00551,2026-10-31,C0238,Furnishing,4453,1113,509,99,delivered,0
+KV00552,2026-10-31,C0373,Decor,1708,171,234,0,delivered,0
+KV00553,2026-10-31,C0246,Kitchen,1430,0,218,0,delivered,0
+KV00554,2026-10-31,C0317,Decor,1428,0,218,49,delivered,0
+KV00555,2026-10-31,C0350,Decor,890,0,136,0,delivered,0
+KV00556,2026-10-31,C0151,Kitchen,2048,0,312,0,cancelled,0
+KV00557,2026-10-31,C0382,Kitchen,2434,0,371,49,delivered,0
+KV00558,2026-10-31,C0302,Furnishing,4309,431,592,0,delivered,0
+KV00559,2026-10-31,C0160,Decor,1448,362,166,49,cancelled,0
+KV00560,2026-10-31,C0085,Kitchen,1286,322,147,49,delivered,0
+KV00561,2026-11-01,C0008,Furnishing,2788,279,383,49,delivered,0
+KV00562,2026-11-01,C0070,Furnishing,3545,0,541,99,delivered,0
+KV00563,2026-11-01,C0136,Decor,2010,502,230,0,delivered,0
+KV00564,2026-11-01,C0393,Kitchen,1821,455,208,0,delivered,0
+KV00565,2026-11-01,C0056,Furnishing,3960,396,544,0,cancelled,0
+KV00566,2026-11-01,C0373,Kitchen,1911,478,219,49,delivered,0
+KV00567,2026-11-01,C0330,Decor,1631,0,249,0,delivered,0
+KV00568,2026-11-01,C0053,Furnishing,3460,865,396,99,delivered,0
+KV00569,2026-11-01,C0335,Decor,1796,449,205,49,delivered,0
+KV00570,2026-11-01,C0287,Furnishing,2933,293,403,49,returned,0
+KV00571,2026-11-01,C0127,Kitchen,2069,207,284,0,delivered,0
+KV00572,2026-11-01,C0092,Kitchen,1145,0,175,99,delivered,0
+KV00573,2026-11-01,C0322,Kitchen,1292,323,148,49,cancelled,0
+KV00574,2026-11-01,C0025,Decor,945,94,130,0,delivered,0
+KV00575,2026-11-01,C0267,Kitchen,1911,191,262,49,delivered,0
+KV00576,2026-11-01,C0245,Decor,1752,438,200,49,delivered,0
+KV00577,2026-11-01,C0093,Lighting,1095,274,125,99,delivered,0
+KV00578,2026-11-01,C0088,Kitchen,2742,274,376,0,delivered,0
+KV00579,2026-11-01,C0343,Lighting,1217,122,167,0,delivered,0
+KV00580,2026-11-01,C0143,Decor,831,0,127,0,delivered,0
+KV00581,2026-11-01,C0068,Kitchen,1700,170,233,0,delivered,0
+KV00582,2026-11-02,C0110,Kitchen,1614,404,185,49,delivered,0
+KV00583,2026-11-02,C0114,Decor,883,0,135,49,cancelled,0
+KV00584,2026-11-02,C0155,Lighting,1697,424,194,99,delivered,0
+KV00585,2026-11-02,C0062,Decor,1235,309,141,0,delivered,0
+KV00586,2026-11-02,C0264,Decor,1198,0,183,99,delivered,0
+KV00587,2026-11-02,C0346,Decor,1014,101,139,0,delivered,0
+KV00588,2026-11-02,C0076,Decor,1910,191,262,0,delivered,0
+KV00589,2026-11-02,C0150,Kitchen,1799,180,247,99,delivered,0
+KV00590,2026-11-02,C0025,Furnishing,1744,436,200,49,delivered,0
+KV00591,2026-11-02,C0130,Kitchen,2795,699,320,0,delivered,0
+KV00592,2026-11-02,C0324,Kitchen,1225,0,187,0,delivered,0
+KV00593,2026-11-02,C0371,Kitchen,2982,298,409,99,delivered,0
+KV00594,2026-11-02,C0213,Decor,1852,463,212,49,delivered,0
+KV00595,2026-11-02,C0343,Lighting,2255,0,344,0,delivered,0
+KV00596,2026-11-02,C0153,Kitchen,1829,183,251,49,placed,0
+KV00597,2026-11-02,C0038,Decor,1184,118,163,0,cancelled,0
+KV00598,2026-11-02,C0391,Furnishing,3720,930,426,0,delivered,0
+KV00599,2026-11-02,C0212,Decor,1100,0,168,49,delivered,0
+KV00600,2026-11-02,C0365,Lighting,1006,0,153,0,delivered,0
+KV00601,2026-11-02,C0390,Kitchen,2496,624,286,99,delivered,0
+KV00602,2026-11-02,C0245,Decor,1220,122,167,0,delivered,0
+KV00603,2026-11-03,C0321,Furnishing,3748,937,429,0,delivered,0
+KV00604,2026-11-03,C0216,Kitchen,3113,311,427,49,delivered,0
+KV00605,2026-11-03,C0183,Kitchen,1742,436,199,49,cancelled,0
+KV00606,2026-11-03,C0209,Furnishing,2478,248,340,99,delivered,0
+KV00607,2026-11-03,C0375,Lighting,1865,186,256,0,delivered,0
+KV00608,2026-11-03,C0325,Furnishing,1556,389,178,99,cancelled,0
+KV00609,2026-11-03,C0151,Kitchen,2979,745,341,0,delivered,0
+KV00610,2026-11-03,C0195,Lighting,1565,156,215,0,delivered,0
+KV00611,2026-11-03,C0123,Furnishing,4242,424,582,0,delivered,0
+KV00612,2026-11-03,C0216,Kitchen,2370,592,271,0,delivered,0
+KV00613,2026-11-03,C0051,Kitchen,2062,516,236,49,delivered,0
+KV00614,2026-11-03,C0373,Kitchen,1394,348,160,0,delivered,0
+KV00615,2026-11-03,C0276,Furnishing,3681,0,562,0,placed,0
+KV00616,2026-11-03,C0205,Kitchen,2900,725,332,99,delivered,0
+KV00617,2026-11-03,C0070,Decor,1397,0,213,0,returned,0
+KV00618,2026-11-03,C0226,Lighting,2695,674,308,0,delivered,0
+KV00619,2026-11-03,C0032,Decor,765,0,117,49,returned,0
+KV00620,2026-11-03,C0185,Furnishing,3873,387,532,49,delivered,0
+KV00621,2026-11-03,C0264,Lighting,1302,326,149,0,delivered,0
+KV00622,2026-11-03,C0286,Kitchen,2466,0,376,49,delivered,0
+KV00623,2026-11-03,C0183,Kitchen,1444,361,165,99,delivered,0
+KV00624,2026-11-03,C0307,Lighting,1426,356,163,99,delivered,0
+KV00625,2026-11-03,C0282,Furnishing,2130,532,244,49,delivered,0
+KV00626,2026-11-03,C0330,Decor,1869,467,214,0,returned,0
+KV00627,2026-11-03,C0382,Kitchen,2356,589,270,0,delivered,0
+KV00628,2026-11-03,C0167,Kitchen,2972,743,340,0,delivered,0
+KV00629,2026-11-03,C0285,Lighting,1036,104,142,49,delivered,0
+KV00630,2026-11-03,C0150,Decor,1736,434,199,0,delivered,0
+KV00631,2026-11-03,C0144,Kitchen,2988,747,342,49,delivered,0
+KV00632,2026-11-03,C0324,Furnishing,3852,385,529,0,delivered,0
+KV00633,2026-11-04,C0108,Decor,1910,191,262,0,delivered,0
+KV00634,2026-11-04,C0285,Kitchen,3233,808,370,99,returned,0
+KV00635,2026-11-04,C0012,Furnishing,3540,0,540,0,returned,0
+KV00636,2026-11-04,C0278,Decor,1006,101,138,49,returned,0
+KV00637,2026-11-04,C0093,Furnishing,2095,210,288,0,delivered,0
+KV00638,2026-11-04,C0194,Furnishing,1930,0,294,49,placed,0
+KV00639,2026-11-04,C0027,Kitchen,2563,256,352,49,placed,0
+KV00640,2026-11-04,C0011,Furnishing,1885,471,216,99,returned,0
+KV00641,2026-11-04,C0208,Furnishing,4332,0,661,0,delivered,0
+KV00642,2026-11-04,C0131,Kitchen,1936,484,221,0,delivered,0
+KV00643,2026-11-04,C0339,Lighting,1332,133,183,0,delivered,0
+KV00644,2026-11-04,C0355,Lighting,1197,299,137,0,cancelled,0
+KV00645,2026-11-04,C0009,Kitchen,1871,468,214,0,delivered,0
+KV00646,2026-11-04,C0028,Lighting,1421,0,217,49,delivered,0
+KV00647,2026-11-04,C0348,Furnishing,3411,853,390,49,delivered,0
+KV00648,2026-11-04,C0394,Furnishing,4212,1053,482,99,cancelled,0
+KV00649,2026-11-04,C0007,Furnishing,4052,0,618,49,returned,0
+KV00650,2026-11-04,C0169,Decor,1929,482,221,99,delivered,0
+KV00651,2026-11-04,C0283,Decor,2129,0,325,0,returned,0
+KV00652,2026-11-05,C0042,Lighting,2244,0,342,0,returned,0
+KV00653,2026-11-05,C0144,Kitchen,2080,0,317,49,delivered,0
+KV00654,2026-11-05,C0261,Furnishing,2610,652,299,49,delivered,0
+KV00655,2026-11-05,C0360,Kitchen,1631,163,224,0,returned,0
+KV00656,2026-11-05,C0325,Decor,967,0,148,0,delivered,0
+KV00657,2026-11-05,C0110,Kitchen,2655,266,364,0,returned,0
+KV00658,2026-11-05,C0001,Lighting,1812,0,276,0,delivered,0
+KV00659,2026-11-05,C0214,Decor,1556,0,237,99,delivered,0
+KV00660,2026-11-05,C0311,Decor,1666,167,229,49,cancelled,0
+KV00661,2026-11-05,C0036,Kitchen,2848,712,326,99,delivered,0
+KV00662,2026-11-05,C0298,Furnishing,2647,662,303,0,delivered,0
+KV00663,2026-11-05,C0156,Lighting,1846,462,211,0,delivered,0
+KV00664,2026-11-05,C0167,Kitchen,1723,431,197,49,delivered,0
+KV00665,2026-11-05,C0336,Kitchen,2037,0,311,0,cancelled,0
+KV00666,2026-11-05,C0327,Kitchen,1502,376,172,0,delivered,0
+KV00667,2026-11-05,C0347,Kitchen,1299,325,149,49,delivered,0
+KV00668,2026-11-05,C0127,Decor,1224,0,187,0,cancelled,0
+KV00669,2026-11-05,C0171,Decor,1236,309,141,0,delivered,0
+KV00670,2026-11-06,C0094,Kitchen,1508,151,207,0,delivered,0
+KV00671,2026-11-06,C0277,Kitchen,3032,758,347,99,delivered,0
+KV00672,2026-11-06,C0181,Kitchen,1290,322,148,49,delivered,0
+KV00673,2026-11-06,C0325,Kitchen,1547,387,177,99,delivered,0
+KV00674,2026-11-06,C0240,Kitchen,1779,178,244,49,delivered,0
+KV00675,2026-11-06,C0239,Kitchen,2409,0,367,0,delivered,0
+KV00676,2026-11-06,C0353,Kitchen,2747,687,314,0,delivered,0
+KV00677,2026-11-06,C0271,Kitchen,2269,567,260,49,delivered,0
+KV00678,2026-11-06,C0037,Lighting,2157,216,296,49,delivered,0
+KV00679,2026-11-06,C0003,Kitchen,3153,788,361,0,cancelled,0
+KV00680,2026-11-06,C0237,Decor,799,80,110,0,delivered,0
+KV00681,2026-11-06,C0395,Decor,1077,269,123,99,cancelled,0
+KV00682,2026-11-07,C0281,Kitchen,3224,806,369,49,delivered,0
+KV00683,2026-11-07,C0319,Decor,1860,465,213,99,delivered,0
+KV00684,2026-11-07,C0214,Kitchen,2266,227,311,99,delivered,0
+KV00685,2026-11-07,C0395,Lighting,2649,662,303,0,delivered,0
+KV00686,2026-11-07,C0357,Decor,1362,340,156,99,delivered,0
+KV00687,2026-11-07,C0104,Lighting,1989,497,228,99,cancelled,0
+KV00688,2026-11-07,C0378,Furnishing,2408,602,275,0,delivered,0
+KV00689,2026-11-07,C0241,Kitchen,2626,0,401,99,delivered,0
+KV00690,2026-11-07,C0288,Decor,1479,370,169,0,delivered,0
+KV00691,2026-11-07,C0231,Kitchen,3136,314,430,99,delivered,0
+KV00692,2026-11-07,C0217,Kitchen,1357,339,155,49,cancelled,0
+KV00693,2026-11-07,C0032,Kitchen,1647,165,226,0,delivered,0
+KV00694,2026-11-07,C0369,Decor,2026,203,278,99,delivered,0
+KV00695,2026-11-07,C0235,Decor,1670,418,191,49,cancelled,0
+KV00696,2026-11-08,C0029,Lighting,2314,0,353,99,cancelled,0
+KV00697,2026-11-08,C0191,Decor,1960,490,224,99,delivered,0
+KV00698,2026-11-08,C0346,Kitchen,1266,316,145,0,delivered,0
+KV00699,2026-11-08,C0151,Furnishing,3779,378,519,99,delivered,0
+KV00700,2026-11-08,C0176,Furnishing,1900,190,261,0,delivered,0
+KV00701,2026-11-08,C0102,Decor,2012,0,307,0,delivered,0
+KV00702,2026-11-08,C0131,Furnishing,4019,402,552,99,delivered,0
+KV00703,2026-11-08,C0400,Decor,817,204,94,0,delivered,0
+KV00704,2026-11-08,C0214,Furnishing,3283,821,376,0,returned,0
+KV00705,2026-11-08,C0033,Furnishing,4390,1098,502,0,returned,0
+KV00706,2026-11-08,C0127,Furnishing,3954,988,452,0,delivered,0
+KV00707,2026-11-08,C0383,Furnishing,2925,731,335,0,delivered,0
+KV00708,2026-11-08,C0002,Kitchen,2566,257,352,0,delivered,0
+KV00709,2026-11-08,C0352,Furnishing,2248,562,257,0,returned,0
+KV00710,2026-11-08,C0039,Kitchen,1379,345,158,0,delivered,0
+KV00711,2026-11-08,C0009,Lighting,1533,383,175,0,returned,0
+KV00712,2026-11-08,C0017,Decor,1902,0,290,0,returned,0
+KV00713,2026-11-08,C0303,Kitchen,1111,0,169,0,delivered,0
+KV00714,2026-11-08,C0047,Kitchen,1327,332,152,0,delivered,0
+KV00715,2026-11-08,C0395,Decor,720,72,99,0,delivered,0
+KV00716,2026-11-09,C0267,Kitchen,2719,272,373,0,cancelled,0
+KV00717,2026-11-09,C0181,Kitchen,2311,231,317,49,delivered,0
+KV00718,2026-11-09,C0341,Lighting,2070,0,316,49,delivered,0
+KV00719,2026-11-09,C0388,Kitchen,1216,122,167,0,delivered,0
+KV00720,2026-11-09,C0204,Kitchen,1837,459,210,0,returned,0
+KV00721,2026-11-09,C0231,Kitchen,2380,595,272,49,delivered,0
+KV00722,2026-11-09,C0399,Furnishing,3537,354,486,0,delivered,0
+KV00723,2026-11-09,C0143,Lighting,1003,0,153,0,delivered,0
+KV00724,2026-11-09,C0364,Decor,2115,529,242,49,delivered,0
+KV00725,2026-11-09,C0118,Lighting,1720,430,197,0,delivered,0
+KV00726,2026-11-09,C0131,Decor,1803,451,206,49,returned,0
+KV00727,2026-11-09,C0193,Furnishing,3832,0,585,49,delivered,0
+KV00728,2026-11-09,C0160,Lighting,2547,255,350,99,returned,0
+KV00729,2026-11-09,C0177,Decor,2058,514,236,49,delivered,0
+KV00730,2026-11-09,C0157,Furnishing,4224,1056,483,99,delivered,0
+KV00731,2026-11-09,C0341,Furnishing,3241,810,371,0,delivered,0
+KV00732,2026-11-09,C0021,Kitchen,1747,175,240,99,delivered,0
+KV00733,2026-11-09,C0294,Kitchen,2198,550,251,49,delivered,0
+KV00734,2026-11-09,C0117,Kitchen,1988,497,227,99,cancelled,0
+KV00735,2026-11-09,C0335,Kitchen,1926,482,220,99,delivered,0
+KV00736,2026-11-09,C0390,Kitchen,2259,226,310,49,delivered,0
+KV00737,2026-11-09,C0392,Furnishing,3317,332,455,0,delivered,0
+KV00738,2026-11-09,C0087,Lighting,2191,0,334,0,delivered,0
+KV00739,2026-11-09,C0084,Furnishing,3818,954,437,0,returned,0
+KV00740,2026-11-10,C0055,Kitchen,1421,0,217,0,delivered,0
+KV00741,2026-11-10,C0315,Kitchen,2666,666,305,0,cancelled,0
+KV00742,2026-11-10,C0315,Kitchen,1931,483,221,0,cancelled,0
+KV00743,2026-11-10,C0028,Decor,2063,0,315,0,cancelled,0
+KV00744,2026-11-10,C0335,Lighting,2361,236,324,0,delivered,0
+KV00745,2026-11-10,C0258,Kitchen,1454,364,166,49,placed,0
+KV00746,2026-11-10,C0163,Decor,935,234,107,99,delivered,0
+KV00747,2026-11-10,C0016,Furnishing,3041,304,418,49,delivered,0
+KV00748,2026-11-10,C0300,Decor,728,0,111,0,cancelled,0
+KV00749,2026-11-10,C0179,Lighting,1645,164,226,0,delivered,0
+KV00750,2026-11-10,C0390,Kitchen,2431,243,334,0,returned,0
+KV00751,2026-11-10,C0227,Furnishing,3987,997,456,49,delivered,0
+KV00752,2026-11-10,C0143,Furnishing,3991,399,548,0,returned,0
+KV00753,2026-11-10,C0040,Decor,2095,210,288,0,delivered,0
+KV00754,2026-11-10,C0254,Furnishing,3627,363,498,0,delivered,0
+KV00755,2026-11-10,C0229,Decor,1516,379,173,49,delivered,0
+KV00756,2026-11-10,C0062,Decor,1467,147,201,0,delivered,0
+KV00757,2026-11-10,C0388,Decor,1010,0,154,0,delivered,0
+KV00758,2026-11-10,C0354,Lighting,1074,0,164,99,delivered,0
+KV00759,2026-11-10,C0234,Furnishing,1890,0,288,49,cancelled,0
+KV00760,2026-11-10,C0104,Decor,729,73,100,0,placed,0
+KV00761,2026-11-10,C0100,Lighting,2341,585,268,49,delivered,0
+KV00762,2026-11-10,C0277,Kitchen,1871,468,214,49,delivered,0
+KV00763,2026-11-10,C0084,Kitchen,1863,466,213,0,delivered,0
+KV00764,2026-11-11,C0245,Decor,1895,474,217,0,delivered,0
+KV00765,2026-11-11,C0192,Kitchen,1753,0,267,0,returned,0
+KV00766,2026-11-11,C0094,Decor,1744,436,200,0,delivered,0
+KV00767,2026-11-11,C0057,Lighting,1457,364,167,49,delivered,0
+KV00768,2026-11-11,C0238,Kitchen,1970,492,225,49,delivered,0
+KV00769,2026-11-11,C0003,Kitchen,2572,257,353,49,returned,0
+KV00770,2026-11-11,C0187,Furnishing,1638,410,187,49,delivered,0
+KV00771,2026-11-11,C0373,Lighting,1653,165,227,0,delivered,0
+KV00772,2026-11-11,C0326,Kitchen,2343,586,268,0,delivered,0
+KV00773,2026-11-11,C0153,Furnishing,2123,531,243,49,delivered,0
+KV00774,2026-11-11,C0146,Lighting,1391,0,212,49,delivered,0
+KV00775,2026-11-11,C0159,Kitchen,2774,694,317,0,delivered,0
+KV00776,2026-11-11,C0086,Decor,1623,406,186,0,delivered,0
+KV00777,2026-11-11,C0051,Furnishing,1944,0,297,99,delivered,0
+KV00778,2026-11-11,C0182,Furnishing,3223,0,492,99,delivered,0
+KV00779,2026-11-11,C0162,Furnishing,1724,172,237,0,delivered,0
+KV00780,2026-11-11,C0086,Kitchen,1563,156,215,99,delivered,0
+KV00781,2026-11-11,C0072,Furnishing,4487,449,616,0,delivered,0
+KV00782,2026-11-11,C0320,Kitchen,2411,241,331,49,delivered,0
+KV00783,2026-11-11,C0053,Decor,1317,329,151,0,cancelled,0
+KV00784,2026-11-11,C0347,Kitchen,2501,0,382,99,delivered,1
+KV00785,2026-11-11,C0181,Furnishing,1929,482,221,0,cancelled,0
+KV00786,2026-11-11,C0089,Decor,930,0,142,0,placed,0
+KV00787,2026-11-11,C0005,Lighting,1214,0,185,49,delivered,0
+KV00788,2026-11-11,C0102,Kitchen,1465,0,223,0,returned,0
+KV00789,2026-11-11,C0198,Decor,1077,269,123,49,delivered,0
+KV00790,2026-11-12,C0186,Kitchen,2644,661,302,0,delivered,0
+KV00791,2026-11-12,C0225,Kitchen,2806,0,428,49,delivered,0
+KV00792,2026-11-12,C0385,Kitchen,2897,290,398,0,delivered,0
+KV00793,2026-11-12,C0103,Kitchen,1891,0,288,0,delivered,0
+KV00794,2026-11-12,C0139,Kitchen,2521,0,385,99,delivered,0
+KV00795,2026-11-12,C0136,Furnishing,3891,389,534,0,placed,0
+KV00796,2026-11-12,C0079,Kitchen,2535,634,290,0,delivered,0
+KV00797,2026-11-12,C0384,Furnishing,1546,155,212,99,returned,0
+KV00798,2026-11-12,C0132,Lighting,1024,102,141,0,delivered,0
+KV00799,2026-11-12,C0155,Furnishing,3026,303,415,99,delivered,1
+KV00800,2026-11-12,C0106,Lighting,1224,122,168,49,returned,0
+KV00801,2026-11-12,C0192,Decor,822,0,125,0,cancelled,0
+KV00802,2026-11-12,C0162,Lighting,1407,352,161,0,delivered,0
+KV00803,2026-11-12,C0265,Decor,1079,270,123,99,delivered,0
+KV00804,2026-11-12,C0201,Decor,866,216,99,99,delivered,0
+KV00805,2026-11-12,C0226,Decor,1117,279,128,99,returned,0
+KV00806,2026-11-12,C0052,Lighting,1781,178,245,0,cancelled,0
+KV00807,2026-11-12,C0191,Kitchen,2637,659,302,99,delivered,0
+KV00808,2026-11-12,C0300,Furnishing,3055,306,419,0,cancelled,0
+KV00809,2026-11-12,C0348,Furnishing,2086,522,239,0,delivered,0
+KV00810,2026-11-12,C0123,Lighting,2107,211,289,0,delivered,0
+KV00811,2026-11-12,C0185,Kitchen,2748,687,314,49,delivered,0
+KV00812,2026-11-12,C0354,Furnishing,3004,300,412,49,returned,0
+KV00813,2026-11-12,C0219,Lighting,2459,615,281,49,delivered,0
+KV00814,2026-11-12,C0396,Kitchen,1212,303,139,0,delivered,0
+KV00815,2026-11-12,C0003,Kitchen,3001,750,343,0,returned,0
+KV00816,2026-11-12,C0011,Decor,1278,128,175,0,delivered,0
+KV00817,2026-11-12,C0241,Kitchen,2729,273,375,0,delivered,0
+KV00818,2026-11-13,C0282,Kitchen,1446,362,165,0,returned,0
+KV00819,2026-11-13,C0260,Decor,1893,189,260,0,delivered,0
+KV00820,2026-11-13,C0079,Decor,774,0,118,49,delivered,0
+KV00821,2026-11-13,C0259,Kitchen,2453,0,374,49,delivered,0
+KV00822,2026-11-13,C0160,Kitchen,1886,189,259,99,cancelled,0
+KV00823,2026-11-13,C0324,Furnishing,4402,440,604,49,placed,0
+KV00824,2026-11-13,C0123,Furnishing,3513,351,482,99,delivered,0
+KV00825,2026-11-13,C0205,Furnishing,1943,486,222,0,delivered,0
+KV00826,2026-11-13,C0101,Kitchen,1753,438,201,0,returned,0
+KV00827,2026-11-13,C0339,Furnishing,4350,435,597,49,returned,0
+KV00828,2026-11-13,C0218,Lighting,1352,0,206,99,delivered,0
+KV00829,2026-11-13,C0341,Decor,2017,202,277,49,delivered,0
+KV00830,2026-11-13,C0283,Lighting,974,97,134,0,cancelled,0
+KV00831,2026-11-13,C0251,Decor,1702,170,234,0,delivered,0
+KV00832,2026-11-13,C0323,Decor,879,88,121,0,placed,1
+KV00833,2026-11-13,C0035,Furnishing,4246,1062,486,49,returned,0
+KV00834,2026-11-13,C0385,Lighting,2359,590,270,0,delivered,0
+KV00835,2026-11-13,C0047,Kitchen,1974,494,226,49,delivered,0
+KV00836,2026-11-13,C0394,Kitchen,1131,0,173,0,delivered,0
+KV00837,2026-11-14,C0091,Kitchen,1215,304,139,49,delivered,0
+KV00838,2026-11-14,C0257,Furnishing,2581,645,295,0,delivered,0
+KV00839,2026-11-14,C0230,Decor,996,249,114,0,delivered,0
+KV00840,2026-11-14,C0371,Decor,1541,385,176,99,placed,0
+KV00841,2026-11-14,C0142,Kitchen,2278,228,313,0,delivered,0
+KV00842,2026-11-14,C0294,Lighting,1668,0,254,49,returned,0
+KV00843,2026-11-14,C0208,Furnishing,3952,395,543,0,cancelled,0
+KV00844,2026-11-14,C0161,Furnishing,3452,345,474,0,delivered,0
+KV00845,2026-11-14,C0016,Furnishing,3513,878,402,49,delivered,0
+KV00846,2026-11-14,C0319,Furnishing,3341,334,459,49,delivered,0
+KV00847,2026-11-14,C0384,Furnishing,4000,1000,458,49,cancelled,0
+KV00848,2026-11-14,C0171,Furnishing,3530,882,404,49,delivered,0
+KV00849,2026-11-14,C0313,Decor,1187,297,136,0,delivered,0
+KV00850,2026-11-14,C0297,Furnishing,1967,492,225,49,cancelled,1
+KV00851,2026-11-14,C0222,Lighting,1185,296,136,49,delivered,0
+KV00852,2026-11-14,C0268,Furnishing,3958,990,453,49,cancelled,0
+KV00853,2026-11-14,C0076,Lighting,2483,0,379,0,delivered,0
+KV00854,2026-11-14,C0098,Lighting,1074,268,123,0,delivered,0
+KV00855,2026-11-14,C0335,Kitchen,2393,598,274,0,cancelled,0
+KV00856,2026-11-14,C0032,Kitchen,2939,294,403,49,cancelled,0
+KV00857,2026-11-14,C0109,Furnishing,2211,553,253,0,cancelled,1
+KV00858,2026-11-14,C0030,Kitchen,1319,0,201,0,delivered,0
+KV00859,2026-11-14,C0041,Furnishing,3738,0,570,0,delivered,0
+KV00860,2026-11-15,C0212,Decor,811,0,124,0,delivered,0
+KV00861,2026-11-15,C0264,Furnishing,1755,0,268,0,returned,0
+KV00862,2026-11-15,C0303,Furnishing,3563,0,544,0,delivered,0
+KV00863,2026-11-15,C0022,Kitchen,2092,0,319,99,cancelled,0
+KV00864,2026-11-15,C0101,Kitchen,3133,313,430,0,cancelled,0
+KV00865,2026-11-15,C0383,Lighting,927,0,141,99,delivered,0
+KV00866,2026-11-15,C0307,Decor,1989,199,273,0,delivered,0
+KV00867,2026-11-15,C0122,Kitchen,1729,173,237,49,delivered,0
+KV00868,2026-11-15,C0323,Decor,1993,0,304,49,cancelled,0
+KV00869,2026-11-15,C0224,Kitchen,2463,616,282,99,delivered,0
+KV00870,2026-11-15,C0392,Kitchen,2475,619,283,49,delivered,0
+KV00871,2026-11-15,C0306,Kitchen,2954,295,406,99,delivered,0
+KV00872,2026-11-15,C0109,Decor,1047,262,120,99,cancelled,0
+KV00873,2026-11-15,C0209,Furnishing,3490,872,399,49,returned,0
+KV00874,2026-11-15,C0207,Furnishing,4382,0,668,0,returned,0
+KV00875,2026-11-15,C0352,Kitchen,2079,520,238,49,cancelled,0
+KV00876,2026-11-15,C0331,Kitchen,1750,0,267,49,delivered,0
+KV00877,2026-11-15,C0210,Kitchen,1533,153,211,0,delivered,0
+KV00878,2026-11-15,C0211,Kitchen,2555,256,351,99,delivered,0
+KV00879,2026-11-15,C0047,Decor,1354,338,155,49,delivered,0
+KV00880,2026-11-15,C0100,Furnishing,2969,297,408,49,returned,0
+KV00881,2026-11-16,C0379,Kitchen,1357,0,207,49,delivered,0
+KV00882,2026-11-16,C0124,Decor,1607,402,184,99,delivered,0
+KV00883,2026-11-16,C0271,Kitchen,1736,0,265,0,returned,0
+KV00884,2026-11-16,C0027,Kitchen,2711,678,310,0,delivered,0
+KV00885,2026-11-16,C0363,Lighting,2063,516,236,49,delivered,0
+KV00886,2026-11-16,C0076,Decor,1746,175,240,0,cancelled,0
+KV00887,2026-11-16,C0127,Kitchen,2928,293,402,0,returned,0
+KV00888,2026-11-16,C0141,Decor,1792,0,273,0,delivered,0
+KV00889,2026-11-16,C0383,Furnishing,2395,599,274,0,delivered,0
+KV00890,2026-11-16,C0101,Lighting,1351,135,185,99,delivered,0
+KV00891,2026-11-16,C0141,Furnishing,3588,359,493,49,delivered,0
+KV00892,2026-11-16,C0105,Kitchen,2628,263,361,0,delivered,0
+KV00893,2026-11-16,C0105,Kitchen,1460,146,200,0,delivered,0
+KV00894,2026-11-16,C0015,Kitchen,1990,199,273,99,delivered,0
+KV00895,2026-11-16,C0080,Kitchen,3153,315,433,0,delivered,0
+KV00896,2026-11-16,C0381,Furnishing,2072,0,316,49,delivered,0
+KV00897,2026-11-16,C0225,Kitchen,3089,0,471,0,cancelled,0
+KV00898,2026-11-16,C0018,Decor,1361,340,156,99,placed,0
+KV00899,2026-11-16,C0235,Kitchen,1861,465,213,99,cancelled,0
+KV00900,2026-11-16,C0373,Kitchen,2580,645,295,0,delivered,0
+KV00901,2026-11-16,C0004,Furnishing,2303,230,316,0,delivered,0
+KV00902,2026-11-16,C0314,Decor,789,197,90,99,delivered,0
+KV00903,2026-11-16,C0338,Decor,844,0,129,0,cancelled,0
+KV00904,2026-11-16,C0329,Decor,1897,474,217,0,delivered,0
+KV00905,2026-11-17,C0133,Kitchen,2373,593,272,0,returned,0
+KV00906,2026-11-17,C0001,Decor,1650,412,189,99,delivered,0
+KV00907,2026-11-17,C0263,Lighting,1577,158,216,99,delivered,0
+KV00908,2026-11-17,C0092,Kitchen,2329,582,266,49,delivered,0
+KV00909,2026-11-17,C0219,Kitchen,1600,0,244,0,returned,0
+KV00910,2026-11-17,C0002,Decor,1494,149,205,99,returned,0
+KV00911,2026-11-17,C0012,Kitchen,2975,744,340,0,returned,0
+KV00912,2026-11-17,C0222,Kitchen,3238,0,494,49,returned,0
+KV00913,2026-11-17,C0135,Kitchen,2524,631,289,99,delivered,0
+KV00914,2026-11-17,C0364,Decor,1643,164,226,0,delivered,0
+KV00915,2026-11-17,C0089,Lighting,1980,495,227,99,delivered,0
+KV00916,2026-11-17,C0303,Decor,1170,292,134,99,delivered,0
+KV00917,2026-11-17,C0264,Decor,1310,328,150,0,delivered,0
+KV00918,2026-11-17,C0359,Lighting,2464,616,282,99,delivered,0
+KV00919,2026-11-17,C0290,Furnishing,4159,0,634,0,cancelled,0
+KV00920,2026-11-18,C0240,Furnishing,2312,578,265,0,delivered,0
+KV00921,2026-11-18,C0357,Furnishing,3850,0,587,99,delivered,0
+KV00922,2026-11-18,C0160,Decor,906,0,138,0,delivered,0
+KV00923,2026-11-18,C0117,Furnishing,1503,150,206,49,cancelled,0
+KV00924,2026-11-18,C0158,Kitchen,2264,0,345,0,delivered,0
+KV00925,2026-11-18,C0216,Furnishing,3556,889,407,0,delivered,0
+KV00926,2026-11-18,C0197,Kitchen,2609,261,358,0,returned,0
+KV00927,2026-11-18,C0109,Furnishing,2022,202,278,99,delivered,0
+KV00928,2026-11-18,C0066,Kitchen,1606,0,245,0,returned,0
+KV00929,2026-11-18,C0319,Furnishing,2804,280,385,99,delivered,0
+KV00930,2026-11-18,C0009,Lighting,1416,142,194,0,delivered,0
+KV00931,2026-11-18,C0267,Decor,2109,527,241,0,delivered,0
+KV00932,2026-11-18,C0332,Kitchen,2425,606,277,0,delivered,0
+KV00933,2026-11-18,C0345,Kitchen,2245,224,308,49,delivered,0
+KV00934,2026-11-18,C0393,Kitchen,2202,550,252,49,delivered,0
+KV00935,2026-11-18,C0014,Kitchen,2318,580,265,99,delivered,0
+KV00936,2026-11-18,C0230,Kitchen,2407,602,275,99,delivered,0
+KV00937,2026-11-18,C0313,Kitchen,2991,0,456,99,returned,0
+KV00938,2026-11-18,C0033,Kitchen,2782,696,318,49,delivered,0
+KV00939,2026-11-18,C0213,Kitchen,3006,752,344,99,delivered,0
+KV00940,2026-11-18,C0186,Kitchen,2293,229,315,0,returned,0
+KV00941,2026-11-18,C0336,Kitchen,3046,762,348,0,delivered,0
+KV00942,2026-11-18,C0360,Furnishing,1997,0,305,49,returned,0
+KV00943,2026-11-18,C0341,Kitchen,1725,431,197,49,delivered,0
+KV00944,2026-11-18,C0196,Lighting,1087,109,149,0,delivered,0
+KV00945,2026-11-18,C0329,Decor,1388,0,212,49,delivered,0
+KV00946,2026-11-18,C0057,Furnishing,4137,414,568,49,cancelled,0
+KV00947,2026-11-18,C0069,Kitchen,1866,187,256,99,delivered,0
+KV00948,2026-11-18,C0160,Decor,1539,154,211,99,delivered,0
+KV00949,2026-11-18,C0342,Furnishing,2293,229,315,0,delivered,0
+KV00950,2026-11-18,C0308,Decor,1389,139,191,99,delivered,0
+KV00951,2026-11-18,C0339,Furnishing,2379,238,327,0,returned,0
+KV00952,2026-11-19,C0373,Lighting,2243,224,308,0,delivered,0
+KV00953,2026-11-19,C0030,Kitchen,1702,426,195,0,delivered,0
+KV00954,2026-11-19,C0137,Kitchen,1604,160,220,0,delivered,0
+KV00955,2026-11-19,C0067,Furnishing,3274,818,375,99,placed,0
+KV00956,2026-11-19,C0382,Lighting,1738,174,239,99,delivered,0
+KV00957,2026-11-19,C0096,Furnishing,2634,658,301,99,delivered,0
+KV00958,2026-11-19,C0039,Decor,1175,294,134,0,delivered,0
+KV00959,2026-11-19,C0245,Furnishing,2419,0,369,99,delivered,0
+KV00960,2026-11-19,C0089,Lighting,2336,584,267,0,returned,0
+KV00961,2026-11-19,C0173,Kitchen,1217,304,139,0,returned,0
+KV00962,2026-11-19,C0072,Furnishing,2904,290,399,49,delivered,0
+KV00963,2026-11-19,C0392,Decor,1247,125,171,49,delivered,0
+KV00964,2026-11-19,C0288,Kitchen,2943,736,337,0,returned,0
+KV00965,2026-11-19,C0241,Kitchen,1323,0,202,0,delivered,0
+KV00966,2026-11-19,C0229,Decor,1048,262,120,99,delivered,0
+KV00967,2026-11-19,C0050,Kitchen,1944,194,267,0,delivered,0
+KV00968,2026-11-19,C0323,Kitchen,2878,720,329,0,delivered,0
+KV00969,2026-11-19,C0355,Furnishing,2078,0,317,0,delivered,0
+KV00970,2026-11-19,C0111,Kitchen,1461,365,167,99,returned,0
+KV00971,2026-11-19,C0070,Kitchen,2190,219,301,99,returned,0
+KV00972,2026-11-19,C0292,Furnishing,3504,876,401,49,delivered,0
+KV00973,2026-11-19,C0294,Furnishing,4191,1048,479,99,delivered,0
+KV00974,2026-11-19,C0282,Kitchen,1594,398,182,49,delivered,0
+KV00975,2026-11-19,C0206,Decor,764,76,105,0,returned,0
+KV00976,2026-11-19,C0250,Kitchen,1625,406,186,49,delivered,0
+KV00977,2026-11-20,C0313,Decor,1482,370,170,99,delivered,0
+KV00978,2026-11-20,C0140,Lighting,1181,118,162,0,delivered,0
+KV00979,2026-11-20,C0216,Kitchen,2488,622,285,49,returned,0
+KV00980,2026-11-20,C0169,Decor,813,203,93,99,delivered,0
+KV00981,2026-11-20,C0392,Decor,2105,0,321,0,delivered,1
+KV00982,2026-11-20,C0079,Kitchen,2984,746,341,0,delivered,0
+KV00983,2026-11-20,C0251,Furnishing,3284,328,451,0,delivered,0
+KV00984,2026-11-20,C0026,Decor,1090,272,125,0,delivered,0
+KV00985,2026-11-20,C0117,Decor,1648,165,226,49,delivered,0
+KV00986,2026-11-20,C0066,Kitchen,1516,379,173,0,returned,0
+KV00987,2026-11-20,C0303,Kitchen,2616,262,359,0,delivered,0
+KV00988,2026-11-20,C0003,Decor,1561,0,238,49,delivered,0
+KV00989,2026-11-20,C0283,Decor,2112,211,290,0,cancelled,0
+KV00990,2026-11-20,C0393,Kitchen,1704,0,260,0,delivered,0
+KV00991,2026-11-20,C0138,Decor,1537,384,176,0,returned,0
+KV00992,2026-11-20,C0359,Kitchen,2259,226,310,49,cancelled,0
+KV00993,2026-11-20,C0306,Lighting,2578,258,354,0,returned,0
+KV00994,2026-11-20,C0310,Kitchen,2585,646,296,49,delivered,0
+KV00995,2026-11-20,C0310,Kitchen,3084,308,423,0,delivered,0
+KV00996,2026-11-20,C0298,Kitchen,2834,0,432,49,cancelled,0
+KV00997,2026-11-20,C0109,Decor,983,246,112,99,cancelled,0
+KV00998,2026-11-20,C0055,Decor,1708,171,234,49,delivered,0
+KV00999,2026-11-20,C0382,Lighting,1997,499,229,49,delivered,0
+KV01000,2026-11-20,C0376,Kitchen,2007,502,230,0,delivered,0
+KV01001,2026-11-20,C0356,Kitchen,2873,718,329,49,delivered,0
+KV01002,2026-11-21,C0319,Furnishing,3303,0,504,0,returned,0
+KV01003,2026-11-21,C0226,Decor,1225,306,140,0,delivered,0
+KV01004,2026-11-21,C0100,Kitchen,2763,691,316,0,delivered,0
+KV01005,2026-11-21,C0210,Furnishing,1626,406,186,49,delivered,0
+KV01006,2026-11-21,C0268,Kitchen,1876,469,215,49,cancelled,0
+KV01007,2026-11-21,C0211,Decor,1938,484,222,0,delivered,0
+KV01008,2026-11-21,C0245,Kitchen,2522,630,289,0,delivered,0
+KV01009,2026-11-21,C0282,Kitchen,2187,219,300,0,returned,0
+KV01010,2026-11-21,C0257,Kitchen,2211,553,253,99,delivered,0
+KV01011,2026-11-21,C0284,Kitchen,2705,270,371,0,delivered,0
+KV01012,2026-11-21,C0338,Decor,898,90,123,0,returned,0
+KV01013,2026-11-21,C0084,Kitchen,2372,593,271,49,placed,0
+KV01014,2026-11-22,C0018,Lighting,1592,398,182,0,delivered,0
+KV01015,2026-11-22,C0102,Decor,1979,495,226,0,delivered,0
+KV01016,2026-11-22,C0150,Kitchen,2957,739,338,49,delivered,0
+KV01017,2026-11-22,C0394,Furnishing,2303,230,316,0,delivered,0
+KV01018,2026-11-22,C0252,Decor,1836,459,210,99,delivered,0
+KV01019,2026-11-22,C0229,Kitchen,1973,493,226,99,delivered,0
+KV01020,2026-11-22,C0235,Kitchen,3048,305,418,49,delivered,0
+KV01021,2026-11-22,C0204,Furnishing,4333,433,595,0,delivered,0
+KV01022,2026-11-22,C0351,Kitchen,1296,0,198,99,returned,0
+KV01023,2026-11-22,C0011,Kitchen,1204,120,165,0,delivered,0
+KV01024,2026-11-22,C0400,Decor,2153,215,296,0,delivered,0
+KV01025,2026-11-22,C0064,Decor,1429,143,196,0,returned,0
+KV01026,2026-11-22,C0019,Decor,782,196,89,49,delivered,0
+KV01027,2026-11-22,C0141,Furnishing,3338,334,458,49,delivered,0
+KV01028,2026-11-22,C0397,Furnishing,1740,0,265,99,delivered,0
+KV01029,2026-11-22,C0247,Decor,1718,430,196,49,delivered,0
+KV01030,2026-11-22,C0011,Kitchen,2054,0,313,0,delivered,0
+KV01031,2026-11-22,C0272,Furnishing,3588,0,547,0,delivered,0
+KV01032,2026-11-22,C0134,Kitchen,1387,347,159,0,returned,0
+KV01033,2026-11-22,C0284,Kitchen,2124,531,243,0,delivered,0
+KV01034,2026-11-22,C0005,Furnishing,3188,0,486,99,delivered,0
+KV01035,2026-11-22,C0237,Lighting,2389,0,364,99,delivered,0
+KV01036,2026-11-22,C0366,Furnishing,2535,634,290,0,cancelled,0
+KV01037,2026-11-22,C0206,Kitchen,2843,0,434,0,delivered,0
+KV01038,2026-11-22,C0129,Kitchen,3230,0,493,0,cancelled,0
+KV01039,2026-11-22,C0295,Furnishing,3713,0,566,49,delivered,0
+KV01040,2026-11-22,C0252,Furnishing,2163,0,330,49,delivered,0
+KV01041,2026-11-22,C0228,Kitchen,1518,380,174,99,delivered,0
+KV01042,2026-11-22,C0020,Kitchen,2064,516,236,0,delivered,0
+KV01043,2026-11-22,C0064,Decor,2033,508,233,99,returned,0
+KV01044,2026-11-22,C0354,Furnishing,1967,0,300,0,delivered,0
+KV01045,2026-11-23,C0392,Kitchen,2865,716,328,49,returned,0
+KV01046,2026-11-23,C0060,Kitchen,2551,638,292,49,delivered,0
+KV01047,2026-11-23,C0175,Furnishing,2784,696,319,49,delivered,0
+KV01048,2026-11-23,C0214,Furnishing,3152,0,481,99,delivered,0
+KV01049,2026-11-23,C0135,Decor,1871,468,214,0,delivered,0
+KV01050,2026-11-23,C0011,Furnishing,4042,0,617,0,placed,0
+KV01051,2026-11-23,C0351,Decor,1490,372,171,49,delivered,0
+KV01052,2026-11-23,C0295,Kitchen,1553,388,178,0,delivered,0
+KV01053,2026-11-23,C0241,Lighting,1585,158,218,49,delivered,0
+KV01054,2026-11-23,C0058,Kitchen,2511,251,345,0,delivered,0
+KV01055,2026-11-23,C0122,Decor,759,76,104,49,delivered,0
+KV01056,2026-11-23,C0228,Kitchen,1100,110,151,0,delivered,0
+KV01057,2026-11-23,C0150,Lighting,2022,506,231,0,delivered,0
+KV01058,2026-11-23,C0243,Decor,912,91,125,0,delivered,0
+KV01059,2026-11-23,C0267,Furnishing,3985,996,456,49,delivered,0
+KV01060,2026-11-23,C0084,Decor,1756,439,201,0,delivered,0
+KV01061,2026-11-23,C0390,Kitchen,2859,715,327,0,delivered,0
+KV01062,2026-11-23,C0205,Decor,1594,159,219,99,delivered,0
+KV01063,2026-11-23,C0042,Decor,1191,119,164,0,delivered,0
+KV01064,2026-11-24,C0336,Kitchen,1476,148,203,49,delivered,0
+KV01065,2026-11-24,C0234,Furnishing,2499,0,381,0,delivered,0
+KV01066,2026-11-24,C0141,Decor,2134,534,244,0,delivered,0
+KV01067,2026-11-24,C0122,Kitchen,1196,299,137,99,delivered,0
+KV01068,2026-11-24,C0077,Kitchen,1795,449,205,0,delivered,0
+KV01069,2026-11-24,C0116,Decor,1155,289,132,49,delivered,0
+KV01070,2026-11-24,C0400,Decor,872,218,100,49,delivered,0
+KV01071,2026-11-24,C0315,Lighting,1486,149,204,99,delivered,0
+KV01072,2026-11-24,C0349,Lighting,1681,420,192,0,returned,0
+KV01073,2026-11-24,C0092,Lighting,917,92,126,49,returned,0
+KV01074,2026-11-24,C0154,Decor,1511,0,230,99,delivered,0
+KV01075,2026-11-24,C0025,Kitchen,2811,0,429,0,delivered,0
+KV01076,2026-11-24,C0226,Lighting,1851,463,212,0,delivered,0
+KV01077,2026-11-24,C0368,Furnishing,1819,455,208,99,cancelled,0
+KV01078,2026-11-24,C0062,Furnishing,2657,664,304,49,delivered,0
+KV01079,2026-11-24,C0022,Furnishing,1640,164,225,99,delivered,0
+KV01080,2026-11-24,C0145,Decor,911,0,139,0,returned,0
+KV01081,2026-11-24,C0227,Decor,2136,534,244,99,placed,0
+KV01082,2026-11-24,C0177,Kitchen,2776,0,423,0,delivered,0
+KV01083,2026-11-24,C0122,Furnishing,4352,0,664,49,delivered,0
+KV01084,2026-11-24,C0359,Decor,1557,156,214,0,cancelled,0
+KV01085,2026-11-24,C0172,Kitchen,2423,242,333,0,returned,0
+KV01086,2026-11-24,C0317,Lighting,2531,633,290,0,delivered,0
+KV01087,2026-11-25,C0392,Kitchen,2267,567,259,49,delivered,0
+KV01088,2026-11-25,C0293,Furnishing,1641,410,188,0,cancelled,0
+KV01089,2026-11-25,C0365,Decor,892,0,136,0,returned,0
+KV01090,2026-11-25,C0048,Decor,2062,516,236,49,delivered,0
+KV01091,2026-11-25,C0299,Lighting,2073,207,285,0,delivered,0
+KV01092,2026-11-25,C0235,Lighting,2630,658,301,99,delivered,0
+KV01093,2026-11-25,C0212,Decor,1227,123,168,49,returned,0
+KV01094,2026-11-25,C0240,Decor,992,99,136,49,delivered,0
+KV01095,2026-11-25,C0337,Kitchen,2722,680,311,0,delivered,0
+KV01096,2026-11-25,C0393,Lighting,1295,324,148,0,delivered,0
+KV01097,2026-11-25,C0155,Furnishing,2564,256,352,99,delivered,0
+KV01098,2026-11-25,C0073,Kitchen,2885,0,440,99,delivered,0
+KV01099,2026-11-25,C0248,Furnishing,2762,690,316,0,delivered,0
+KV01100,2026-11-25,C0128,Lighting,2299,0,351,0,delivered,0
+KV01101,2026-11-25,C0095,Furnishing,1583,158,217,49,delivered,0
+KV01102,2026-11-25,C0288,Decor,924,0,141,0,delivered,0
+KV01103,2026-11-25,C0342,Furnishing,1850,0,282,49,cancelled,0
+KV01104,2026-11-25,C0071,Furnishing,4201,0,641,0,delivered,0
+KV01105,2026-11-25,C0043,Kitchen,2351,588,269,49,delivered,0
+KV01106,2026-11-26,C0231,Kitchen,1231,308,141,49,delivered,0
+KV01107,2026-11-26,C0092,Furnishing,3378,844,387,0,returned,0
+KV01108,2026-11-26,C0296,Decor,2133,0,325,0,delivered,0
+KV01109,2026-11-26,C0307,Decor,955,0,146,0,returned,0
+KV01110,2026-11-26,C0059,Decor,1795,449,205,0,returned,0
+KV01111,2026-11-26,C0174,Furnishing,4062,0,620,49,returned,0
+KV01112,2026-11-26,C0251,Kitchen,2240,560,256,49,delivered,0
+KV01113,2026-11-26,C0105,Kitchen,2084,521,238,49,delivered,0
+KV01114,2026-11-26,C0158,Kitchen,2002,500,229,49,delivered,0
+KV01115,2026-11-26,C0318,Decor,1095,110,150,49,delivered,0
+KV01116,2026-11-26,C0371,Kitchen,2392,598,274,0,delivered,0
+KV01117,2026-11-26,C0046,Kitchen,2038,510,233,99,delivered,0
+KV01118,2026-11-26,C0148,Decor,1138,284,130,0,delivered,0
+KV01119,2026-11-26,C0388,Kitchen,2237,559,256,0,delivered,0
+KV01120,2026-11-26,C0306,Decor,2091,209,287,49,delivered,0
+KV01121,2026-11-26,C0024,Furnishing,2560,640,293,99,delivered,0
+KV01122,2026-11-26,C0273,Furnishing,1981,198,272,99,delivered,0
+KV01123,2026-11-27,C0107,Furnishing,4125,1031,472,49,cancelled,0
+KV01124,2026-11-27,C0114,Decor,1547,387,177,0,delivered,0
+KV01125,2026-11-27,C0157,Kitchen,1278,320,146,0,delivered,0
+KV01126,2026-11-27,C0022,Kitchen,2226,223,306,0,delivered,0
+KV01127,2026-11-27,C0158,Kitchen,2009,502,230,49,delivered,0
+KV01128,2026-11-27,C0086,Kitchen,1755,176,241,49,delivered,0
+KV01129,2026-11-27,C0245,Lighting,943,236,108,0,delivered,0
+KV01130,2026-11-27,C0215,Kitchen,1102,110,151,49,delivered,0
+KV01131,2026-11-27,C0387,Decor,931,233,106,99,delivered,0
+KV01132,2026-11-27,C0159,Kitchen,2800,700,320,49,delivered,0
+KV01133,2026-11-27,C0141,Decor,1682,0,257,99,delivered,0
+KV01134,2026-11-27,C0051,Kitchen,1598,400,183,99,delivered,1
+KV01135,2026-11-27,C0003,Decor,1886,472,216,49,delivered,0
+KV01136,2026-11-27,C0067,Decor,797,199,91,99,delivered,0
+KV01137,2026-11-27,C0140,Kitchen,1665,416,191,0,delivered,0
+KV01138,2026-11-27,C0117,Lighting,2506,251,344,99,delivered,0
+KV01139,2026-11-27,C0229,Kitchen,1399,350,160,0,cancelled,0
+KV01140,2026-11-27,C0360,Furnishing,1628,407,186,49,returned,0
+KV01141,2026-11-27,C0398,Kitchen,2449,0,374,49,placed,0
+KV01142,2026-11-27,C0361,Decor,1784,0,272,99,delivered,0
+KV01143,2026-11-27,C0162,Lighting,1889,0,288,0,delivered,0
+KV01144,2026-11-27,C0313,Lighting,1089,109,149,49,returned,0
+KV01145,2026-11-27,C0144,Kitchen,2518,252,346,0,delivered,0
+KV01146,2026-11-28,C0318,Kitchen,2282,0,348,0,delivered,0
+KV01147,2026-11-28,C0180,Furnishing,1637,409,187,0,cancelled,0
+KV01148,2026-11-28,C0296,Furnishing,3957,396,543,0,returned,0
+KV01149,2026-11-28,C0058,Kitchen,1159,0,177,99,cancelled,0
+KV01150,2026-11-28,C0329,Kitchen,2294,229,315,0,delivered,0
+KV01151,2026-11-28,C0079,Decor,1516,379,173,49,delivered,0
+KV01152,2026-11-28,C0212,Furnishing,2384,238,327,99,delivered,0
+KV01153,2026-11-28,C0131,Decor,2115,529,242,0,delivered,0
+KV01154,2026-11-28,C0277,Decor,943,236,108,0,delivered,0
+KV01155,2026-11-28,C0205,Lighting,947,0,144,49,delivered,0
+KV01156,2026-11-28,C0382,Furnishing,3087,772,353,0,delivered,0
+KV01157,2026-11-28,C0175,Decor,1533,383,175,0,delivered,0
+KV01158,2026-11-28,C0199,Furnishing,3705,0,565,49,delivered,0
+KV01159,2026-11-28,C0357,Kitchen,2510,0,383,0,delivered,0
+KV01160,2026-11-28,C0240,Kitchen,2639,660,302,0,delivered,0
+KV01161,2026-11-29,C0303,Decor,1614,0,246,49,returned,0
+KV01162,2026-11-29,C0210,Furnishing,2267,0,346,49,delivered,0
+KV01163,2026-11-29,C0009,Furnishing,1763,441,202,49,delivered,0
+KV01164,2026-11-29,C0118,Lighting,2258,226,310,0,delivered,0
+KV01165,2026-11-29,C0184,Kitchen,1709,171,235,99,delivered,0
+KV01166,2026-11-29,C0196,Lighting,1796,180,247,0,cancelled,0
+KV01167,2026-11-29,C0286,Kitchen,3000,0,458,49,delivered,0
+KV01168,2026-11-29,C0325,Lighting,1214,304,139,99,delivered,0
+KV01169,2026-11-29,C0247,Kitchen,1799,450,206,99,delivered,0
+KV01170,2026-11-29,C0321,Kitchen,2651,0,404,0,returned,0
+KV01171,2026-11-29,C0154,Furnishing,2082,0,318,0,delivered,0
+KV01172,2026-11-29,C0243,Kitchen,2776,694,318,49,delivered,0
+KV01173,2026-11-29,C0079,Decor,1313,328,150,0,delivered,0
+KV01174,2026-11-29,C0079,Decor,1125,112,155,0,delivered,0
+KV01175,2026-11-29,C0118,Kitchen,1161,116,159,49,delivered,0
+KV01176,2026-11-29,C0353,Decor,803,201,92,49,delivered,0
+KV01177,2026-11-29,C0161,Kitchen,2945,736,337,0,delivered,0
+KV01178,2026-11-29,C0399,Kitchen,1569,157,215,0,delivered,0
+KV01179,2026-11-30,C0077,Decor,1931,483,221,49,cancelled,0
+KV01180,2026-11-30,C0180,Decor,2062,516,236,99,cancelled,0
+KV01181,2026-11-30,C0143,Lighting,1930,482,221,99,returned,0
+KV01182,2026-11-30,C0135,Decor,819,205,94,0,delivered,1
+KV01183,2026-11-30,C0154,Decor,813,0,124,99,delivered,0
+KV01184,2026-11-30,C0308,Kitchen,2740,685,313,0,delivered,0
+KV01185,2026-11-30,C0037,Kitchen,1894,474,217,0,delivered,0
+KV01186,2026-11-30,C0202,Decor,2152,538,246,49,delivered,0
+KV01187,2026-11-30,C0314,Furnishing,2920,292,401,0,placed,0
+KV01188,2026-11-30,C0107,Kitchen,2162,540,247,0,delivered,0
+KV01189,2026-11-30,C0135,Kitchen,3051,305,419,0,delivered,0
+KV01190,2026-11-30,C0146,Furnishing,3767,377,517,49,delivered,0
+KV01191,2026-11-30,C0232,Kitchen,3141,0,479,0,delivered,0
+KV01192,2026-11-30,C0241,Kitchen,2886,722,330,49,delivered,0
+KV01193,2026-11-30,C0078,Furnishing,2980,0,455,99,returned,0
+KV01194,2026-11-30,C0377,Decor,1689,422,193,0,delivered,0
+KV01195,2026-11-30,C0178,Furnishing,3048,762,349,49,cancelled,0
+KV01196,2026-11-30,C0211,Kitchen,2660,665,304,0,delivered,0
+KV01197,2026-11-30,C0304,Kitchen,2228,557,255,0,delivered,0
+KV01198,2026-11-30,C0145,Kitchen,1488,372,170,0,delivered,1
+KV01199,2026-11-30,C0368,Decor,1205,120,166,49,placed,0
+KV01200,2026-11-30,C0063,Furnishing,1801,180,247,0,delivered,0
+</script>
+<script type="text/plain" id="cus">customer_id,city,signup_date,segment
+C0001,Mumbai,2026-08-22,new
+C0002,Kolkata,2026-04-12,loyal
+C0003,Kolkata,2025-07-12,repeat
+C0004,Chennai,2026-08-07,new
+C0005,Chennai,2025-10-27,loyal
+C0006,Indore,2025-10-28,loyal
+C0007,Mumbai,2025-09-18,new
+C0008,Kolkata,2025-03-28,loyal
+C0009,Jaipur,2026-07-15,new
+C0010,Mumbai,2025-01-09,loyal
+C0011,Chennai,2025-04-15,repeat
+C0012,Indore,2025-05-18,repeat
+C0013,Kolkata,2025-06-17,new
+C0014,Kolkata,2025-03-21,loyal
+C0015,Kolkata,2025-01-11,new
+C0016,Kolkata,2026-02-11,new
+C0017,Chennai,2026-08-05,new
+C0018,Mumbai,2025-03-15,repeat
+C0019,Indore,2025-06-27,new
+C0020,Chennai,2025-10-31,loyal
+C0021,Chennai,2026-07-11,repeat
+C0022,Jaipur,2026-02-21,new
+C0023,Mumbai,2026-04-05,new
+C0024,Indore,2025-12-15,new
+C0025,Kolkata,2025-09-08,repeat
+C0026,Kolkata,2025-04-30,loyal
+C0027,Chennai,2026-06-03,new
+C0028,Indore,2026-04-28,loyal
+C0029,Chennai,2025-01-16,new
+C0030,Chennai,2026-03-06,loyal
+C0031,Chennai,2025-02-20,loyal
+C0032,Jaipur,2026-03-20,repeat
+C0033,Mumbai,2026-05-11,repeat
+C0034,Chennai,2025-03-20,loyal
+C0035,Indore,2025-09-18,new
+C0036,Mumbai,2025-03-16,new
+C0037,Indore,2025-12-07,new
+C0038,Indore,2026-07-11,repeat
+C0039,Jaipur,2025-02-18,repeat
+C0040,Kolkata,2025-08-27,repeat
+C0041,Mumbai,2026-08-07,loyal
+C0042,Kolkata,2025-06-30,new
+C0043,Kolkata,2025-03-21,repeat
+C0044,Jaipur,2025-10-21,new
+C0045,Mumbai,2025-11-02,new
+C0046,Indore,2026-02-02,repeat
+C0047,Chennai,2025-07-08,loyal
+C0048,Indore,2026-07-28,repeat
+C0049,Kolkata,2025-11-09,new
+C0050,Kolkata,2025-06-21,repeat
+C0051,Kolkata,2026-07-31,new
+C0052,Mumbai,2026-07-09,loyal
+C0053,Jaipur,2025-10-27,repeat
+C0054,Chennai,2025-01-15,new
+C0055,Chennai,2025-12-25,new
+C0056,Mumbai,2025-11-30,new
+C0057,Chennai,2025-03-30,loyal
+C0058,Mumbai,2026-01-16,repeat
+C0059,Kolkata,2026-05-20,repeat
+C0060,Kolkata,2025-03-05,repeat
+C0061,Indore,2026-03-10,repeat
+C0062,Kolkata,2025-03-26,new
+C0063,Jaipur,2026-03-26,loyal
+C0064,Indore,2025-09-09,new
+C0065,Chennai,2025-01-04,repeat
+C0066,Jaipur,2026-08-03,repeat
+C0067,Indore,2025-04-10,repeat
+C0068,Jaipur,2025-12-24,loyal
+C0069,Mumbai,2025-04-19,new
+C0070,Chennai,2026-07-14,repeat
+C0071,Kolkata,2026-03-19,repeat
+C0072,Mumbai,2026-04-28,repeat
+C0073,Chennai,2025-09-17,new
+C0074,Mumbai,2025-10-08,new
+C0075,Kolkata,2026-01-16,new
+C0076,Chennai,2026-04-16,new
+C0077,Jaipur,2026-05-24,repeat
+C0078,Jaipur,2025-01-11,repeat
+C0079,Chennai,2026-02-03,repeat
+C0080,Kolkata,2025-03-07,repeat
+C0081,Indore,2025-06-22,repeat
+C0082,Chennai,2026-05-13,new
+C0083,Mumbai,2025-05-31,repeat
+C0084,Indore,2026-04-24,new
+C0085,Kolkata,2025-10-05,new
+C0086,Kolkata,2025-05-20,repeat
+C0087,Mumbai,2025-07-20,repeat
+C0088,Jaipur,2025-11-15,new
+C0089,Kolkata,2026-04-05,repeat
+C0090,Indore,2025-12-30,repeat
+C0091,Chennai,2026-07-14,repeat
+C0092,Indore,2026-06-05,repeat
+C0093,Indore,2026-03-29,repeat
+C0094,Jaipur,2025-12-28,new
+C0095,Indore,2025-06-23,repeat
+C0096,Jaipur,2025-09-05,repeat
+C0097,Jaipur,2025-03-13,repeat
+C0098,Kolkata,2025-08-13,repeat
+C0099,Kolkata,2026-07-10,new
+C0100,Mumbai,2025-09-13,repeat
+C0101,Indore,2025-03-10,repeat
+C0102,Mumbai,2026-01-27,loyal
+C0103,Indore,2026-08-01,loyal
+C0104,Mumbai,2026-06-05,repeat
+C0105,Kolkata,2025-06-14,repeat
+C0106,Kolkata,2025-09-30,repeat
+C0107,Kolkata,2025-11-15,new
+C0108,Kolkata,2025-05-29,loyal
+C0109,Chennai,2025-06-11,repeat
+C0110,Kolkata,2025-05-22,new
+C0111,Jaipur,2026-08-20,new
+C0112,Kolkata,2026-03-24,loyal
+C0113,Chennai,2026-05-20,new
+C0114,Chennai,2026-05-05,new
+C0115,Chennai,2026-07-30,new
+C0116,Chennai,2025-03-05,new
+C0117,Mumbai,2026-06-13,new
+C0118,Mumbai,2025-02-09,repeat
+C0119,Jaipur,2025-10-13,new
+C0120,Mumbai,2025-12-23,loyal
+C0121,Chennai,2025-08-03,loyal
+C0122,Kolkata,2025-03-29,new
+C0123,Kolkata,2025-04-26,new
+C0124,Chennai,2026-05-10,repeat
+C0125,Indore,2025-07-11,new
+C0126,Chennai,2025-07-06,new
+C0127,Mumbai,2026-07-09,loyal
+C0128,Kolkata,2025-03-28,loyal
+C0129,Chennai,2026-07-04,repeat
+C0130,Kolkata,2026-07-07,new
+C0131,Chennai,2025-12-26,repeat
+C0132,Chennai,2025-04-10,repeat
+C0133,Mumbai,2025-04-04,new
+C0134,Chennai,2025-06-20,repeat
+C0135,Kolkata,2025-12-13,new
+C0136,Jaipur,2025-04-03,new
+C0137,Kolkata,2025-10-01,repeat
+C0138,Mumbai,2025-03-11,new
+C0139,Jaipur,2025-11-21,new
+C0140,Chennai,2025-01-13,loyal
+C0141,Indore,2026-03-02,loyal
+C0142,Jaipur,2025-02-03,repeat
+C0143,Jaipur,2025-04-27,loyal
+C0144,Chennai,2025-04-15,loyal
+C0145,Indore,2026-05-14,new
+C0146,Indore,2025-02-02,repeat
+C0147,Mumbai,2025-09-15,new
+C0148,Jaipur,2025-12-21,new
+C0149,Indore,2025-11-06,repeat
+C0150,Mumbai,2026-02-13,repeat
+C0151,Indore,2026-04-27,repeat
+C0152,Jaipur,2025-08-25,new
+C0153,Indore,2026-05-12,new
+C0154,Jaipur,2025-07-10,loyal
+C0155,Chennai,2026-08-14,new
+C0156,Kolkata,2025-10-30,new
+C0157,Mumbai,2026-03-18,new
+C0158,Chennai,2026-06-10,repeat
+C0159,Chennai,2026-04-21,repeat
+C0160,Kolkata,2026-05-26,repeat
+C0161,Indore,2025-11-18,new
+C0162,Kolkata,2025-01-27,new
+C0163,Chennai,2025-10-23,loyal
+C0164,Chennai,2025-04-19,repeat
+C0165,Chennai,2026-06-18,repeat
+C0166,Indore,2025-05-23,repeat
+C0167,Jaipur,2025-05-17,repeat
+C0168,Mumbai,2025-05-30,new
+C0169,Jaipur,2026-01-21,new
+C0170,Mumbai,2025-12-09,repeat
+C0171,Mumbai,2026-07-24,new
+C0172,Mumbai,2025-09-07,loyal
+C0173,Kolkata,2025-06-19,repeat
+C0174,Kolkata,2025-01-30,repeat
+C0175,Kolkata,2025-01-05,loyal
+C0176,Chennai,2025-08-13,repeat
+C0177,Kolkata,2026-07-10,loyal
+C0178,Mumbai,2025-11-11,repeat
+C0179,Indore,2026-06-21,loyal
+C0180,Chennai,2025-03-03,new
+C0181,Indore,2025-02-25,repeat
+C0182,Mumbai,2026-05-16,repeat
+C0183,Chennai,2025-03-06,new
+C0184,Kolkata,2025-02-01,new
+C0185,Chennai,2025-08-31,loyal
+C0186,Chennai,2026-07-09,repeat
+C0187,Mumbai,2026-02-18,new
+C0188,Jaipur,2025-03-01,new
+C0189,Jaipur,2026-05-18,new
+C0190,Jaipur,2026-05-22,new
+C0191,Kolkata,2026-04-26,loyal
+C0192,Kolkata,2026-06-26,repeat
+C0193,Kolkata,2025-05-24,new
+C0194,Jaipur,2026-08-11,repeat
+C0195,Indore,2025-07-12,new
+C0196,Mumbai,2026-04-27,new
+C0197,Jaipur,2025-12-14,repeat
+C0198,Mumbai,2026-04-13,repeat
+C0199,Jaipur,2026-01-12,loyal
+C0200,Indore,2026-01-21,repeat
+C0201,Jaipur,2026-01-05,repeat
+C0202,Indore,2026-04-13,repeat
+C0203,Chennai,2026-03-20,loyal
+C0204,Kolkata,2025-03-22,repeat
+C0205,Chennai,2026-05-11,loyal
+C0206,Jaipur,2025-11-18,repeat
+C0207,Kolkata,2025-07-13,loyal
+C0208,Indore,2025-11-05,new
+C0209,Jaipur,2026-08-04,repeat
+C0210,Kolkata,2026-05-30,repeat
+C0211,Jaipur,2026-05-16,repeat
+C0212,Kolkata,2025-10-05,repeat
+C0213,Kolkata,2026-04-16,loyal
+C0214,Chennai,2025-08-20,loyal
+C0215,Kolkata,2026-02-16,new
+C0216,Jaipur,2026-01-19,repeat
+C0217,Mumbai,2025-05-30,repeat
+C0218,Mumbai,2025-06-09,new
+C0219,Chennai,2025-02-06,new
+C0220,Indore,2025-03-25,new
+C0221,Mumbai,2025-09-18,repeat
+C0222,Chennai,2025-10-14,repeat
+C0223,Kolkata,2025-04-10,loyal
+C0224,Jaipur,2025-09-08,repeat
+C0225,Kolkata,2025-12-29,loyal
+C0226,Jaipur,2025-05-20,repeat
+C0227,Indore,2025-07-22,repeat
+C0228,Chennai,2025-08-09,new
+C0229,Chennai,2025-10-31,repeat
+C0230,Mumbai,2025-08-08,loyal
+C0231,Chennai,2026-03-19,loyal
+C0232,Indore,2025-07-16,loyal
+C0233,Mumbai,2025-09-18,new
+C0234,Kolkata,2025-08-16,new
+C0235,Chennai,2025-04-20,new
+C0236,Kolkata,2026-02-16,new
+C0237,Kolkata,2025-05-22,repeat
+C0238,Chennai,2025-06-28,repeat
+C0239,Jaipur,2026-04-21,repeat
+C0240,Kolkata,2026-07-24,loyal
+C0241,Mumbai,2026-02-07,repeat
+C0242,Chennai,2026-07-04,loyal
+C0243,Mumbai,2026-05-28,new
+C0244,Kolkata,2025-10-16,new
+C0245,Kolkata,2026-04-08,repeat
+C0246,Mumbai,2025-07-17,loyal
+C0247,Kolkata,2025-10-04,new
+C0248,Chennai,2025-11-18,repeat
+C0249,Kolkata,2026-07-31,repeat
+C0250,Mumbai,2026-05-25,new
+C0251,Mumbai,2025-10-21,repeat
+C0252,Chennai,2026-01-27,loyal
+C0253,Mumbai,2025-05-02,repeat
+C0254,Jaipur,2026-04-28,new
+C0255,Kolkata,2025-11-28,loyal
+C0256,Mumbai,2025-11-16,new
+C0257,Kolkata,2026-04-05,loyal
+C0258,Mumbai,2026-01-15,new
+C0259,Mumbai,2025-02-13,repeat
+C0260,Chennai,2025-06-22,new
+C0261,Kolkata,2025-04-17,new
+C0262,Mumbai,2026-03-17,loyal
+C0263,Jaipur,2025-01-22,new
+C0264,Indore,2025-05-02,new
+C0265,Indore,2025-12-25,new
+C0266,Chennai,2026-02-21,repeat
+C0267,Chennai,2025-10-29,loyal
+C0268,Jaipur,2026-06-01,loyal
+C0269,Kolkata,2026-07-06,new
+C0270,Chennai,2025-03-21,repeat
+C0271,Jaipur,2026-07-26,new
+C0272,Mumbai,2026-01-04,repeat
+C0273,Mumbai,2026-01-17,loyal
+C0274,Indore,2025-02-27,repeat
+C0275,Chennai,2026-01-09,repeat
+C0276,Chennai,2026-03-12,new
+C0277,Chennai,2025-12-15,loyal
+C0278,Kolkata,2025-02-20,repeat
+C0279,Mumbai,2025-11-10,new
+C0280,Mumbai,2026-07-16,new
+C0281,Jaipur,2026-03-11,new
+C0282,Chennai,2025-03-24,new
+C0283,Kolkata,2026-07-30,new
+C0284,Chennai,2026-07-30,repeat
+C0285,Chennai,2025-04-12,repeat
+C0286,Indore,2026-04-26,new
+C0287,Mumbai,2025-09-02,repeat
+C0288,Chennai,2025-12-23,loyal
+C0289,Chennai,2025-09-25,repeat
+C0290,Chennai,2026-04-15,repeat
+C0291,Indore,2026-08-21,new
+C0292,Jaipur,2026-04-23,loyal
+C0293,Indore,2026-07-13,new
+C0294,Jaipur,2026-07-22,new
+C0295,Chennai,2025-02-24,loyal
+C0296,Chennai,2025-06-02,repeat
+C0297,Indore,2026-03-10,repeat
+C0298,Chennai,2025-12-21,repeat
+C0299,Jaipur,2025-01-31,repeat
+C0300,Mumbai,2025-02-27,new
+C0301,Jaipur,2025-11-09,new
+C0302,Indore,2026-01-05,new
+C0303,Mumbai,2025-04-11,new
+C0304,Indore,2025-04-13,loyal
+C0305,Chennai,2025-03-19,new
+C0306,Mumbai,2025-12-05,repeat
+C0307,Jaipur,2025-01-05,repeat
+C0308,Chennai,2025-12-10,repeat
+C0309,Jaipur,2025-10-13,repeat
+C0310,Mumbai,2025-10-07,repeat
+C0311,Kolkata,2026-02-12,loyal
+C0312,Kolkata,2025-11-10,repeat
+C0313,Mumbai,2026-03-13,loyal
+C0314,Jaipur,2026-04-04,loyal
+C0315,Jaipur,2026-07-07,repeat
+C0316,Kolkata,2026-04-25,new
+C0317,Kolkata,2025-11-07,repeat
+C0318,Kolkata,2025-10-23,new
+C0319,Indore,2025-05-22,repeat
+C0320,Kolkata,2025-12-26,loyal
+C0321,Jaipur,2025-03-25,repeat
+C0322,Mumbai,2026-07-13,repeat
+C0323,Kolkata,2026-05-23,new
+C0324,Indore,2025-03-13,loyal
+C0325,Indore,2026-04-17,new
+C0326,Jaipur,2025-03-12,new
+C0327,Jaipur,2026-03-09,new
+C0328,Mumbai,2025-02-22,new
+C0329,Mumbai,2025-10-20,repeat
+C0330,Chennai,2026-01-30,repeat
+C0331,Chennai,2026-03-14,new
+C0332,Jaipur,2025-09-09,new
+C0333,Jaipur,2026-07-07,new
+C0334,Indore,2026-04-10,new
+C0335,Chennai,2025-05-05,new
+C0336,Indore,2026-02-07,repeat
+C0337,Indore,2026-03-15,new
+C0338,Jaipur,2025-07-20,new
+C0339,Jaipur,2026-03-19,new
+C0340,Indore,2026-06-24,repeat
+C0341,Kolkata,2026-05-06,new
+C0342,Jaipur,2026-04-03,new
+C0343,Kolkata,2026-01-16,loyal
+C0344,Chennai,2025-06-12,new
+C0345,Indore,2026-04-23,repeat
+C0346,Jaipur,2025-08-07,repeat
+C0347,Indore,2025-11-16,new
+C0348,Indore,2025-07-08,repeat
+C0349,Mumbai,2025-07-07,repeat
+C0350,Mumbai,2025-04-05,loyal
+C0351,Chennai,2026-07-31,new
+C0352,Mumbai,2025-03-30,new
+C0353,Jaipur,2025-02-21,new
+C0354,Chennai,2026-07-16,repeat
+C0355,Indore,2025-11-30,repeat
+C0356,Indore,2025-09-20,new
+C0357,Mumbai,2026-03-19,new
+C0358,Indore,2025-08-18,loyal
+C0359,Mumbai,2025-03-18,new
+C0360,Kolkata,2026-03-14,repeat
+C0361,Indore,2025-04-16,repeat
+C0362,Indore,2025-11-28,new
+C0363,Jaipur,2026-07-24,new
+C0364,Indore,2026-07-16,new
+C0365,Mumbai,2025-08-05,loyal
+C0366,Chennai,2026-04-14,new
+C0367,Chennai,2026-01-03,new
+C0368,Jaipur,2025-10-15,new
+C0369,Mumbai,2025-03-25,new
+C0370,Kolkata,2025-08-14,repeat
+C0371,Jaipur,2026-01-27,new
+C0372,Kolkata,2026-08-15,repeat
+C0373,Chennai,2025-01-03,repeat
+C0374,Jaipur,2026-03-07,loyal
+C0375,Indore,2026-05-23,new
+C0376,Mumbai,2026-07-25,loyal
+C0377,Kolkata,2025-09-12,repeat
+C0378,Kolkata,2025-03-13,new
+C0379,Jaipur,2025-06-12,repeat
+C0380,Jaipur,2026-05-26,loyal
+C0381,Mumbai,2026-06-11,new
+C0382,Indore,2026-01-18,loyal
+C0383,Indore,2025-03-15,repeat
+C0384,Jaipur,2025-03-15,repeat
+C0385,Mumbai,2025-10-14,loyal
+C0386,Mumbai,2025-12-19,new
+C0387,Mumbai,2025-01-20,loyal
+C0388,Indore,2026-02-16,new
+C0389,Indore,2025-11-23,repeat
+C0390,Mumbai,2025-01-08,repeat
+C0391,Kolkata,2025-02-27,new
+C0392,Mumbai,2025-09-30,repeat
+C0393,Jaipur,2026-03-10,new
+C0394,Chennai,2026-05-11,new
+C0395,Kolkata,2025-09-16,new
+C0396,Indore,2025-06-27,new
+C0397,Mumbai,2026-08-04,new
+C0398,Mumbai,2025-10-03,new
+C0399,Jaipur,2025-07-09,repeat
+C0400,Jaipur,2025-09-23,repeat
+</script>
+<script>
+const $=id=>document.getElementById(id), AGG=[["10", "cancelled", 0, 61031, 3838, 8726], ["10", "delivered", 0, 1033599, 58093, 148802], ["10", "delivered", 1, 14895, 385, 2214], ["10", "placed", 0, 15835, 1181, 2235], ["10", "returned", 0, 57809, 4886, 8075], ["10", "returned", 1, 2949, 0, 450], ["11", "cancelled", 0, 143040, 21105, 18604], ["11", "cancelled", 1, 4178, 1045, 478], ["11", "delivered", 0, 957081, 148232, 123382], ["11", "delivered", 1, 11537, 1280, 1565], ["11", "placed", 0, 42709, 4787, 5785], ["11", "placed", 1, 879, 88, 121], ["11", "returned", 0, 199600, 25544, 26550]];
+const inr=n=>'₹'+n.toLocaleString('en-IN');
+const el=(tag,h,cls)=>{const e=document.createElement(tag);e.innerHTML=h;if(cls)e.className=cls;return e};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function save(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click()}
+function pick(box,labels,fn,first=0){labels.forEach((l,i)=>{const b=el('button',l);b.type='button';b.onclick=()=>{[...box.children].forEach(c=>c.setAttribute('aria-pressed',c===b));fn(i)};b.setAttribute('aria-pressed',i===first);box.append(b)});fn(first)}
+$('dlO').onclick=()=>save('kartvana_orders.csv',$('ord').textContent);
+$('dlC').onclick=()=>save('kartvana_customers.csv',$('cus').textContent);
+$('dlP').onclick=()=>save('kartvana_context_pack.md',$('pack').textContent);
+
+const K=['kd','kt','ks','kg'],DEF=[[0,0,0,0],[0,0,1,0],[1,1,1,0],[1,1,1,1]];
+function revenue(){const [d,t,s,g]=K.map(k=>$(k).checked),v={'10':0,'11':0};
+ AGG.forEach(([m,st,test,gr,di,gs])=>{if((d&&st!=='delivered')||(t&&test))return;v[m]+=gr-(s?di:0)-(g?gs:0)});
+ const max=Math.max(v['10'],v['11']),c=(v['11']/v['10']-1)*100;
+ $('rev').innerHTML=[['October',v['10']],['November',v['11']]].map(([n,x])=>`<div class="bar${x===max?' top':''}"><span>${n}</span><span><i style="width:${x/1400000*100}%"></i></span><b>${inr(x)}</b></div>`).join('');
+ $('chg').textContent=(c>=0?'▲ Grew ':'▼ Shrank ')+Math.abs(c).toFixed(1)+'%';$('chgBox').classList.toggle('warn',c<0);
+ [...$('defs').children].forEach((b,i)=>b.setAttribute('aria-pressed',DEF[i].every((x,j)=>!!x===$(K[j]).checked)))}
+['All orders, gross amount','All orders, after discount','Delivered, after discount','Delivered, after discount and GST'].forEach((l,i)=>{const b=el('button',l);b.onclick=()=>{K.forEach((k,j)=>$(k).checked=!!DEF[i][j]);revenue()};$('defs').append(b)});
+K.forEach(k=>$(k).onchange=revenue);revenue();
+
+const PARTS=[["Role","Who should the model act as?","You are a data analyst at an online home-products store."],
+["Context","What must it know?","Net revenue = gross amount minus discount minus GST, for delivered, non-test orders. Months are based on order date. The reader is the business head."],
+["Task","What exactly should it do?","Compare net revenue for November 2026 with October 2026 using the attached orders file."],
+["Format","What should the answer look like?","A table with month and net revenue, then two sentences on what changed."],
+["Constraints","What must it not do?","Use only the attached data. State any assumption. Do not guess reasons for the change."]];
+function build(){const on=[...$('parts').querySelectorAll('input')].map(i=>i.checked);
+ $('built').textContent=PARTS.map((p,i)=>on[i]?`${p[0]}: ${p[2]}`:`[${p[0]} missing: the model has to guess "${p[1]}"]`).join('\n\n')}
+PARTS.forEach(p=>$('parts').append(el('p',`<label><input type="checkbox" checked> <strong>${p[0]}</strong>: ${p[1]}</label>`)));
+$('parts').onchange=build;build();
+
+const EX=[["Why did Lighting sales drop?","root_cause"],["Send me last month's orders for Jaipur.","data_pull"],["Can we get a chart of returns by category on the dashboard?","dashboard_change"]];
+pick($('shots'),['No examples','1 example','2 examples','3 examples'],n=>{$('few').textContent="Classify each request as data_pull, root_cause or dashboard_change.\n\n"+EX.slice(0,n).map(e=>`Request: ${e[0]}\nType: ${e[1]}\n\n`).join('')+"Request: I need the list of customers who returned an item in November.\nType:"},3);
+
+const RP=['{"month": "2026-11", "net_revenue": 685467, "change_pct": -17.1, "assumptions": ["delivered orders only"]}','Sure! {"month": "November", "net_revenue": "6.85 lakh"}'];
+const REQ={month:x=>typeof x==='string',net_revenue:x=>typeof x==='number',change_pct:x=>typeof x==='number',assumptions:Array.isArray};
+function check(){let t=$('reply').value;if($('strip').checked){const i=t.indexOf('{');if(i>=0)t=t.slice(i)}
+ let p;try{const d=JSON.parse(t);if(!d||typeof d!=='object')throw 0;
+  p=Object.keys(REQ).filter(k=>!(k in d)).map(k=>'missing key: '+k).concat(Object.keys(REQ).filter(k=>k in d&&!REQ[k](d[k])).map(k=>'wrong type: '+k))}catch(e){p=['not valid JSON']}
+ $('verdict').textContent=p.length?'✗ '+p.join(' · '):'✓ ok: all keys present with the right types';$('verdict').classList.toggle('warn',!!p.length)}
+$('reply').oninput=$('strip').onchange=check;pick($('replies'),['Good reply','Bad reply'],i=>{$('reply').value=RP[i];check()});
+
+const SQL=[`SELECT month, SUM(gross_amount - discount_amount - gst_amount) AS net_revenue
+FROM orders
+WHERE status = 'delivered' AND is_test = 0
+GROUP BY month
+ORDER BY month`,`-- Net revenue by month, as defined by Finance
+SELECT month,
+       SUM(gross_amount - discount_amount - gst_amount) AS net_revenue  -- excludes discount and GST
+FROM orders
+WHERE status = 'delivered'   -- cancelled, returned and placed orders are left out
+  AND is_test = 0            -- internal test orders are left out
+GROUP BY month
+ORDER BY month`];
+pick($('sqlT'),['Original','Documented'],i=>$('sql').textContent=SQL[i]);
+
+const TPL={weekly_kpi_summary:"Using the context pack, summarise net revenue, average order value and return rate for {start} to {end}, compared with the previous week. Give a table and three bullet points. Do not guess reasons.",
+metric_definition:"Define the metric {metric}. Give formula, grain, filters, owner and one example. List any question you need answered before the definition is final.",
+request_triage:"Classify this request as data_pull, root_cause or dashboard_change: {request} Return JSON with keys type, urgency and clarifying_questions."};
+const DFLT={start:'23 November 2026',end:'29 November 2026',metric:'',request:''};
+pick($('tplT'),Object.keys(TPL),i=>{const s=Object.values(TPL)[i],vals={};
+ const fill=()=>$('tpl').textContent=s.replace(/\{(\w+)\}/g,(m,k)=>vals[k]||m);
+ $('blanks').innerHTML='';[...s.matchAll(/\{(\w+)\}/g)].forEach(([,k])=>{const l=el('label',k),x=document.createElement('input');x.type='text';x.value=vals[k]=DFLT[k];x.oninput=()=>{vals[k]=x.value;fill()};l.append(x);const p=el('p','');p.append(l);$('blanks').append(p)});fill()});
+$('dlT').onclick=()=>save('prompt_templates.json',JSON.stringify(TPL,null,2));
+
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const n=$(b.dataset.copy),done=m=>b.textContent=m;
+ const fb=()=>{const r=document.createRange();r.selectNodeContents(n);getSelection().removeAllRanges();getSelection().addRange(r);done('Selected: press Ctrl/Cmd+C')};
+ navigator.clipboard?navigator.clipboard.writeText(n.textContent).then(()=>done('Copied'),fb):fb()});
+
+const saved=store.get('prompts-notes')||{};
+const bind=(x,k)=>{x.value=saved[k]||'';x.oninput=()=>{saved[k]=x.value;store.set('prompts-notes',saved)}};
+[["Analyse this data.","No question, audience or format."],["Why are sales bad?","No metric, period or meaning of \"bad\"."],["Make a report for the manager.","No content, period or length."],["Write SQL for active users.","No definition of active, table or SQL dialect."],["Summarise returns and keep it good.","No period and no measurable meaning of \"good\"."]].forEach(([p,m],i)=>{
+ const c=el('div',`<h4>${i+1}. <code>${p}</code></h4><textarea aria-label="Your rewrite of prompt ${i+1}" placeholder="Your rewrite"></textarea><details><summary>What is missing?</summary><p>${m}</p></details>`,'panel');bind(c.querySelector('textarea'),'b'+i);$('broken').append(c)});
+bind($('mydef'),'def');
+
+const Q=[["What was net revenue in November 2026?",685467],["By what percentage did net revenue change from October to November?",-17.1],["What was the average order value in November?",1500],["What was the return rate in November, as a percentage?",16.3],["How many active customers did we have in November?",265]];
+Q.forEach(([t,r],i)=>{const tr=el('tr',`<td>${i+1}. ${t}</td><td><input type="text" inputmode="decimal" aria-label="Question ${i+1} without pack"></td><td><input type="text" inputmode="decimal" aria-label="Question ${i+1} with pack"></td><td class="ref" hidden>${r.toLocaleString('en-IN')}</td>`);
+ tr.querySelectorAll('input').forEach((x,j)=>bind(x,`q${i}_${j}`));$('five').append(tr)});
+$('scoreBtn').onclick=()=>{[0,1].forEach(j=>{let n=0;[...$('five').querySelectorAll('tr')].slice(1).forEach((tr,i)=>{const s=tr.querySelectorAll('input')[j].value.replace(/[₹,%\s]|Rs\.?/g,'').replace('−','-'),r=Q[i][1];if(s!==''&&Math.abs(+s-r)<=Math.abs(r)*.005)n++});$('s'+j).textContent=n+' of 5'});document.querySelectorAll('.ref').forEach(c=>c.hidden=false)};
+
+document.querySelectorAll('.quiz').forEach(z=>{const o=[...z.querySelectorAll('.opt')];o.forEach((b,i)=>b.onclick=()=>{z.classList.add('done');o.forEach((x,j)=>{x.classList.remove('right','wrong');if(j===+z.dataset.a)x.classList.add('right')});if(i!==+z.dataset.a)b.classList.add('wrong')})});
+const links=[...document.querySelectorAll('nav a')];
+addEventListener('scroll',()=>{const h=document.documentElement;$('bar').style.width=scrollY/(h.scrollHeight-innerHeight)*100+'%';
+ let cur='';document.querySelectorAll('section').forEach(s=>{if(s.getBoundingClientRect().top<140)cur=s.id});links.forEach(a=>a.classList.toggle('on',a.hash==='#'+cur))},{passive:true});
+</script>
+</body>
+</html>
