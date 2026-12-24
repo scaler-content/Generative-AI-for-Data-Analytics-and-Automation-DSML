@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verify Before You Trust</title>
+<style>
+:root{--ink:#10362f;--soft:#48665f;--mint:#b8ead6;--pale:#eaf8f2;--bg:#f7fcfa;--line:#cbe5da;--teal:#0f6b57;--coral:#a63d2a;--coralbg:#fdeee9;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+h1,h2,h3,h4{font-family:"Avenir Next",Avenir,"Trebuchet MS",system-ui,sans-serif;line-height:1.25;margin:0 0 .5em}
+h1{font-size:clamp(2.4rem,7vw,4.4rem);letter-spacing:-.02em}
+h2{font-size:clamp(1.55rem,3.4vw,2.1rem);margin-top:0}
+h3{font-size:1.22rem;margin-top:2.2em}
+a{color:var(--teal)}
+header{background:var(--mint);padding:56px 20px 40px}
+.wrap{max-width:860px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--white);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+nav .wrap{display:flex;gap:4px;padding:6px 16px}
+nav a{padding:6px 10px;border-radius:6px;text-decoration:none;font-size:.9rem;color:var(--soft)}
+nav a.on{background:var(--ink);color:var(--white)}
+#bar{position:fixed;top:0;left:0;height:3px;background:var(--teal);width:0;z-index:9}
+main{padding:0 20px}section{padding:56px 0 8px;scroll-margin-top:30px}
+section+section{border-top:1px solid var(--line)}
+blockquote{margin:1.4em 0;padding:16px 22px;background:var(--pale);border-left:5px solid var(--teal);border-radius:0 10px 10px 0;font-size:1.08rem}
+.note{border:1px solid var(--line);border-radius:10px;padding:12px 18px;background:var(--white);margin:1.4em 0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;margin:1.4em 0}
+.panel>h4{margin-bottom:.8em}
+button,.btn{font:inherit;font-size:.93rem;cursor:pointer;border:1.5px solid var(--teal);background:var(--white);color:var(--teal);border-radius:8px;padding:6px 14px}
+button[aria-pressed=true],button[aria-selected=true],button.solid{background:var(--teal);color:var(--white)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--teal)}
+input[type=text],textarea,select{font:inherit;font-size:.93rem;width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--white);color:var(--ink)}
+.scroll{overflow-x:auto;margin:1.2em 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--white);font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--pale)}
+caption{text-align:left;color:var(--soft);padding-bottom:6px}
+.bars{display:grid;gap:10px;margin-top:14px}
+.bar{display:grid;grid-template-columns:165px 1fr 110px;gap:10px;align-items:center;font-size:.9rem}
+.bar i{display:block;height:22px;background:var(--mint);border:1px solid var(--teal);border-radius:4px;transition:width .35s}
+.bar.top i{background:var(--teal)}.bar.top{font-weight:700}
+.bar b{font-weight:inherit;text-align:right;font-variant-numeric:tabular-nums}
+.stats{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
+.stat{flex:1 1 160px;background:var(--pale);border-radius:10px;padding:10px 14px}.stat strong{display:block;font-size:1.45rem;line-height:1.3}
+.warn{background:var(--coralbg);color:var(--coral)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--white);margin:1em 0;padding:0 16px}
+summary{cursor:pointer;padding:10px 0;font-weight:600;color:var(--teal)}
+pre{background:var(--ink);color:#dff7ee;padding:14px;border-radius:8px;overflow-x:auto;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace}
+.tok{display:inline-block;padding:4px 8px;margin:3px;border-radius:6px;background:var(--mint);font-family:ui-monospace,Consolas,monospace;white-space:pre}
+.tok:nth-child(even){background:var(--pale);outline:1px solid var(--line)}
+.flow{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.node{flex:1 1 150px;border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--white);font-size:.92rem}
+.node.on{border-color:var(--teal);background:var(--mint)}
+.desk{display:flex;height:42px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin:10px 0}
+.desk span{display:flex;align-items:center;justify-content:center;font-size:.85rem;white-space:nowrap;overflow:hidden}
+.seen{background:var(--mint)}.lost{background:repeating-linear-gradient(45deg,var(--coralbg),var(--coralbg) 8px,#fff 8px,#fff 16px);color:var(--coral)}
+.sent{font-size:1.1rem;padding:8px 12px;border-radius:8px;background:var(--pale);margin:8px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--white);font-size:.93rem}
+.card h4{margin-bottom:.3em}.card.dim{opacity:.35}
+.ladder{display:grid;gap:8px}.ladder div{background:var(--pale);border-radius:10px;padding:12px 16px}
+.ladder div:nth-child(1){background:var(--mint)}.ladder div:nth-child(2){margin-left:5%}.ladder div:nth-child(3){margin-left:10%;background:var(--white);border:1px solid var(--line)}
+.quiz{background:var(--pale);border-radius:14px;padding:20px;margin:2em 0}
+.quiz button.opt{display:block;width:100%;text-align:left;margin:8px 0;color:var(--ink);border-color:var(--line)}
+.quiz button.right{background:var(--teal);color:#fff;border-color:var(--teal)}
+.quiz button.wrong{background:var(--coralbg);border-color:var(--coral)}
+.why{font-size:.93rem;margin:-2px 0 10px 12px;display:none}.quiz.done .why{display:block}
+footer{background:var(--ink);color:var(--mint);text-align:center;padding:28px 20px;margin-top:60px}
+@media(max-width:600px){body{font-size:16px}.bar{grid-template-columns:1fr auto;gap:2px 10px}.bar span:nth-child(2){grid-column:1/-1;order:3}.ladder div{margin-left:0!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.pre{white-space:pre-wrap}
+.chk label{display:block;margin:4px 0}
+select{width:auto;max-width:100%}
+.wide{min-width:640px}
+td.diff{background:var(--coralbg)}
+.st{border-top:1px solid var(--line);padding:12px 0}
+</style>
+</head>
+<body>
+<div id="bar" aria-hidden="true"></div>
+<header><div class="wrap">
+<h1>Verify Before You Trust</h1>
+<p style="max-width:62ch">How AI gets data analysis wrong without raising a single error, how to check an answer before anyone acts on it, and which data may go into which tool.</p>
+<p><strong>By the end you will be able to</strong> run a fast analysis from a CSV, spot five common errors, verify answers and SQL, and mask personal data. You will leave with a <a href="#toolkit">verification log</a> and an <a href="#redteam">AI validation and data-privacy checklist</a>.</p>
+</div></header>
+<nav aria-label="Sections"><div class="wrap">
+<a href="#problem">The Monday number</a><a href="#workflow">Upload and ask</a><a href="#errors">Five errors</a><a href="#toolkit">Verification</a><a href="#sql">SQL audit</a><a href="#privacy">Privacy</a><a href="#redteam">Red team</a><a href="#recap">Recap</a>
+</div></nav>
+<main><div class="wrap">
+
+<section id="problem">
+<h2>The Monday number at Kosha Finserv</h2>
+<p><strong>Kosha Finserv</strong> is a lender in Pune that gives two-wheeler, personal and business loans through eight branches. <strong>Meera</strong> joined its analytics team six weeks ago. On Monday morning <strong>Farhan</strong>, the head of lending, sends her a message:</p>
+<blockquote>Board meeting at noon. How much did disbursals grow from April-June to July-September? I need one number.</blockquote>
+<p>Meera uploads the loan export to an AI assistant and asks. It answers quickly, with a chart and a confident summary: <strong>18.2%</strong>. A second chat says <strong>12.4%</strong>. A third says <strong>11.5%</strong>.</p>
+<p>Same file. Same question. Three numbers, and Farhan wants one. Which would you send, and what would you need to see first?</p>
+<div class="panel"><h4>Recreate all three numbers, then find the right one</h4>
+<div class="row" id="runs"></div>
+<p class="row" style="margin-top:12px"><label><input type="checkbox" id="dd"> One row per loan</label><label><input type="checkbox" id="ds"> Disbursed only</label><label>Join to branch file <select id="dj"><option value="0">no join</option><option value="1">as it is (repeated branches)</option><option value="2">one row per branch</option></select></label></p>
+<div class="bars" id="rev"></div>
+<div class="stats" aria-live="polite"><div class="stat" id="gBox">Growth<strong id="g"></strong></div><div class="stat">Rows added up<strong id="n"></strong></div></div></div>
+</section>
+
+<section id="workflow">
+<h2>The upload-and-ask workflow</h2>
+<p>Most AI analysis today follows four moves:</p>
+<div class="scroll"><table class="wide"><tr><th>Move</th><th>What you do</th><th>What the AI does</th><th>Where it can go wrong</th></tr>
+<tr><td>Upload</td><td>Share a CSV or spreadsheet</td><td>Reads column names and sample rows</td><td>Misreads types, dates or blanks</td></tr>
+<tr><td>Ask</td><td>Type a question in plain English</td><td>Decides what your words mean</td><td>Picks its own definition</td></tr>
+<tr><td>Code</td><td>Wait</td><td>Writes and runs Python on your file</td><td>Wrong filter, join or aggregation</td></tr>
+<tr><td>Answer</td><td>Read the chart and summary</td><td>Turns the result into sentences</td><td>Adds claims the code never tested</td></tr></table></div>
+<p>Think of it as a very fast intern who never says "I am not sure what you meant". The intern is useful, and every piece of work still needs review.</p>
+<h3>Know the shape of the data first</h3>
+<p>Meera works with three files: loan applications, a branch list, and a customer follow-up list containing names, phone numbers, emails, PAN values and complaint notes.</p>
+<div class="row"><button class="solid" id="dlL">Download kosha_loans.csv</button><button class="solid" id="dlB">Download kosha_branches.csv</button></div>
+<p><small>The customer file is not included here because it holds personal fields. A masked view appears under <a href="#privacy">privacy</a>.</small></p>
+<div class="stats"><div class="stat">Loan rows<strong>1,423</strong></div><div class="stat">Different loans<strong>1,385</strong></div><div class="stat">Branch rows<strong>10</strong></div><div class="stat">Actual branches<strong>8</strong></div></div>
+<p>Also, not every application ended in money being paid out: 1,091 rows are Disbursed, 215 Rejected and 117 Cancelled. These three facts explain Meera's three numbers.</p>
+<div class="note"><strong>Important:</strong> run these counts before you type your first prompt. If you know the shape of the data, a wrong answer is much easier to spot.</div>
+<details class="code"><summary>See the Python</summary><pre><code>print(&quot;Loan rows     :&quot;, len(loans))
+print(&quot;Unique loans  :&quot;, loans[&quot;loan_id&quot;].nunique())
+print(&quot;Branch rows   :&quot;, len(branches))
+print(&quot;Unique branches:&quot;, branches[&quot;branch_id&quot;].nunique())
+print(loans[&quot;status&quot;].value_counts())</code></pre></details>
+<h3>Choosing a tool</h3>
+<div class="scroll"><table><tr><th>Tool</th><th>Best used for</th><th>What to check</th></tr>
+<tr><td>ChatGPT</td><td>Exploration, charts, quick Python</td><td>Open the analysis code behind each answer</td></tr>
+<tr><td>Claude</td><td>Exploration, longer reasoning, reports</td><td>Open the code it ran and the files it made</td></tr>
+<tr><td>Julius AI</td><td>No-code charts and summaries</td><td>Ask it to show the steps and code</td></tr>
+<tr><td>BI tool (Power BI, Tableau)</td><td>Recurring, governed dashboards</td><td>The metric definitions in the model</td></tr>
+<tr><td>Warehouse (BigQuery)</td><td>Large, live, access-controlled data</td><td>The SQL and who can run it</td></tr></table></div>
+<p>Use a chat assistant for a one-off exploratory question on a sample file, a BI tool when the same number is needed every week, and the warehouse when data is large or sensitive and must not leave it. Free plans limit uploads and messages, and limits change often; Julius AI's free plan allows only a few messages a month.</p>
+<h3>Try it yourself</h3>
+<ol><li>Upload both CSV files to ChatGPT or Claude and ask: <em>How much did disbursals grow from April-June 2026 to July-September 2026?</em></li>
+<li>Open the code. Note which statuses it kept, whether it removed repeated rows, and whether it joined the branch file.</li>
+<li>Start a new chat and send this context first, then the same question.</li></ol>
+<div class="panel"><pre class="pre" id="ctxp">You are a lending analyst at Kosha Finserv. Net disbursal = sum of loan_amount for rows with status "Disbursed", counted once per loan_id, dated by application_date. Join branches on branch_id only after keeping one row per branch_id. Average interest rate is weighted by loan_amount. Show your code and the row count after each step. If anything is unclear, ask before calculating.</pre><button data-copy="ctxp">Copy context</button></div>
+<ol start="4"><li>Run the same file and prompt in Julius AI, compare, and record each result.</li></ol>
+<div class="scroll"><table class="wide" id="trials"><tr><th>Tool</th><th>Context pack used</th><th>Growth reported</th><th>Rows used</th><th>Code checked</th></tr></table></div>
+<div class="note"><strong>If the context pack fixes the definition, do I still need to check?</strong><br>Yes. A context pack tells the AI what you mean. It does not prove that the code did it.</div>
+<div class="quiz" data-a="1"><h4>Quick check 1</h4><p>Meera needs the same disbursal figure every Monday for the leadership team. Which setup suits this best?</p>
+<button class="opt">A. A new chat upload of the latest export each Monday</button><div class="why">Each new chat can choose its own filters and definition.</div>
+<button class="opt">B. A governed BI dashboard with one agreed definition</button><div class="why">Correct. A recurring number needs one fixed definition that everyone reads from the same place.</div>
+<button class="opt">C. A Julius AI session that a teammate reruns by hand</button><div class="why">A manual rerun still depends on how the tool reads the question that day.</div>
+<button class="opt">D. A saved chart image from the last correct answer</button><div class="why">An old image does not update when new loans are added.</div></div>
+</section>
+
+<section id="errors">
+<h2>Five ways AI gets data wrong</h2>
+<p>Computed the way Kosha defines it (one row per loan, disbursed only), growth is <strong>9.7%</strong>: from ₹8,43,16,000 to ₹9,24,84,000. That is none of the three numbers Meera received.</p>
+<div class="scroll"><table><tr><th>Error type</th><th>What it looks like</th><th>Kosha example</th></tr>
+<tr><td>Wrong aggregation</td><td>Sum, average or count done the wrong way</td><td>Plain average of interest rates</td></tr>
+<tr><td>Invented column</td><td>A field that is not in the file</td><td>"Credit score" analysis</td></tr>
+<tr><td>Wrong join or filter</td><td>Rows copied, dropped or wrongly kept</td><td>Branch file doubling Pune loans</td></tr>
+<tr><td>Made-up insight</td><td>A reason the data cannot show</td><td>"The monsoon slowed approvals"</td></tr>
+<tr><td>Inconsistent tags</td><td>Same text, different label each run</td><td>Complaint categories</td></tr></table></div>
+<p>None of the three wrong answers raised an error. The code ran, the chart looked fine and the summary sounded sure. Repeated rows gave 18.2%, counting rejected and cancelled applications gave 12.4%, and the branch join gave 11.5%, with rows rising from 1,053 to 1,357.</p>
+<details class="code"><summary>See the Python</summary><pre><code>loans[&quot;application_date&quot;] = pd.to_datetime(loans[&quot;application_date&quot;])
+loans[&quot;period&quot;] = loans[&quot;application_date&quot;].dt.month.map(lambda m: &quot;Apr-Jun&quot; if m &lt;= 6 else &quot;Jul-Sep&quot;)
+
+def growth(df, label):
+    total = df.groupby(&quot;period&quot;)[&quot;loan_amount&quot;].sum()
+    pct = (total[&quot;Jul-Sep&quot;] / total[&quot;Apr-Jun&quot;] - 1) * 100
+    print(f&quot;{label:&lt;28} Apr-Jun {total[&#x27;Apr-Jun&#x27;]:&gt;12,}  Jul-Sep {total[&#x27;Jul-Sep&#x27;]:&gt;12,}  growth {pct:5.1f}%&quot;)
+
+clean = loans.drop_duplicates(subset=&quot;loan_id&quot;)
+net = clean[clean[&quot;status&quot;] == &quot;Disbursed&quot;]
+growth(net, &quot;Correct net disbursal&quot;)
+
+This adds a period label, keeps one row per loan and keeps only disbursed loans. The `growth` function prints both totals and the change between them. The correct figure is **9.7%**, which is none of the three numbers Meera received.
+
+growth(loans[loans[&quot;status&quot;] == &quot;Disbursed&quot;], &quot;Run 1: repeated rows kept&quot;)
+growth(clean, &quot;Run 2: all statuses counted&quot;)
+
+joined = net.merge(branches, on=&quot;branch_id&quot;)
+growth(joined, &quot;Run 3: join to branch file&quot;)
+print(&quot;Rows before join:&quot;, len(net), &quot; Rows after join:&quot;, len(joined))</code></pre></details>
+
+<h3>Wrong join: one branch listed twice</h3>
+<div class="panel"><div class="flow" style="align-items:center"><div class="node"><strong>1 Pune loan</strong><br>branch_id B01</div><div aria-hidden="true">joins to</div><div class="node">B01, Pune, West, M01<hr>B01, Pune, West, M09</div><div aria-hidden="true">gives</div><div class="node on"><strong>2 rows</strong><br>the same amount counted twice</div></div></div>
+<p>If a contact list has Pune saved twice, a message "to Pune" is sent twice. A join does the same with every matching loan.</p>
+
+<h3>Wrong aggregation: a plain average of rates</h3>
+<div class="panel"><h4>July-September disbursals: average interest rate</h4><div class="bars" id="rate"></div></div>
+<p>The plain average treats a small two-wheeler loan and a large business loan as equals. Weighting by amount gives 17.17% instead of 19.03%, a gap large enough to change a pricing decision.</p>
+<details class="code"><summary>See the Python</summary><pre><code>jas = net[net[&quot;period&quot;] == &quot;Jul-Sep&quot;]
+simple = jas[&quot;interest_rate&quot;].mean()
+weighted = (jas[&quot;interest_rate&quot;] * jas[&quot;loan_amount&quot;]).sum() / jas[&quot;loan_amount&quot;].sum()
+print(f&quot;Plain average rate   : {simple:.2f}%&quot;)
+print(f&quot;Weighted by amount   : {weighted:.2f}%&quot;)</code></pre></details>
+
+<h3>Made-up insight and invented column</h3>
+<div class="panel"><h4>Change in net disbursal by product, April-June to July-September</h4><div class="bars" id="prod"></div></div>
+<p>If an AI says personal loans drove the growth, the data shows they actually fell, and business loans added most of the increase. If it mentions credit score, income or a rejection reason, no such field exists. The loan file has only <code>loan_id, application_date, branch_id, product, status, loan_amount, interest_rate</code>.</p>
+<details class="code"><summary>See the Python</summary><pre><code>by_product = net.pivot_table(index=&quot;product&quot;, columns=&quot;period&quot;, values=&quot;loan_amount&quot;, aggfunc=&quot;sum&quot;)
+by_product[&quot;change&quot;] = by_product[&quot;Jul-Sep&quot;] - by_product[&quot;Apr-Jun&quot;]
+print(by_product)
+print(&quot;\nColumns in the loan file:&quot;, list(loans.columns))</code></pre></details>
+
+<h3>Inconsistent tags: same prompt, three runs</h3>
+<p>Meera asks the assistant to tag complaint notes as Payment, Document, Conduct or Account, and runs the identical prompt three times.</p>
+<div class="scroll"><table id="tags"><tr><th>Note</th><th>Run 1</th><th>Run 2</th><th>Run 3</th><th>All agree?</th></tr></table></div>
+<p>Only <strong>2 of 6</strong> notes got the same tag every time. The categories had names but no definitions, so the model decided the boundary afresh on each run. Writing one line of definition and one example per category is the first fix.</p>
+<details><summary>Run the tagging prompt yourself</summary><p>Tag these six notes in three fresh chats and compare:</p><pre class="pre" id="notes">EMI debited twice this month, please reverse.
+Agent visited home without notice.
+Charged a bounce fee although balance was there.
+App shows old outstanding amount after part payment.
+NOC still pending after closing the loan.
+Received collection calls after paying.</pre><p><button data-copy="notes">Copy notes</button></p></details>
+<div class="note"><strong>Why does the same prompt give different answers?</strong><br>The model chooses each next word with some randomness, and an unclear question leaves several reasonable readings. A clear definition narrows the readings.</div>
+<div class="quiz" data-a="3"><h4>Quick check 2</h4><p>After joining loans to a branch file, total disbursal rises although no loan was added. What is the most likely cause?</p>
+<button class="opt">A. The loan amounts were read in as text values</button><div class="why">Text amounts would cause an error or joined-up strings, not a neat higher total.</div>
+<button class="opt">B. The join removed loans with unknown branches</button><div class="why">Removing loans would lower the total.</div>
+<button class="opt">C. The date filter skipped the last week of June</button><div class="why">Skipping dates would change one period and is unrelated to the join.</div>
+<button class="opt">D. The branch file lists some branch IDs twice</button><div class="why">Correct. Each repeated branch row copies every matching loan.</div></div>
+</section>
+
+<section id="toolkit">
+<h2>The verification toolkit</h2>
+<p>Meera now uses four checks before any number leaves her desk. Like a pilot's checklist, it is short and run every time, including the easy days.</p>
+<div class="row" id="ckT" role="tablist" aria-label="Four checks"></div>
+
+<div class="panel ck"><h4>Did it do what I meant?</h4><p>This is the code behind Meera's first answer:</p>
+<pre>d = loans[loans["status"] == "Disbursed"]
+total = d.groupby("period")["loan_amount"].sum()
+print(round((total["Jul-Sep"] / total["Apr-Jun"] - 1) * 100, 1))</pre>
+<p>In plain English: keep disbursed rows, add amounts per period, compare the two. <strong>The missing step is removing repeated loans.</strong> You do not need to write Python to review it. Ask of every script: which rows did it keep, what did it add up, and what did it join?</p></div>
+
+<div class="panel ck"><h4>Did data get copied or lost?</h4><div class="bars" id="trail"></div>
+<p>A join that only adds branch details should never change the number of loans.</p>
+<p>Before removing rows, check what they are. All 38 repeated loan IDs are exact copies and all are dated September, which points to an export that ran twice. If two rows shared an ID but differed in amount, you would ask the data owner instead of dropping one.</p><details class="code"><summary>See the Python</summary><pre><code>steps = {
+    &quot;1. Rows in file&quot;: loans,
+    &quot;2. One row per loan&quot;: clean,
+    &quot;3. Disbursed only&quot;: net,
+    &quot;4. Joined to one row per branch&quot;: net.merge(branches.drop_duplicates(&quot;branch_id&quot;), on=&quot;branch_id&quot;),
+}
+for name, frame in steps.items():
+    print(f&quot;{name:&lt;34}{len(frame):&gt;6} rows&quot;)
+
+This prints a row trail. Step 2 removes 38 repeated rows, step 3 removes rejected and cancelled applications, and step 4 keeps the count unchanged. A join that only adds branch details should never change the number of loans.
+
+dupes = loans[loans.duplicated(&quot;loan_id&quot;, keep=False)].sort_values(&quot;loan_id&quot;)
+print(&quot;Repeated loan IDs:&quot;, dupes[&quot;loan_id&quot;].nunique())
+print(&quot;Their months     :&quot;, sorted(int(m) for m in dupes[&quot;application_date&quot;].dt.month.unique()))
+print(&quot;Exact copies     :&quot;, loans.duplicated().sum())</code></pre></details></div>
+
+<div class="panel ck"><h4>Does a second method agree?</h4>
+<ol><li>In Google Sheets, import <code>kosha_loans.csv</code> into a tab named <code>loans</code>.</li>
+<li>In a tab named <code>clean</code>, put this in A1. It keeps one copy of each identical row.<pre>=UNIQUE(loans!A:G)</pre></li>
+<li>In a tab named <code>check</code>, put these in B1 and B2.<pre class="pre">=SUMIFS(clean!F:F, clean!E:E, "Disbursed", clean!B:B, "&gt;="&amp;DATE(2026,4,1), clean!B:B, "&lt;"&amp;DATE(2026,7,1))
+=SUMIFS(clean!F:F, clean!E:E, "Disbursed", clean!B:B, "&gt;="&amp;DATE(2026,7,1), clean!B:B, "&lt;"&amp;DATE(2026,10,1))</pre>The totals should be 8,43,16,000 and 9,24,84,000.</li>
+<li>In B3, put the growth. It shows 9.7%.<pre>=TEXT(B2/B1-1, "0.0%")</pre></li></ol></div>
+
+<div class="panel ck"><h4>Is the answer stable?</h4><p>Ask the same question in a fresh chat, at least twice. Matching answers do not prove correctness, because the same mistake can repeat. Different answers prove that something is undefined.</p></div>
+
+<h3>The verification log</h3>
+<p>Every AI-assisted number goes into a log: what the AI said, how it was checked and what was true. Over time it shows which kinds of question need the most care. Meera's first entry is filled in below; add your own.</p>
+<div class="panel"><div class="scroll"><table id="log" style="min-width:860px"></table></div>
+<div class="row"><button id="addRow">Add a row</button><button class="solid" id="dlLog">Download verification_log.csv</button></div></div>
+<p>Meera sends Farhan 9.7%, with one line on how it is defined. He replies: "Good. Last week's dashboard said something close to 18." The repeated export has been there for a while.</p>
+<div class="quiz" data-a="0"><h4>Quick check 3</h4><p>An AI gives the same growth figure in three separate chats. What can you conclude from this?</p>
+<button class="opt">A. The answer is stable but still needs a second check</button><div class="why">Correct. Repeat runs test stability only, and one mistake can repeat every time.</div>
+<button class="opt">B. The answer is proven and can be sent to the board</button><div class="why">Agreement between runs does not show that the definition is right.</div>
+<button class="opt">C. The code must have removed all the repeated rows</button><div class="why">Only reading the code or counting rows can show what was removed.</div>
+<button class="opt">D. The data file has no quality problems to report</button><div class="why">Stable answers say nothing about the quality of the file.</div></div>
+</section>
+
+<section id="sql">
+<h2>Auditing AI-written SQL</h2>
+<p>The same checks apply to SQL. Farhan now asks for July-September disbursal by region, and the assistant writes a query. It looks tidy and returns four regions. How many problems can you find?</p>
+<div class="panel chk"><h4>Apply the fixes one at a time</h4>
+<label><input type="checkbox" id="s1"> Remove repeated loan rows</label><label><input type="checkbox" id="s2"> Keep one row per branch</label><label><input type="checkbox" id="s3"> Filter to disbursed loans</label>
+<pre id="sqlq"></pre><div class="bars" id="reg"></div>
+<div class="stats" aria-live="polite"><div class="stat" id="tBox">Total<strong id="tot"></strong></div><div class="stat">Independent figure (pandas and Sheets)<strong>₹9,24,84,000</strong></div></div></div>
+<div class="note"><strong>Important:</strong> a total that reconciles with an independent figure is the fastest test of a grouped query. The same query works in the BigQuery sandbox after uploading the two files as tables.</div>
+<h3>SQL audit questions</h3>
+<ul><li>Which table sets the grain, and is it one row per loan?</li><li>Can any join match more than one row?</li><li>Are status and date filters present and correct?</li><li>Does the group total match a known total?</li></ul>
+<details class="code"><summary>See the Python</summary><pre><code>import sqlite3
+con = sqlite3.connect(&quot;:memory:&quot;)
+loans.assign(application_date=loans[&quot;application_date&quot;].dt.strftime(&quot;%Y-%m-%d&quot;)).to_sql(&quot;loans&quot;, con, index=False)
+branches.to_sql(&quot;branches&quot;, con, index=False)
+
+ai_sql = &quot;&quot;&quot;
+SELECT b.region, SUM(l.loan_amount) AS disbursed
+FROM loans l
+JOIN branches b ON l.branch_id = b.branch_id
+WHERE l.application_date &gt;= &#x27;2026-07-01&#x27; AND l.application_date &lt; &#x27;2026-10-01&#x27;
+GROUP BY b.region
+ORDER BY disbursed DESC
+&quot;&quot;&quot;
+ai_result = pd.read_sql(ai_sql, con)
+ai_result
+
+This puts both files into SQL tables and runs the query the assistant wrote. It looks tidy and returns four regions. **Ask Learners:** How many problems can you find before running the corrected version?</code></pre></details>
+</section>
+
+<section id="privacy">
+<h2>What can go into which tool</h2>
+<p>While preparing a follow-up list, Meera almost uploads the customer file to her personal chat account. It holds names, phone numbers, emails, PAN values and balances. She stops, because a correct answer obtained the wrong way is still a serious problem at a lender.</p>
+<p>On personal plans of ChatGPT and Claude, your chats may be used to improve models unless you turn that setting off. Business, enterprise and API offerings do not train on your data by default. <strong>Turning training off does not make a personal account approved for company data.</strong></p>
+<div class="scroll"><table class="wide"><tr><th>Data</th><th>Personal AI account</th><th>Company-approved enterprise tool</th><th>Inside the warehouse</th></tr>
+<tr><td>Public or made-up data</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Aggregated company numbers</td><td>No, unless policy allows</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Masked customer rows</td><td>No, unless policy allows</td><td>Yes, if policy allows</td><td>Yes</td></tr>
+<tr><td>Names, phone, PAN, account details</td><td class="diff">No</td><td>Only with explicit approval</td><td>Yes, with access control</td></tr></table></div>
+<div class="note">In India, the Digital Personal Data Protection Act applies to digital personal data. Its Rules were notified in November 2025, with the main duties on organisations due from May 2027. A shorter timeline was proposed in early 2026, so <a href="https://www.scrut.io/post/dpdp-rules">check for later changes</a> or the MeitY site. Company policy and sector rules can already be stricter, so follow those first.</div>
+<h3>Mask before sharing</h3>
+<p>Send the least data that answers the question. Drop what is not needed, replace IDs with codes and clean free text.</p>
+<div class="cards"><div class="card"><h4>Names, phone, email, PAN</h4>Left out</div><div class="card"><h4>Customer ID</h4>Becomes a code</div><div class="card"><h4>Exact balance</h4>Becomes a band</div><div class="card"><h4>Contact details in notes</h4>Replaced</div></div>
+<div class="scroll"><table><caption>Masked view of the first 9 customers</caption><tr><th>customer_key</th><th>city</th><th>outstanding_band</th><th>complaint_note</th></tr><tr><td>U8e76ba65</td><td>Pune</td><td>above 2.5L</td><td>EMI debited twice this month, please reverse.</td></tr><tr><td>Ub19140b6</td><td>Nashik</td><td>1L-2.5L</td><td>Call me on [PHONE] about my foreclosure letter.</td></tr><tr><td>U4987f89b</td><td>Indore</td><td>above 2.5L</td><td>Agent visited home without notice.</td></tr><tr><td>Ue35136d1</td><td>Bhopal</td><td>above 2.5L</td><td>Statement not received at [EMAIL].</td></tr><tr><td>U3158992d</td><td>Jaipur</td><td>above 2.5L</td><td>Charged a bounce fee although balance was there.</td></tr><tr><td>U6a17c257</td><td>Lucknow</td><td>up to 1L</td><td>App shows old outstanding amount after part payment.</td></tr><tr><td>Uc3d47060</td><td>Coimbatore</td><td>up to 1L</td><td>NOC still pending after closing the loan.</td></tr><tr><td>U3e333155</td><td>Mysuru</td><td>1L-2.5L</td><td>Interest rate differs from what was promised.</td></tr><tr><td>Uda3a8db3</td><td>Pune</td><td>1L-2.5L</td><td>Please update my number to [PHONE].</td></tr></table></div>
+<div class="panel"><h4>Try the note scrubber</h4><label for="raw">Text with made-up contact details</label><input type="text" id="raw" value="Call me on 9000000000 or write to name@example.com."><div class="sent" id="clean" aria-live="polite"></div></div>
+<div class="note">This is <strong>pseudonymisation, not anonymity</strong>. Someone with the salt and the original IDs can link the rows back, so treat the result as company data. Verify masking as you would a number: here, emails, 10-digit numbers and names left all count zero. Pattern rules can miss a name or address typed inside a note, so read a sample of the free text too.</div>
+<details class="code"><summary>See the Python</summary><pre><code>import hashlib, re
+
+SALT = &quot;replace-with-a-secret-kept-outside-the-notebook&quot;
+
+def pseudonym(value):
+    return &quot;U&quot; + hashlib.sha256((SALT + value).encode()).hexdigest()[:8]
+
+def scrub(text):
+    text = re.sub(r&quot;[\w.]+@[\w.]+\w&quot;, &quot;[EMAIL]&quot;, text)
+    return re.sub(r&quot;\b\d{10}\b&quot;, &quot;[PHONE]&quot;, text)
+
+safe = pd.DataFrame({
+    &quot;customer_key&quot;: customers[&quot;customer_id&quot;].map(pseudonym),
+    &quot;city&quot;: customers[&quot;city&quot;],
+    &quot;outstanding_band&quot;: pd.cut(customers[&quot;outstanding&quot;], [0, 100000, 250000, 1000000],
+                               labels=[&quot;up to 1L&quot;, &quot;1L-2.5L&quot;, &quot;above 2.5L&quot;]),
+    &quot;complaint_note&quot;: customers[&quot;complaint_note&quot;].map(scrub),
+})
+safe.head(9)
+
+This builds a new table instead of editing the original. Names, phone numbers, emails and PAN values are left out, the customer ID becomes a code, exact balances become bands and contact details inside notes are replaced.
+
+**Note:** This is pseudonymisation, not anonymity. Someone with the salt and the original IDs can link the rows back, so treat the result as company data.
+
+text = safe.to_csv(index=False)
+print(&quot;Emails left      :&quot;, len(re.findall(r&quot;@&quot;, text)))
+print(&quot;10-digit numbers :&quot;, len(re.findall(r&quot;\b\d{10}\b&quot;, text)))
+print(&quot;Names left       :&quot;, sum(name in text for name in customers[&quot;full_name&quot;]))
+
+This verifies the masking in the same way you verify a number. All three counts are zero. Pattern rules can miss a name or address typed inside a note, so read a sample of the free text too.</code></pre></details>
+<h3>Can I paste this?</h3>
+<div class="panel" id="paste"></div>
+<div class="quiz" data-a="2"><h4>Quick check 4</h4><p>You must ask an AI tool which complaint types are rising. What should you share with an approved tool?</p>
+<button class="opt">A. The full customer file with training turned off</button><div class="why">The setting does not remove personal data that was never needed.</div>
+<button class="opt">B. The names and notes with phone numbers removed</button><div class="why">Names still identify people and do not help find complaint types.</div>
+<button class="opt">C. The masked notes and dates without customer details</button><div class="why">Correct. This is the least data that answers the question.</div>
+<button class="opt">D. The PAN values and notes so that rows stay unique</button><div class="why">PAN is sensitive, and a code or row number can keep rows unique.</div></div>
+</section>
+
+<section id="redteam">
+<h2>Red team: catch the wrong statements</h2>
+<p>Farhan's deputy has collected ten AI statements for the board pack. Some are wrong. Judge each one (net disbursal unless stated), and count a point only if you can show the check that proves it.</p>
+<div class="panel" id="st"></div>
+<div class="stats"><div class="stat">Your score<strong id="score" aria-live="polite">–</strong></div></div>
+<div class="row"><button class="solid" id="mark">Check my answers</button></div>
+<details class="code"><summary>See the Python</summary><pre><code>sep = loans[(loans[&quot;period&quot;] == &quot;Jul-Sep&quot;) &amp; (loans[&quot;status&quot;] == &quot;Disbursed&quot;)]
+pune = net[(net[&quot;branch_id&quot;] == &quot;B01&quot;) &amp; (net[&quot;period&quot;] == &quot;Jul-Sep&quot;)]
+
+growth(net, &quot;1  Correct growth&quot;)
+print(&quot;2  Apr-Jun net disbursal    :&quot;, f&quot;{net[net[&#x27;period&#x27;]==&#x27;Apr-Jun&#x27;][&#x27;loan_amount&#x27;].sum():,}&quot;)
+print(&quot;3  Weighted rate Jul-Sep    :&quot;, f&quot;{weighted:.2f}%&quot;)
+print(&quot;4  Change by product        :&quot;, by_product[&quot;change&quot;].to_dict())
+print(&quot;5  Credit score column      :&quot;, &quot;credit_score&quot; in loans.columns)
+print(&quot;6  Jul-Sep loans            :&quot;, len(jas), &quot;| with repeats:&quot;, len(sep))
+print(&quot;7  Business growth          :&quot;, f&quot;{(by_product.loc[&#x27;Business&#x27;,&#x27;Jul-Sep&#x27;]/by_product.loc[&#x27;Business&#x27;,&#x27;Apr-Jun&#x27;]-1)*100:.1f}%&quot;)
+print(&quot;8  Pune true vs joined      :&quot;, f&quot;{pune[&#x27;loan_amount&#x27;].sum():,}&quot;, &quot;vs&quot;, f&quot;{pune.merge(branches, on=&#x27;branch_id&#x27;)[&#x27;loan_amount&#x27;].sum():,}&quot;)
+print(&quot;9  Weather column           :&quot;, any(&quot;weather&quot; in c for c in loans.columns))
+print(&quot;10 Average ticket Jul-Sep   :&quot;, f&quot;{jas[&#x27;loan_amount&#x27;].mean():,.0f}&quot;)</code></pre></details>
+<h3>Your AI validation and data-privacy checklist</h3>
+<div class="panel chk"><h4>Before asking</h4><div id="c1"></div><h4 style="margin-top:14px">After the answer</h4><div id="c2"></div>
+<p><label for="own">Add one line of your own</label><input type="text" id="own"></p><button class="solid" id="dlC">Download my checklist</button></div>
+<div class="quiz" data-a="1"><h4>Quick check 5</h4><p>An AI reports that approvals fell because of heavy rain, using only the loan file. How should you treat this?</p>
+<button class="opt">A. Keep it, since the drop in approvals is visible</button><div class="why">A visible change does not tell you why it happened.</div>
+<button class="opt">B. Remove it, since the file cannot show the cause</button><div class="why">Correct. The file holds no weather data, so the reason is unsupported.</div>
+<button class="opt">C. Keep it, after running the same prompt once more</button><div class="why">A repeated claim is still not backed by any data.</div>
+<button class="opt">D. Remove it, only if another tool says otherwise</button><div class="why">The claim is unsupported whatever another tool says.</div></div>
+</section>
+
+<section id="recap">
+<h2>Recap</h2>
+<p>At noon, Farhan presents <strong>9.7% growth</strong>, led by business loans, with personal loans slightly down. Nobody at the table knows that three other numbers existed an hour earlier. Meera opens a ticket for the September export that ran twice, keeps the customer file off her personal account and adds her first entries to the verification log.</p>
+<div class="cards"><div class="card"><h4>Running is not being right</h4>Check filters, joins, aggregations, columns and causes.</div><div class="card"><h4>Trust comes from a check you can show</h4>Code reading, row counts, a second method and repeat runs.</div><div class="card"><h4>Share the least</h4>Only the data needed, only in a tool that is allowed to hold it.</div></div>
+<div class="note"><strong>Coming next:</strong> Kosha's data moves into the warehouse, where stakeholders ask questions in plain English and every SQL query gets verified.</div>
+</section>
+</div></main>
+<footer>Generative AI for Data Analytics &amp; Automation: Class 3 (Post-Read)</footer>
+<script type="text/plain" id="loans">loan_id,application_date,branch_id,product,status,loan_amount,interest_rate
+LN100001,2026-04-01,B07,Personal,Disbursed,203000,18.01
+LN100002,2026-04-01,B02,Two-Wheeler,Disbursed,107000,20.51
+LN100003,2026-04-01,B03,Personal,Disbursed,264000,17.78
+LN100004,2026-04-01,B08,Two-Wheeler,Disbursed,71000,20.96
+LN100005,2026-04-01,B01,Personal,Rejected,157000,17.19
+LN100006,2026-04-01,B05,Business,Disbursed,576000,12.14
+LN100007,2026-04-02,B04,Personal,Disbursed,203000,18.74
+LN100008,2026-04-02,B05,Personal,Disbursed,165000,17.86
+LN100009,2026-04-02,B05,Two-Wheeler,Disbursed,77000,19.8
+LN100010,2026-04-02,B01,Personal,Disbursed,117000,18.67
+LN100011,2026-04-03,B08,Two-Wheeler,Disbursed,88000,19.47
+LN100012,2026-04-03,B02,Business,Disbursed,519000,14.17
+LN100013,2026-04-03,B07,Two-Wheeler,Disbursed,83000,21.38
+LN100014,2026-04-03,B08,Two-Wheeler,Disbursed,82000,19.51
+LN100015,2026-04-03,B05,Two-Wheeler,Disbursed,69000,19.35
+LN100016,2026-04-03,B02,Business,Cancelled,713000,13.4
+LN100017,2026-04-04,B01,Personal,Disbursed,101000,17.28
+LN100018,2026-04-04,B03,Two-Wheeler,Disbursed,99000,20.31
+LN100019,2026-04-04,B07,Personal,Disbursed,41000,19.24
+LN100020,2026-04-04,B01,Personal,Disbursed,138000,17.33
+LN100021,2026-04-04,B06,Two-Wheeler,Disbursed,87000,20.82
+LN100022,2026-04-05,B03,Personal,Rejected,257000,19.16
+LN100023,2026-04-05,B05,Personal,Cancelled,120000,17.69
+LN100024,2026-04-05,B05,Personal,Disbursed,233000,18.68
+LN100025,2026-04-05,B05,Two-Wheeler,Disbursed,101000,18.38
+LN100026,2026-04-05,B01,Two-Wheeler,Cancelled,88000,21.84
+LN100027,2026-04-05,B03,Personal,Disbursed,128000,17.42
+LN100028,2026-04-06,B01,Two-Wheeler,Disbursed,97000,19.82
+LN100029,2026-04-06,B08,Business,Rejected,588000,14.15
+LN100030,2026-04-06,B02,Two-Wheeler,Disbursed,88000,21.33
+LN100031,2026-04-06,B07,Personal,Disbursed,174000,16.15
+LN100032,2026-04-06,B07,Two-Wheeler,Disbursed,64000,20.8
+LN100033,2026-04-06,B06,Two-Wheeler,Disbursed,92000,19.61
+LN100034,2026-04-06,B04,Business,Disbursed,630000,14.58
+LN100035,2026-04-06,B03,Two-Wheeler,Disbursed,99000,20.11
+LN100036,2026-04-06,B02,Personal,Cancelled,129000,17.99
+LN100037,2026-04-06,B04,Business,Disbursed,451000,14.79
+LN100038,2026-04-06,B05,Two-Wheeler,Disbursed,75000,22.43
+LN100039,2026-04-06,B06,Two-Wheeler,Rejected,90000,21.24
+LN100040,2026-04-06,B08,Two-Wheeler,Rejected,101000,20.45
+LN100041,2026-04-06,B02,Personal,Disbursed,83000,18.44
+LN100042,2026-04-06,B08,Two-Wheeler,Cancelled,67000,22.73
+LN100043,2026-04-07,B03,Personal,Disbursed,155000,21.37
+LN100044,2026-04-07,B05,Two-Wheeler,Rejected,91000,23.26
+LN100045,2026-04-07,B05,Two-Wheeler,Disbursed,101000,21.57
+LN100046,2026-04-07,B04,Two-Wheeler,Disbursed,106000,20.15
+LN100047,2026-04-07,B01,Two-Wheeler,Disbursed,94000,20.66
+LN100048,2026-04-07,B05,Two-Wheeler,Disbursed,83000,21.41
+LN100049,2026-04-07,B04,Personal,Disbursed,189000,18.68
+LN100050,2026-04-07,B03,Personal,Disbursed,240000,17.34
+LN100051,2026-04-07,B07,Two-Wheeler,Disbursed,98000,22.74
+LN100052,2026-04-07,B04,Personal,Disbursed,100000,18.3
+LN100053,2026-04-08,B02,Two-Wheeler,Rejected,85000,21.51
+LN100054,2026-04-08,B01,Business,Rejected,703000,13.97
+LN100055,2026-04-08,B06,Two-Wheeler,Disbursed,72000,19.59
+LN100056,2026-04-08,B08,Personal,Disbursed,153000,18.74
+LN100057,2026-04-08,B06,Two-Wheeler,Disbursed,99000,21.88
+LN100058,2026-04-08,B02,Two-Wheeler,Disbursed,104000,20.42
+LN100059,2026-04-08,B07,Two-Wheeler,Disbursed,89000,21.42
+LN100060,2026-04-08,B04,Two-Wheeler,Cancelled,70000,20.99
+LN100061,2026-04-08,B05,Two-Wheeler,Cancelled,80000,19.85
+LN100062,2026-04-08,B01,Two-Wheeler,Disbursed,84000,20.76
+LN100063,2026-04-08,B02,Personal,Disbursed,152000,15.4
+LN100064,2026-04-09,B07,Personal,Disbursed,192000,16.66
+LN100065,2026-04-09,B07,Two-Wheeler,Disbursed,75000,21.08
+LN100066,2026-04-09,B07,Two-Wheeler,Cancelled,89000,22.06
+LN100067,2026-04-09,B06,Personal,Disbursed,124000,20.95
+LN100068,2026-04-09,B06,Two-Wheeler,Disbursed,73000,19.3
+LN100069,2026-04-09,B03,Personal,Disbursed,148000,16.41
+LN100070,2026-04-09,B05,Personal,Disbursed,115000,15.58
+LN100071,2026-04-10,B08,Two-Wheeler,Disbursed,115000,19.79
+LN100072,2026-04-10,B06,Business,Disbursed,511000,14.22
+LN100073,2026-04-10,B08,Two-Wheeler,Cancelled,103000,20.89
+LN100074,2026-04-11,B02,Business,Cancelled,539000,16.1
+LN100075,2026-04-11,B02,Personal,Disbursed,176000,16.9
+LN100076,2026-04-11,B07,Two-Wheeler,Cancelled,77000,20.17
+LN100077,2026-04-11,B02,Personal,Disbursed,146000,17.67
+LN100078,2026-04-11,B07,Two-Wheeler,Disbursed,67000,18.0
+LN100079,2026-04-11,B07,Personal,Rejected,185000,16.81
+LN100080,2026-04-11,B02,Personal,Cancelled,132000,17.69
+LN100081,2026-04-11,B04,Two-Wheeler,Disbursed,89000,19.31
+LN100082,2026-04-11,B06,Two-Wheeler,Disbursed,103000,19.52
+LN100083,2026-04-11,B04,Two-Wheeler,Disbursed,80000,18.47
+LN100084,2026-04-12,B03,Two-Wheeler,Cancelled,82000,22.0
+LN100085,2026-04-12,B06,Two-Wheeler,Disbursed,59000,22.14
+LN100086,2026-04-12,B07,Two-Wheeler,Disbursed,88000,20.12
+LN100087,2026-04-12,B06,Personal,Disbursed,94000,18.74
+LN100088,2026-04-12,B08,Personal,Rejected,193000,20.02
+LN100089,2026-04-13,B07,Two-Wheeler,Disbursed,76000,22.39
+LN100090,2026-04-13,B06,Two-Wheeler,Cancelled,82000,22.04
+LN100091,2026-04-13,B06,Two-Wheeler,Rejected,67000,21.4
+LN100092,2026-04-13,B03,Personal,Disbursed,122000,17.09
+LN100093,2026-04-13,B04,Two-Wheeler,Disbursed,89000,21.28
+LN100094,2026-04-13,B02,Two-Wheeler,Disbursed,78000,22.78
+LN100095,2026-04-13,B03,Two-Wheeler,Disbursed,66000,22.58
+LN100096,2026-04-13,B04,Business,Rejected,550000,14.87
+LN100097,2026-04-13,B06,Two-Wheeler,Rejected,83000,19.97
+LN100098,2026-04-13,B01,Two-Wheeler,Disbursed,95000,21.65
+LN100099,2026-04-13,B07,Personal,Disbursed,118000,18.45
+LN100100,2026-04-13,B02,Two-Wheeler,Disbursed,101000,20.23
+LN100101,2026-04-14,B03,Two-Wheeler,Disbursed,89000,20.73
+LN100102,2026-04-14,B08,Personal,Disbursed,204000,17.71
+LN100103,2026-04-14,B08,Two-Wheeler,Disbursed,82000,23.47
+LN100104,2026-04-14,B02,Personal,Disbursed,129000,17.68
+LN100105,2026-04-14,B04,Business,Disbursed,395000,15.29
+LN100106,2026-04-14,B02,Personal,Rejected,149000,19.43
+LN100107,2026-04-15,B02,Personal,Disbursed,87000,17.3
+LN100108,2026-04-15,B06,Two-Wheeler,Disbursed,111000,18.96
+LN100109,2026-04-15,B03,Two-Wheeler,Disbursed,89000,20.19
+LN100110,2026-04-15,B04,Personal,Cancelled,217000,20.13
+LN100111,2026-04-15,B08,Two-Wheeler,Disbursed,89000,21.67
+LN100112,2026-04-15,B01,Personal,Disbursed,183000,17.71
+LN100113,2026-04-15,B03,Two-Wheeler,Disbursed,85000,22.18
+LN100114,2026-04-15,B08,Personal,Cancelled,182000,19.16
+LN100115,2026-04-15,B04,Two-Wheeler,Cancelled,82000,21.53
+LN100116,2026-04-16,B04,Two-Wheeler,Disbursed,80000,20.82
+LN100117,2026-04-16,B02,Business,Disbursed,558000,15.71
+LN100118,2026-04-16,B08,Personal,Disbursed,93000,18.36
+LN100119,2026-04-17,B04,Two-Wheeler,Disbursed,79000,19.69
+LN100120,2026-04-17,B08,Personal,Disbursed,187000,17.8
+LN100121,2026-04-17,B01,Two-Wheeler,Disbursed,84000,16.62
+LN100122,2026-04-17,B07,Personal,Disbursed,110000,17.88
+LN100123,2026-04-17,B01,Two-Wheeler,Disbursed,91000,20.4
+LN100124,2026-04-18,B05,Personal,Disbursed,169000,17.68
+LN100125,2026-04-18,B06,Two-Wheeler,Disbursed,84000,21.64
+LN100126,2026-04-18,B06,Two-Wheeler,Disbursed,88000,20.93
+LN100127,2026-04-18,B05,Two-Wheeler,Disbursed,72000,21.91
+LN100128,2026-04-18,B01,Personal,Disbursed,175000,16.92
+LN100129,2026-04-19,B02,Two-Wheeler,Disbursed,70000,20.0
+LN100130,2026-04-19,B04,Two-Wheeler,Rejected,71000,20.63
+LN100131,2026-04-19,B06,Personal,Disbursed,237000,16.62
+LN100132,2026-04-19,B07,Two-Wheeler,Disbursed,64000,22.44
+LN100133,2026-04-19,B02,Two-Wheeler,Rejected,89000,21.35
+LN100134,2026-04-19,B08,Two-Wheeler,Rejected,72000,18.93
+LN100135,2026-04-19,B02,Two-Wheeler,Disbursed,90000,21.0
+LN100136,2026-04-19,B03,Business,Disbursed,618000,15.02
+LN100137,2026-04-20,B01,Two-Wheeler,Disbursed,72000,20.33
+LN100138,2026-04-20,B07,Personal,Disbursed,203000,19.55
+LN100139,2026-04-20,B04,Two-Wheeler,Disbursed,93000,21.81
+LN100140,2026-04-20,B06,Business,Disbursed,692000,16.18
+LN100141,2026-04-21,B01,Two-Wheeler,Disbursed,86000,22.4
+LN100142,2026-04-21,B07,Business,Disbursed,521000,15.99
+LN100143,2026-04-21,B08,Two-Wheeler,Disbursed,83000,20.69
+LN100144,2026-04-21,B05,Two-Wheeler,Disbursed,85000,21.53
+LN100145,2026-04-21,B06,Personal,Cancelled,196000,18.36
+LN100146,2026-04-21,B05,Personal,Disbursed,213000,19.55
+LN100147,2026-04-21,B02,Personal,Disbursed,169000,18.93
+LN100148,2026-04-22,B01,Two-Wheeler,Rejected,88000,19.39
+LN100149,2026-04-22,B05,Business,Disbursed,482000,12.28
+LN100150,2026-04-22,B08,Personal,Disbursed,160000,17.72
+LN100151,2026-04-22,B05,Two-Wheeler,Rejected,88000,20.8
+LN100152,2026-04-22,B04,Two-Wheeler,Rejected,95000,20.6
+LN100153,2026-04-22,B03,Business,Disbursed,722000,14.76
+LN100154,2026-04-23,B06,Personal,Disbursed,177000,18.13
+LN100155,2026-04-23,B07,Personal,Disbursed,166000,19.36
+LN100156,2026-04-23,B06,Two-Wheeler,Disbursed,82000,20.73
+LN100157,2026-04-23,B03,Personal,Disbursed,126000,19.66
+LN100158,2026-04-23,B02,Two-Wheeler,Disbursed,87000,21.25
+LN100159,2026-04-23,B04,Business,Disbursed,651000,15.5
+LN100160,2026-04-23,B07,Personal,Disbursed,146000,16.08
+LN100161,2026-04-23,B01,Two-Wheeler,Disbursed,94000,22.11
+LN100162,2026-04-23,B02,Two-Wheeler,Disbursed,88000,20.5
+LN100163,2026-04-23,B04,Business,Disbursed,498000,14.41
+LN100164,2026-04-23,B04,Business,Cancelled,678000,13.47
+LN100165,2026-04-23,B02,Personal,Disbursed,119000,17.25
+LN100166,2026-04-23,B03,Two-Wheeler,Disbursed,67000,22.77
+LN100167,2026-04-24,B02,Two-Wheeler,Disbursed,83000,22.91
+LN100168,2026-04-24,B01,Two-Wheeler,Disbursed,96000,21.5
+LN100169,2026-04-24,B05,Two-Wheeler,Disbursed,79000,21.01
+LN100170,2026-04-24,B07,Personal,Disbursed,168000,19.21
+LN100171,2026-04-24,B01,Two-Wheeler,Disbursed,95000,21.92
+LN100172,2026-04-24,B06,Two-Wheeler,Rejected,78000,21.15
+LN100173,2026-04-24,B02,Personal,Disbursed,168000,14.82
+LN100174,2026-04-24,B02,Personal,Disbursed,111000,17.05
+LN100175,2026-04-24,B08,Personal,Disbursed,181000,18.07
+LN100176,2026-04-25,B06,Personal,Rejected,174000,18.09
+LN100177,2026-04-25,B06,Personal,Cancelled,164000,19.77
+LN100178,2026-04-25,B01,Business,Disbursed,419000,14.24
+LN100179,2026-04-25,B05,Two-Wheeler,Disbursed,77000,19.16
+LN100180,2026-04-25,B06,Two-Wheeler,Disbursed,92000,21.74
+LN100181,2026-04-26,B01,Personal,Rejected,155000,19.47
+LN100182,2026-04-26,B03,Personal,Disbursed,175000,18.07
+LN100183,2026-04-26,B06,Two-Wheeler,Disbursed,72000,21.09
+LN100184,2026-04-26,B01,Two-Wheeler,Cancelled,97000,20.87
+LN100185,2026-04-26,B05,Personal,Disbursed,124000,16.57
+LN100186,2026-04-26,B02,Two-Wheeler,Disbursed,83000,21.0
+LN100187,2026-04-26,B04,Business,Disbursed,392000,13.41
+LN100188,2026-04-27,B04,Two-Wheeler,Disbursed,120000,21.05
+LN100189,2026-04-27,B02,Two-Wheeler,Disbursed,82000,19.16
+LN100190,2026-04-27,B03,Personal,Disbursed,100000,19.22
+LN100191,2026-04-27,B01,Personal,Disbursed,138000,18.22
+LN100192,2026-04-27,B06,Two-Wheeler,Disbursed,75000,20.4
+LN100193,2026-04-27,B01,Two-Wheeler,Disbursed,101000,21.06
+LN100194,2026-04-28,B05,Personal,Disbursed,134000,18.07
+LN100195,2026-04-28,B08,Two-Wheeler,Disbursed,83000,19.67
+LN100196,2026-04-28,B06,Business,Disbursed,441000,14.8
+LN100197,2026-04-28,B06,Personal,Rejected,144000,19.36
+LN100198,2026-04-28,B01,Two-Wheeler,Rejected,79000,19.8
+LN100199,2026-04-28,B01,Personal,Disbursed,154000,19.84
+LN100200,2026-04-28,B01,Personal,Disbursed,218000,17.94
+LN100201,2026-04-29,B04,Personal,Cancelled,174000,16.58
+LN100202,2026-04-29,B07,Business,Rejected,531000,13.77
+LN100203,2026-04-29,B04,Two-Wheeler,Disbursed,92000,21.45
+LN100204,2026-04-29,B01,Business,Disbursed,548000,15.3
+LN100205,2026-04-30,B05,Personal,Disbursed,142000,19.78
+LN100206,2026-04-30,B06,Personal,Disbursed,149000,18.04
+LN100207,2026-04-30,B04,Two-Wheeler,Disbursed,88000,21.54
+LN100208,2026-04-30,B02,Two-Wheeler,Disbursed,81000,21.46
+LN100209,2026-04-30,B01,Personal,Rejected,170000,18.44
+LN100210,2026-04-30,B07,Two-Wheeler,Cancelled,70000,21.56
+LN100211,2026-04-30,B07,Business,Rejected,564000,14.81
+LN100212,2026-04-30,B06,Personal,Disbursed,114000,18.87
+LN100213,2026-04-30,B01,Two-Wheeler,Disbursed,91000,21.12
+LN100214,2026-04-30,B05,Personal,Cancelled,171000,18.79
+LN100215,2026-04-30,B06,Personal,Disbursed,144000,19.74
+LN100216,2026-05-01,B06,Two-Wheeler,Disbursed,108000,22.69
+LN100217,2026-05-01,B02,Two-Wheeler,Disbursed,83000,21.83
+LN100218,2026-05-01,B02,Two-Wheeler,Rejected,85000,21.18
+LN100219,2026-05-01,B02,Two-Wheeler,Disbursed,73000,22.12
+LN100220,2026-05-01,B01,Business,Disbursed,458000,15.07
+LN100221,2026-05-02,B01,Two-Wheeler,Disbursed,83000,20.23
+LN100222,2026-05-02,B01,Two-Wheeler,Rejected,90000,19.6
+LN100223,2026-05-02,B02,Business,Rejected,325000,15.34
+LN100224,2026-05-02,B06,Personal,Disbursed,236000,18.83
+LN100225,2026-05-02,B02,Business,Rejected,444000,14.8
+LN100226,2026-05-02,B03,Personal,Disbursed,220000,19.2
+LN100227,2026-05-02,B07,Personal,Disbursed,213000,16.01
+LN100228,2026-05-02,B02,Two-Wheeler,Disbursed,87000,21.14
+LN100229,2026-05-03,B05,Two-Wheeler,Cancelled,71000,23.33
+LN100230,2026-05-03,B02,Personal,Disbursed,170000,18.1
+LN100231,2026-05-03,B05,Business,Disbursed,388000,14.55
+LN100232,2026-05-03,B05,Two-Wheeler,Disbursed,97000,22.66
+LN100233,2026-05-03,B04,Two-Wheeler,Disbursed,83000,18.63
+LN100234,2026-05-03,B05,Personal,Disbursed,157000,17.42
+LN100235,2026-05-03,B01,Two-Wheeler,Disbursed,86000,20.06
+LN100236,2026-05-03,B03,Two-Wheeler,Rejected,116000,21.05
+LN100237,2026-05-04,B01,Two-Wheeler,Disbursed,61000,20.1
+LN100238,2026-05-04,B05,Two-Wheeler,Disbursed,98000,21.03
+LN100239,2026-05-04,B04,Two-Wheeler,Disbursed,88000,23.97
+LN100240,2026-05-04,B07,Personal,Disbursed,159000,19.3
+LN100241,2026-05-05,B08,Two-Wheeler,Disbursed,88000,23.2
+LN100242,2026-05-05,B04,Two-Wheeler,Disbursed,59000,20.32
+LN100243,2026-05-05,B03,Two-Wheeler,Cancelled,61000,22.2
+LN100244,2026-05-05,B03,Two-Wheeler,Rejected,79000,21.28
+LN100245,2026-05-05,B04,Two-Wheeler,Disbursed,77000,21.29
+LN100246,2026-05-06,B05,Personal,Disbursed,145000,17.13
+LN100247,2026-05-06,B03,Personal,Disbursed,166000,16.58
+LN100248,2026-05-06,B06,Two-Wheeler,Disbursed,98000,21.88
+LN100249,2026-05-06,B01,Business,Disbursed,521000,15.2
+LN100250,2026-05-06,B07,Two-Wheeler,Disbursed,68000,21.92
+LN100251,2026-05-06,B02,Personal,Disbursed,139000,18.84
+LN100252,2026-05-06,B01,Two-Wheeler,Rejected,71000,21.66
+LN100253,2026-05-07,B07,Two-Wheeler,Disbursed,84000,23.27
+LN100254,2026-05-07,B06,Business,Disbursed,543000,14.89
+LN100255,2026-05-07,B08,Two-Wheeler,Disbursed,94000,22.08
+LN100256,2026-05-07,B03,Business,Disbursed,538000,14.28
+LN100257,2026-05-07,B02,Two-Wheeler,Disbursed,88000,21.31
+LN100258,2026-05-07,B04,Two-Wheeler,Disbursed,76000,20.99
+LN100259,2026-05-07,B01,Personal,Disbursed,154000,18.62
+LN100260,2026-05-07,B03,Personal,Cancelled,171000,17.81
+LN100261,2026-05-07,B08,Personal,Cancelled,103000,18.93
+LN100262,2026-05-08,B04,Personal,Disbursed,193000,18.32
+LN100263,2026-05-08,B01,Business,Disbursed,395000,14.03
+LN100264,2026-05-08,B03,Personal,Disbursed,204000,17.27
+LN100265,2026-05-08,B06,Two-Wheeler,Cancelled,58000,21.25
+LN100266,2026-05-08,B06,Two-Wheeler,Disbursed,88000,20.93
+LN100267,2026-05-08,B01,Personal,Disbursed,178000,17.92
+LN100268,2026-05-08,B01,Two-Wheeler,Rejected,100000,21.45
+LN100269,2026-05-08,B03,Personal,Disbursed,226000,17.52
+LN100270,2026-05-08,B05,Personal,Disbursed,151000,17.93
+LN100271,2026-05-08,B08,Personal,Disbursed,122000,17.2
+LN100272,2026-05-08,B01,Personal,Disbursed,200000,20.03
+LN100273,2026-05-09,B03,Personal,Disbursed,231000,16.2
+LN100274,2026-05-09,B03,Business,Disbursed,581000,13.98
+LN100275,2026-05-09,B01,Personal,Disbursed,180000,18.59
+LN100276,2026-05-09,B04,Two-Wheeler,Disbursed,63000,20.01
+LN100277,2026-05-09,B02,Two-Wheeler,Rejected,62000,19.5
+LN100278,2026-05-10,B03,Two-Wheeler,Disbursed,56000,18.32
+LN100279,2026-05-10,B01,Two-Wheeler,Rejected,66000,22.4
+LN100280,2026-05-10,B01,Two-Wheeler,Disbursed,76000,21.14
+LN100281,2026-05-10,B03,Two-Wheeler,Disbursed,79000,19.48
+LN100282,2026-05-10,B02,Two-Wheeler,Disbursed,95000,23.8
+LN100283,2026-05-10,B05,Personal,Disbursed,132000,17.62
+LN100284,2026-05-11,B02,Personal,Disbursed,155000,21.21
+LN100285,2026-05-11,B01,Two-Wheeler,Cancelled,78000,20.52
+LN100286,2026-05-11,B01,Two-Wheeler,Cancelled,99000,21.91
+LN100287,2026-05-11,B05,Business,Disbursed,556000,15.26
+LN100288,2026-05-11,B06,Personal,Disbursed,147000,17.63
+LN100289,2026-05-11,B02,Personal,Rejected,121000,18.89
+LN100290,2026-05-11,B01,Two-Wheeler,Disbursed,86000,21.9
+LN100291,2026-05-11,B04,Two-Wheeler,Rejected,101000,21.5
+LN100292,2026-05-12,B05,Personal,Disbursed,170000,18.66
+LN100293,2026-05-12,B02,Business,Disbursed,479000,14.84
+LN100294,2026-05-12,B05,Two-Wheeler,Disbursed,116000,21.64
+LN100295,2026-05-12,B03,Personal,Disbursed,185000,19.23
+LN100296,2026-05-12,B01,Personal,Cancelled,191000,19.33
+LN100297,2026-05-12,B01,Personal,Disbursed,210000,17.22
+LN100298,2026-05-12,B03,Two-Wheeler,Disbursed,80000,21.34
+LN100299,2026-05-13,B07,Two-Wheeler,Disbursed,92000,22.09
+LN100300,2026-05-13,B08,Personal,Disbursed,191000,18.5
+LN100301,2026-05-13,B04,Two-Wheeler,Rejected,86000,20.0
+LN100302,2026-05-13,B05,Two-Wheeler,Disbursed,93000,20.13
+LN100303,2026-05-14,B06,Personal,Disbursed,248000,17.07
+LN100304,2026-05-14,B01,Personal,Cancelled,138000,16.37
+LN100305,2026-05-14,B02,Two-Wheeler,Disbursed,86000,20.08
+LN100306,2026-05-14,B03,Two-Wheeler,Disbursed,83000,19.14
+LN100307,2026-05-14,B06,Two-Wheeler,Disbursed,103000,20.68
+LN100308,2026-05-14,B03,Personal,Disbursed,199000,16.98
+LN100309,2026-05-14,B05,Two-Wheeler,Disbursed,93000,19.88
+LN100310,2026-05-14,B03,Two-Wheeler,Disbursed,57000,23.49
+LN100311,2026-05-14,B05,Personal,Disbursed,122000,19.17
+LN100312,2026-05-14,B02,Personal,Disbursed,134000,17.69
+LN100313,2026-05-15,B08,Two-Wheeler,Rejected,63000,19.38
+LN100314,2026-05-15,B05,Two-Wheeler,Disbursed,103000,22.5
+LN100315,2026-05-15,B03,Two-Wheeler,Rejected,79000,20.41
+LN100316,2026-05-15,B04,Two-Wheeler,Disbursed,92000,19.49
+LN100317,2026-05-15,B01,Business,Disbursed,576000,14.81
+LN100318,2026-05-15,B01,Personal,Disbursed,179000,17.52
+LN100319,2026-05-15,B08,Business,Disbursed,628000,14.33
+LN100320,2026-05-15,B01,Personal,Disbursed,90000,18.31
+LN100321,2026-05-16,B08,Two-Wheeler,Cancelled,89000,22.89
+LN100322,2026-05-16,B05,Two-Wheeler,Disbursed,88000,20.94
+LN100323,2026-05-16,B07,Business,Rejected,732000,14.71
+LN100324,2026-05-16,B07,Business,Disbursed,445000,14.35
+LN100325,2026-05-16,B01,Two-Wheeler,Disbursed,80000,21.16
+LN100326,2026-05-17,B01,Two-Wheeler,Disbursed,73000,20.42
+LN100327,2026-05-17,B06,Personal,Disbursed,169000,17.73
+LN100328,2026-05-17,B04,Two-Wheeler,Rejected,66000,22.95
+LN100329,2026-05-17,B05,Personal,Disbursed,219000,16.71
+LN100330,2026-05-17,B05,Personal,Disbursed,138000,17.11
+LN100331,2026-05-18,B06,Personal,Disbursed,179000,18.81
+LN100332,2026-05-18,B01,Two-Wheeler,Disbursed,81000,23.34
+LN100333,2026-05-18,B03,Business,Disbursed,471000,14.47
+LN100334,2026-05-18,B08,Two-Wheeler,Rejected,72000,20.88
+LN100335,2026-05-18,B01,Two-Wheeler,Cancelled,66000,21.58
+LN100336,2026-05-18,B03,Two-Wheeler,Disbursed,80000,22.41
+LN100337,2026-05-18,B08,Personal,Disbursed,158000,16.77
+LN100338,2026-05-18,B05,Two-Wheeler,Disbursed,104000,21.25
+LN100339,2026-05-18,B08,Personal,Disbursed,146000,18.2
+LN100340,2026-05-19,B02,Two-Wheeler,Disbursed,112000,21.51
+LN100341,2026-05-19,B04,Two-Wheeler,Cancelled,82000,20.06
+LN100342,2026-05-19,B02,Personal,Rejected,179000,17.31
+LN100343,2026-05-19,B05,Two-Wheeler,Disbursed,103000,22.9
+LN100344,2026-05-19,B03,Two-Wheeler,Disbursed,98000,21.98
+LN100345,2026-05-19,B03,Business,Disbursed,594000,15.28
+LN100346,2026-05-19,B07,Two-Wheeler,Disbursed,77000,20.19
+LN100347,2026-05-20,B03,Two-Wheeler,Rejected,100000,22.85
+LN100348,2026-05-20,B05,Two-Wheeler,Disbursed,87000,21.27
+LN100349,2026-05-20,B02,Two-Wheeler,Disbursed,78000,20.55
+LN100350,2026-05-20,B04,Two-Wheeler,Disbursed,91000,22.94
+LN100351,2026-05-21,B07,Two-Wheeler,Disbursed,56000,20.13
+LN100352,2026-05-21,B03,Personal,Disbursed,127000,19.32
+LN100353,2026-05-21,B01,Business,Disbursed,449000,15.12
+LN100354,2026-05-21,B06,Business,Rejected,337000,14.57
+LN100355,2026-05-21,B02,Two-Wheeler,Disbursed,74000,22.03
+LN100356,2026-05-21,B04,Business,Disbursed,401000,13.76
+LN100357,2026-05-22,B08,Two-Wheeler,Disbursed,72000,22.04
+LN100358,2026-05-22,B07,Personal,Disbursed,158000,18.51
+LN100359,2026-05-22,B03,Business,Cancelled,508000,15.06
+LN100360,2026-05-22,B03,Personal,Disbursed,133000,18.92
+LN100361,2026-05-23,B03,Two-Wheeler,Disbursed,97000,21.87
+LN100362,2026-05-23,B07,Personal,Rejected,187000,16.36
+LN100363,2026-05-23,B06,Business,Disbursed,563000,12.74
+LN100364,2026-05-23,B08,Two-Wheeler,Disbursed,91000,20.09
+LN100365,2026-05-23,B01,Personal,Disbursed,178000,18.58
+LN100366,2026-05-23,B05,Two-Wheeler,Rejected,77000,20.88
+LN100367,2026-05-23,B07,Two-Wheeler,Disbursed,65000,19.92
+LN100368,2026-05-23,B01,Two-Wheeler,Disbursed,98000,22.52
+LN100369,2026-05-23,B01,Two-Wheeler,Disbursed,57000,22.26
+LN100370,2026-05-23,B02,Two-Wheeler,Disbursed,74000,19.64
+LN100371,2026-05-24,B04,Personal,Disbursed,173000,18.06
+LN100372,2026-05-24,B08,Two-Wheeler,Disbursed,91000,21.14
+LN100373,2026-05-24,B06,Two-Wheeler,Disbursed,85000,23.87
+LN100374,2026-05-24,B06,Two-Wheeler,Disbursed,95000,20.68
+LN100375,2026-05-24,B08,Personal,Disbursed,216000,16.38
+LN100376,2026-05-24,B01,Business,Disbursed,480000,14.26
+LN100377,2026-05-24,B05,Business,Rejected,600000,13.55
+LN100378,2026-05-24,B01,Personal,Rejected,120000,16.07
+LN100379,2026-05-24,B03,Personal,Disbursed,144000,18.7
+LN100380,2026-05-24,B06,Business,Disbursed,476000,13.89
+LN100381,2026-05-24,B01,Two-Wheeler,Rejected,80000,22.46
+LN100382,2026-05-25,B05,Two-Wheeler,Disbursed,80000,17.98
+LN100383,2026-05-25,B08,Two-Wheeler,Disbursed,99000,18.45
+LN100384,2026-05-25,B08,Two-Wheeler,Disbursed,74000,21.77
+LN100385,2026-05-25,B04,Two-Wheeler,Disbursed,84000,20.91
+LN100386,2026-05-25,B05,Business,Rejected,574000,15.65
+LN100387,2026-05-25,B07,Two-Wheeler,Rejected,71000,19.63
+LN100388,2026-05-25,B02,Personal,Disbursed,156000,20.47
+LN100389,2026-05-25,B03,Two-Wheeler,Rejected,104000,21.28
+LN100390,2026-05-25,B01,Personal,Disbursed,118000,17.39
+LN100391,2026-05-26,B08,Two-Wheeler,Disbursed,104000,19.53
+LN100392,2026-05-26,B02,Personal,Disbursed,127000,18.41
+LN100393,2026-05-26,B08,Business,Rejected,351000,14.1
+LN100394,2026-05-26,B07,Two-Wheeler,Disbursed,89000,20.91
+LN100395,2026-05-27,B01,Two-Wheeler,Disbursed,93000,22.92
+LN100396,2026-05-27,B03,Personal,Rejected,200000,18.4
+LN100397,2026-05-27,B07,Two-Wheeler,Disbursed,104000,21.43
+LN100398,2026-05-27,B04,Two-Wheeler,Disbursed,84000,22.71
+LN100399,2026-05-27,B04,Personal,Disbursed,160000,19.15
+LN100400,2026-05-27,B05,Two-Wheeler,Disbursed,107000,22.16
+LN100401,2026-05-27,B08,Personal,Cancelled,153000,19.36
+LN100402,2026-05-27,B01,Business,Disbursed,520000,14.29
+LN100403,2026-05-28,B05,Personal,Cancelled,124000,17.37
+LN100404,2026-05-28,B06,Personal,Disbursed,190000,18.64
+LN100405,2026-05-28,B04,Business,Disbursed,398000,12.69
+LN100406,2026-05-28,B02,Two-Wheeler,Disbursed,80000,20.63
+LN100407,2026-05-28,B03,Two-Wheeler,Disbursed,91000,20.84
+LN100408,2026-05-28,B07,Two-Wheeler,Rejected,96000,19.78
+LN100409,2026-05-28,B03,Business,Disbursed,429000,13.93
+LN100410,2026-05-28,B01,Personal,Disbursed,122000,17.29
+LN100411,2026-05-28,B01,Personal,Disbursed,157000,18.31
+LN100412,2026-05-28,B08,Business,Disbursed,474000,15.38
+LN100413,2026-05-28,B08,Two-Wheeler,Rejected,81000,22.31
+LN100414,2026-05-28,B06,Business,Disbursed,564000,13.85
+LN100415,2026-05-29,B02,Two-Wheeler,Disbursed,99000,21.65
+LN100416,2026-05-29,B01,Two-Wheeler,Disbursed,92000,21.96
+LN100417,2026-05-29,B07,Two-Wheeler,Disbursed,82000,21.33
+LN100418,2026-05-29,B05,Two-Wheeler,Disbursed,99000,20.65
+LN100419,2026-05-29,B05,Two-Wheeler,Disbursed,79000,21.22
+LN100420,2026-05-29,B05,Two-Wheeler,Disbursed,94000,20.86
+LN100421,2026-05-29,B07,Two-Wheeler,Disbursed,81000,21.52
+LN100422,2026-05-29,B04,Two-Wheeler,Disbursed,65000,19.11
+LN100423,2026-05-29,B02,Personal,Disbursed,151000,18.92
+LN100424,2026-05-30,B04,Two-Wheeler,Disbursed,82000,23.76
+LN100425,2026-05-30,B06,Two-Wheeler,Disbursed,74000,19.99
+LN100426,2026-05-30,B04,Two-Wheeler,Disbursed,83000,20.43
+LN100427,2026-05-30,B03,Business,Rejected,405000,15.82
+LN100428,2026-05-30,B04,Personal,Disbursed,184000,18.66
+LN100429,2026-05-31,B05,Personal,Disbursed,182000,17.94
+LN100430,2026-05-31,B04,Personal,Disbursed,203000,17.57
+LN100431,2026-05-31,B02,Business,Rejected,473000,13.48
+LN100432,2026-05-31,B08,Personal,Disbursed,251000,17.46
+LN100433,2026-05-31,B04,Personal,Disbursed,185000,18.22
+LN100434,2026-05-31,B07,Two-Wheeler,Disbursed,101000,19.97
+LN100435,2026-05-31,B05,Two-Wheeler,Disbursed,76000,21.67
+LN100436,2026-06-01,B07,Two-Wheeler,Rejected,84000,20.74
+LN100437,2026-06-01,B07,Two-Wheeler,Rejected,87000,22.93
+LN100438,2026-06-01,B07,Personal,Disbursed,134000,17.84
+LN100439,2026-06-01,B01,Two-Wheeler,Disbursed,76000,19.68
+LN100440,2026-06-01,B08,Business,Disbursed,529000,15.72
+LN100441,2026-06-01,B05,Two-Wheeler,Rejected,53000,18.63
+LN100442,2026-06-02,B06,Two-Wheeler,Disbursed,94000,20.12
+LN100443,2026-06-02,B02,Two-Wheeler,Disbursed,77000,19.44
+LN100444,2026-06-02,B02,Two-Wheeler,Rejected,69000,22.67
+LN100445,2026-06-03,B03,Personal,Rejected,127000,19.21
+LN100446,2026-06-03,B01,Personal,Rejected,133000,18.06
+LN100447,2026-06-03,B08,Personal,Disbursed,236000,17.21
+LN100448,2026-06-03,B04,Business,Disbursed,306000,14.09
+LN100449,2026-06-03,B03,Two-Wheeler,Disbursed,82000,21.58
+LN100450,2026-06-03,B01,Personal,Disbursed,146000,17.2
+LN100451,2026-06-04,B03,Personal,Disbursed,202000,16.95
+LN100452,2026-06-04,B08,Personal,Disbursed,269000,20.91
+LN100453,2026-06-04,B07,Personal,Disbursed,176000,17.08
+LN100454,2026-06-04,B05,Business,Disbursed,449000,14.47
+LN100455,2026-06-04,B02,Business,Disbursed,650000,13.88
+LN100456,2026-06-04,B03,Two-Wheeler,Disbursed,89000,21.7
+LN100457,2026-06-04,B01,Personal,Disbursed,166000,18.61
+LN100458,2026-06-04,B07,Two-Wheeler,Disbursed,90000,21.32
+LN100459,2026-06-04,B05,Personal,Rejected,128000,18.46
+LN100460,2026-06-04,B03,Two-Wheeler,Disbursed,79000,20.89
+LN100461,2026-06-04,B03,Personal,Rejected,170000,17.18
+LN100462,2026-06-05,B01,Personal,Disbursed,190000,18.94
+LN100463,2026-06-05,B01,Business,Disbursed,410000,14.56
+LN100464,2026-06-05,B04,Business,Disbursed,291000,14.43
+LN100465,2026-06-05,B05,Business,Disbursed,523000,14.12
+LN100466,2026-06-05,B03,Two-Wheeler,Disbursed,94000,22.63
+LN100467,2026-06-05,B01,Personal,Disbursed,158000,19.41
+LN100468,2026-06-05,B01,Two-Wheeler,Disbursed,74000,24.6
+LN100469,2026-06-05,B03,Two-Wheeler,Rejected,83000,21.39
+LN100470,2026-06-05,B03,Personal,Cancelled,111000,17.79
+LN100471,2026-06-05,B06,Two-Wheeler,Disbursed,100000,22.62
+LN100472,2026-06-06,B05,Two-Wheeler,Disbursed,83000,17.85
+LN100473,2026-06-06,B04,Business,Disbursed,400000,13.52
+LN100474,2026-06-06,B01,Personal,Disbursed,192000,18.15
+LN100475,2026-06-06,B05,Two-Wheeler,Disbursed,78000,19.36
+LN100476,2026-06-07,B03,Two-Wheeler,Disbursed,85000,23.01
+LN100477,2026-06-07,B04,Two-Wheeler,Disbursed,106000,21.0
+LN100478,2026-06-07,B07,Business,Disbursed,439000,15.18
+LN100479,2026-06-07,B04,Personal,Rejected,212000,18.24
+LN100480,2026-06-07,B01,Personal,Cancelled,152000,17.61
+LN100481,2026-06-07,B03,Personal,Rejected,204000,20.39
+LN100482,2026-06-07,B07,Business,Disbursed,330000,14.64
+LN100483,2026-06-07,B07,Two-Wheeler,Disbursed,95000,18.91
+LN100484,2026-06-08,B02,Personal,Cancelled,186000,17.71
+LN100485,2026-06-08,B01,Business,Rejected,457000,15.63
+LN100486,2026-06-08,B07,Personal,Disbursed,112000,16.82
+LN100487,2026-06-08,B07,Personal,Cancelled,129000,17.21
+LN100488,2026-06-08,B04,Personal,Disbursed,140000,17.98
+LN100489,2026-06-08,B05,Two-Wheeler,Disbursed,107000,19.8
+LN100490,2026-06-08,B02,Two-Wheeler,Disbursed,88000,20.06
+LN100491,2026-06-09,B02,Two-Wheeler,Rejected,90000,20.01
+LN100492,2026-06-09,B07,Two-Wheeler,Disbursed,77000,21.09
+LN100493,2026-06-09,B03,Personal,Disbursed,133000,19.11
+LN100494,2026-06-09,B01,Personal,Disbursed,177000,17.02
+LN100495,2026-06-09,B03,Personal,Disbursed,142000,16.58
+LN100496,2026-06-09,B03,Two-Wheeler,Disbursed,98000,21.55
+LN100497,2026-06-09,B08,Personal,Disbursed,50000,18.74
+LN100498,2026-06-09,B02,Personal,Disbursed,193000,19.11
+LN100499,2026-06-09,B01,Personal,Disbursed,170000,19.13
+LN100500,2026-06-09,B01,Two-Wheeler,Disbursed,96000,20.72
+LN100501,2026-06-09,B01,Two-Wheeler,Disbursed,63000,22.44
+LN100502,2026-06-10,B05,Two-Wheeler,Disbursed,87000,19.47
+LN100503,2026-06-10,B06,Two-Wheeler,Disbursed,98000,19.88
+LN100504,2026-06-10,B01,Two-Wheeler,Disbursed,89000,20.07
+LN100505,2026-06-10,B02,Two-Wheeler,Disbursed,83000,18.83
+LN100506,2026-06-10,B03,Personal,Disbursed,240000,16.87
+LN100507,2026-06-10,B01,Personal,Disbursed,122000,19.32
+LN100508,2026-06-10,B03,Two-Wheeler,Disbursed,97000,21.56
+LN100509,2026-06-10,B04,Two-Wheeler,Rejected,72000,22.94
+LN100510,2026-06-11,B05,Business,Disbursed,584000,13.72
+LN100511,2026-06-11,B07,Personal,Rejected,165000,19.02
+LN100512,2026-06-11,B04,Two-Wheeler,Disbursed,86000,20.8
+LN100513,2026-06-11,B05,Personal,Disbursed,148000,18.29
+LN100514,2026-06-11,B05,Two-Wheeler,Disbursed,94000,18.45
+LN100515,2026-06-11,B08,Two-Wheeler,Rejected,76000,22.9
+LN100516,2026-06-12,B04,Two-Wheeler,Disbursed,78000,19.02
+LN100517,2026-06-12,B03,Personal,Disbursed,143000,18.36
+LN100518,2026-06-12,B08,Two-Wheeler,Disbursed,95000,20.77
+LN100519,2026-06-12,B01,Personal,Disbursed,203000,17.25
+LN100520,2026-06-12,B07,Business,Cancelled,643000,15.85
+LN100521,2026-06-13,B02,Personal,Disbursed,173000,18.4
+LN100522,2026-06-13,B05,Two-Wheeler,Disbursed,84000,20.39
+LN100523,2026-06-13,B06,Two-Wheeler,Disbursed,83000,19.83
+LN100524,2026-06-14,B03,Business,Cancelled,580000,13.79
+LN100525,2026-06-14,B06,Two-Wheeler,Disbursed,72000,22.07
+LN100526,2026-06-14,B06,Personal,Rejected,158000,18.3
+LN100527,2026-06-14,B01,Two-Wheeler,Disbursed,82000,21.02
+LN100528,2026-06-14,B05,Business,Disbursed,613000,14.11
+LN100529,2026-06-14,B03,Personal,Disbursed,196000,17.36
+LN100530,2026-06-14,B05,Two-Wheeler,Disbursed,92000,21.72
+LN100531,2026-06-15,B08,Personal,Disbursed,174000,16.1
+LN100532,2026-06-15,B01,Personal,Disbursed,172000,19.27
+LN100533,2026-06-15,B04,Personal,Disbursed,141000,19.77
+LN100534,2026-06-15,B03,Two-Wheeler,Disbursed,76000,22.39
+LN100535,2026-06-15,B05,Two-Wheeler,Disbursed,108000,20.98
+LN100536,2026-06-15,B01,Business,Cancelled,388000,14.77
+LN100537,2026-06-15,B08,Business,Disbursed,695000,14.86
+LN100538,2026-06-15,B02,Personal,Disbursed,171000,17.96
+LN100539,2026-06-15,B02,Two-Wheeler,Disbursed,92000,21.1
+LN100540,2026-06-15,B04,Personal,Cancelled,171000,20.18
+LN100541,2026-06-15,B01,Two-Wheeler,Rejected,106000,20.09
+LN100542,2026-06-15,B05,Business,Disbursed,556000,15.01
+LN100543,2026-06-16,B07,Two-Wheeler,Disbursed,64000,21.28
+LN100544,2026-06-16,B02,Two-Wheeler,Disbursed,103000,21.51
+LN100545,2026-06-16,B01,Two-Wheeler,Disbursed,79000,19.57
+LN100546,2026-06-16,B03,Personal,Disbursed,179000,18.63
+LN100547,2026-06-16,B01,Personal,Disbursed,180000,19.08
+LN100548,2026-06-16,B03,Two-Wheeler,Disbursed,79000,20.12
+LN100549,2026-06-16,B07,Personal,Disbursed,159000,15.68
+LN100550,2026-06-16,B02,Personal,Cancelled,125000,16.88
+LN100551,2026-06-16,B01,Two-Wheeler,Disbursed,74000,18.73
+LN100552,2026-06-16,B01,Two-Wheeler,Disbursed,67000,20.77
+LN100553,2026-06-16,B01,Two-Wheeler,Rejected,77000,19.57
+LN100554,2026-06-16,B01,Personal,Disbursed,100000,17.94
+LN100555,2026-06-17,B01,Two-Wheeler,Rejected,71000,19.74
+LN100556,2026-06-17,B08,Personal,Disbursed,127000,18.83
+LN100557,2026-06-17,B04,Two-Wheeler,Disbursed,72000,21.21
+LN100558,2026-06-17,B01,Personal,Disbursed,225000,19.04
+LN100559,2026-06-17,B03,Two-Wheeler,Disbursed,81000,19.91
+LN100560,2026-06-17,B03,Personal,Disbursed,154000,19.39
+LN100561,2026-06-17,B03,Two-Wheeler,Disbursed,96000,21.13
+LN100562,2026-06-17,B02,Business,Rejected,582000,15.12
+LN100563,2026-06-17,B04,Business,Disbursed,442000,14.06
+LN100564,2026-06-17,B06,Personal,Cancelled,121000,19.22
+LN100565,2026-06-18,B04,Personal,Disbursed,226000,18.58
+LN100566,2026-06-18,B01,Two-Wheeler,Disbursed,100000,21.58
+LN100567,2026-06-18,B07,Two-Wheeler,Disbursed,94000,19.95
+LN100568,2026-06-18,B01,Two-Wheeler,Disbursed,90000,20.69
+LN100569,2026-06-18,B03,Two-Wheeler,Disbursed,85000,20.61
+LN100570,2026-06-18,B07,Two-Wheeler,Disbursed,105000,19.22
+LN100571,2026-06-18,B07,Two-Wheeler,Disbursed,64000,22.7
+LN100572,2026-06-18,B01,Two-Wheeler,Disbursed,71000,21.3
+LN100573,2026-06-18,B02,Two-Wheeler,Disbursed,85000,19.4
+LN100574,2026-06-19,B03,Two-Wheeler,Disbursed,97000,20.02
+LN100575,2026-06-19,B03,Two-Wheeler,Disbursed,78000,22.08
+LN100576,2026-06-19,B01,Two-Wheeler,Disbursed,92000,19.83
+LN100577,2026-06-19,B01,Two-Wheeler,Disbursed,76000,19.28
+LN100578,2026-06-19,B07,Two-Wheeler,Disbursed,73000,19.77
+LN100579,2026-06-19,B06,Personal,Rejected,234000,15.58
+LN100580,2026-06-19,B01,Two-Wheeler,Rejected,78000,21.01
+LN100581,2026-06-19,B01,Personal,Rejected,157000,17.69
+LN100582,2026-06-19,B02,Two-Wheeler,Disbursed,88000,19.24
+LN100583,2026-06-20,B07,Two-Wheeler,Disbursed,91000,20.16
+LN100584,2026-06-20,B07,Personal,Disbursed,195000,19.05
+LN100585,2026-06-20,B08,Personal,Disbursed,138000,20.12
+LN100586,2026-06-20,B01,Two-Wheeler,Disbursed,89000,19.39
+LN100587,2026-06-20,B01,Two-Wheeler,Disbursed,83000,20.84
+LN100588,2026-06-20,B08,Two-Wheeler,Disbursed,86000,21.78
+LN100589,2026-06-20,B06,Two-Wheeler,Rejected,95000,21.61
+LN100590,2026-06-20,B03,Two-Wheeler,Disbursed,89000,21.46
+LN100591,2026-06-21,B07,Two-Wheeler,Disbursed,92000,21.51
+LN100592,2026-06-21,B07,Two-Wheeler,Disbursed,78000,22.06
+LN100593,2026-06-21,B05,Two-Wheeler,Disbursed,95000,21.98
+LN100594,2026-06-21,B03,Personal,Disbursed,142000,16.82
+LN100595,2026-06-21,B05,Personal,Disbursed,132000,19.43
+LN100596,2026-06-21,B08,Business,Disbursed,399000,14.36
+LN100597,2026-06-21,B04,Personal,Disbursed,163000,18.36
+LN100598,2026-06-21,B05,Personal,Disbursed,171000,17.01
+LN100599,2026-06-22,B01,Two-Wheeler,Disbursed,107000,19.09
+LN100600,2026-06-22,B05,Two-Wheeler,Disbursed,90000,19.75
+LN100601,2026-06-22,B05,Two-Wheeler,Disbursed,81000,22.5
+LN100602,2026-06-22,B05,Two-Wheeler,Disbursed,88000,20.43
+LN100603,2026-06-22,B07,Two-Wheeler,Disbursed,70000,22.49
+LN100604,2026-06-22,B02,Personal,Disbursed,132000,18.38
+LN100605,2026-06-22,B07,Personal,Rejected,132000,17.4
+LN100606,2026-06-22,B02,Personal,Cancelled,155000,20.14
+LN100607,2026-06-22,B08,Two-Wheeler,Cancelled,73000,20.93
+LN100608,2026-06-22,B06,Two-Wheeler,Disbursed,86000,20.28
+LN100609,2026-06-22,B05,Personal,Disbursed,168000,17.15
+LN100610,2026-06-23,B01,Personal,Rejected,157000,18.47
+LN100611,2026-06-23,B01,Two-Wheeler,Disbursed,90000,21.79
+LN100612,2026-06-23,B03,Two-Wheeler,Cancelled,87000,21.47
+LN100613,2026-06-24,B05,Personal,Disbursed,200000,18.46
+LN100614,2026-06-24,B02,Two-Wheeler,Disbursed,92000,21.36
+LN100615,2026-06-24,B01,Personal,Disbursed,220000,18.6
+LN100616,2026-06-24,B01,Two-Wheeler,Disbursed,77000,21.08
+LN100617,2026-06-24,B02,Business,Rejected,551000,14.81
+LN100618,2026-06-24,B05,Two-Wheeler,Disbursed,89000,23.68
+LN100619,2026-06-24,B03,Personal,Disbursed,144000,18.61
+LN100620,2026-06-24,B05,Personal,Disbursed,160000,18.93
+LN100621,2026-06-24,B01,Personal,Disbursed,190000,16.56
+LN100622,2026-06-24,B02,Personal,Disbursed,274000,17.29
+LN100623,2026-06-24,B02,Two-Wheeler,Disbursed,72000,20.48
+LN100624,2026-06-24,B02,Two-Wheeler,Disbursed,93000,21.64
+LN100625,2026-06-25,B06,Business,Disbursed,504000,14.33
+LN100626,2026-06-25,B05,Personal,Rejected,136000,17.97
+LN100627,2026-06-25,B07,Personal,Rejected,146000,18.95
+LN100628,2026-06-25,B07,Two-Wheeler,Disbursed,77000,20.2
+LN100629,2026-06-25,B01,Two-Wheeler,Disbursed,83000,21.74
+LN100630,2026-06-26,B02,Business,Cancelled,559000,14.12
+LN100631,2026-06-26,B01,Business,Disbursed,653000,13.92
+LN100632,2026-06-26,B04,Two-Wheeler,Rejected,79000,20.23
+LN100633,2026-06-26,B01,Personal,Disbursed,221000,19.29
+LN100634,2026-06-26,B07,Personal,Disbursed,183000,19.47
+LN100635,2026-06-26,B01,Personal,Disbursed,177000,19.38
+LN100636,2026-06-26,B06,Two-Wheeler,Disbursed,106000,20.16
+LN100637,2026-06-26,B04,Two-Wheeler,Rejected,88000,19.85
+LN100638,2026-06-27,B06,Personal,Disbursed,194000,17.87
+LN100639,2026-06-27,B02,Two-Wheeler,Disbursed,67000,21.18
+LN100640,2026-06-27,B06,Two-Wheeler,Disbursed,83000,22.31
+LN100641,2026-06-27,B01,Business,Disbursed,312000,14.56
+LN100642,2026-06-27,B07,Business,Disbursed,515000,13.71
+LN100643,2026-06-27,B05,Two-Wheeler,Disbursed,79000,23.3
+LN100644,2026-06-27,B08,Personal,Disbursed,158000,19.63
+LN100645,2026-06-27,B08,Personal,Disbursed,172000,17.91
+LN100646,2026-06-27,B04,Personal,Rejected,175000,17.99
+LN100647,2026-06-28,B08,Personal,Cancelled,190000,15.78
+LN100648,2026-06-29,B05,Personal,Rejected,164000,18.46
+LN100649,2026-06-29,B03,Two-Wheeler,Disbursed,86000,20.94
+LN100650,2026-06-29,B04,Two-Wheeler,Disbursed,79000,21.5
+LN100651,2026-06-29,B06,Business,Disbursed,495000,14.79
+LN100652,2026-06-29,B08,Two-Wheeler,Disbursed,94000,22.29
+LN100653,2026-06-29,B01,Personal,Disbursed,174000,18.9
+LN100654,2026-06-29,B02,Two-Wheeler,Disbursed,84000,20.22
+LN100655,2026-06-29,B01,Business,Disbursed,478000,14.88
+LN100656,2026-06-29,B05,Personal,Disbursed,147000,18.88
+LN100657,2026-06-29,B03,Two-Wheeler,Disbursed,97000,20.74
+LN100658,2026-06-30,B01,Two-Wheeler,Disbursed,84000,20.18
+LN100659,2026-06-30,B03,Personal,Rejected,125000,18.48
+LN100660,2026-06-30,B05,Two-Wheeler,Disbursed,84000,21.5
+LN100661,2026-07-01,B03,Personal,Disbursed,141000,16.22
+LN100662,2026-07-01,B02,Two-Wheeler,Rejected,72000,20.77
+LN100663,2026-07-01,B01,Personal,Disbursed,105000,19.31
+LN100664,2026-07-01,B05,Two-Wheeler,Disbursed,93000,21.51
+LN100665,2026-07-01,B01,Two-Wheeler,Disbursed,80000,23.23
+LN100666,2026-07-01,B03,Two-Wheeler,Disbursed,86000,19.65
+LN100667,2026-07-02,B03,Two-Wheeler,Rejected,86000,23.15
+LN100668,2026-07-02,B03,Two-Wheeler,Disbursed,93000,20.31
+LN100669,2026-07-02,B08,Two-Wheeler,Disbursed,93000,19.43
+LN100670,2026-07-02,B04,Personal,Disbursed,131000,17.38
+LN100671,2026-07-02,B07,Two-Wheeler,Rejected,93000,18.82
+LN100672,2026-07-02,B01,Two-Wheeler,Rejected,82000,20.56
+LN100673,2026-07-03,B02,Two-Wheeler,Disbursed,119000,21.92
+LN100674,2026-07-03,B03,Two-Wheeler,Disbursed,74000,21.69
+LN100675,2026-07-03,B02,Business,Disbursed,598000,14.05
+LN100676,2026-07-03,B02,Two-Wheeler,Disbursed,85000,19.84
+LN100677,2026-07-03,B07,Two-Wheeler,Disbursed,102000,20.46
+LN100678,2026-07-03,B01,Two-Wheeler,Disbursed,91000,23.99
+LN100679,2026-07-03,B03,Two-Wheeler,Disbursed,79000,21.18
+LN100680,2026-07-04,B07,Personal,Disbursed,146000,17.44
+LN100681,2026-07-04,B03,Business,Disbursed,515000,13.87
+LN100682,2026-07-04,B08,Personal,Disbursed,178000,19.26
+LN100683,2026-07-04,B03,Personal,Disbursed,142000,17.81
+LN100684,2026-07-04,B07,Personal,Rejected,235000,18.45
+LN100685,2026-07-04,B06,Personal,Rejected,243000,16.77
+LN100686,2026-07-04,B04,Two-Wheeler,Disbursed,80000,20.52
+LN100687,2026-07-05,B05,Two-Wheeler,Disbursed,64000,21.09
+LN100688,2026-07-05,B03,Two-Wheeler,Rejected,106000,19.91
+LN100689,2026-07-05,B06,Personal,Disbursed,158000,17.24
+LN100690,2026-07-05,B03,Personal,Disbursed,145000,16.58
+LN100691,2026-07-06,B04,Two-Wheeler,Disbursed,84000,21.41
+LN100692,2026-07-06,B01,Two-Wheeler,Rejected,90000,19.65
+LN100693,2026-07-06,B06,Two-Wheeler,Disbursed,86000,21.09
+LN100694,2026-07-06,B06,Two-Wheeler,Rejected,81000,21.55
+LN100695,2026-07-06,B06,Two-Wheeler,Disbursed,66000,21.05
+LN100696,2026-07-06,B01,Two-Wheeler,Disbursed,98000,22.0
+LN100697,2026-07-06,B04,Personal,Disbursed,166000,17.33
+LN100698,2026-07-07,B06,Two-Wheeler,Disbursed,84000,22.17
+LN100699,2026-07-07,B07,Two-Wheeler,Disbursed,86000,22.0
+LN100700,2026-07-07,B01,Personal,Disbursed,159000,16.14
+LN100701,2026-07-07,B03,Personal,Disbursed,144000,17.52
+LN100702,2026-07-07,B08,Personal,Disbursed,116000,16.4
+LN100703,2026-07-07,B03,Two-Wheeler,Disbursed,83000,22.67
+LN100704,2026-07-07,B06,Personal,Disbursed,135000,17.37
+LN100705,2026-07-07,B05,Personal,Disbursed,176000,17.76
+LN100706,2026-07-07,B02,Two-Wheeler,Disbursed,92000,21.21
+LN100707,2026-07-07,B01,Personal,Disbursed,192000,16.83
+LN100708,2026-07-07,B06,Business,Disbursed,514000,14.15
+LN100709,2026-07-07,B01,Personal,Disbursed,126000,18.31
+LN100710,2026-07-07,B05,Two-Wheeler,Disbursed,95000,19.34
+LN100711,2026-07-08,B02,Two-Wheeler,Rejected,104000,21.73
+LN100712,2026-07-08,B02,Personal,Rejected,208000,16.41
+LN100713,2026-07-08,B07,Two-Wheeler,Disbursed,95000,21.65
+LN100714,2026-07-08,B05,Two-Wheeler,Disbursed,86000,21.21
+LN100715,2026-07-08,B06,Two-Wheeler,Disbursed,82000,22.4
+LN100716,2026-07-08,B03,Two-Wheeler,Disbursed,85000,21.51
+LN100717,2026-07-08,B07,Two-Wheeler,Disbursed,77000,21.47
+LN100718,2026-07-08,B06,Business,Disbursed,507000,14.51
+LN100719,2026-07-08,B08,Two-Wheeler,Disbursed,76000,21.78
+LN100720,2026-07-08,B03,Two-Wheeler,Disbursed,74000,20.75
+LN100721,2026-07-09,B05,Personal,Disbursed,67000,17.14
+LN100722,2026-07-09,B05,Two-Wheeler,Disbursed,71000,21.5
+LN100723,2026-07-09,B08,Two-Wheeler,Cancelled,92000,21.68
+LN100724,2026-07-09,B02,Personal,Disbursed,174000,17.84
+LN100725,2026-07-09,B03,Two-Wheeler,Disbursed,72000,21.81
+LN100726,2026-07-09,B07,Personal,Disbursed,102000,18.54
+LN100727,2026-07-09,B01,Personal,Rejected,156000,17.77
+LN100728,2026-07-09,B01,Personal,Disbursed,152000,17.97
+LN100729,2026-07-09,B04,Two-Wheeler,Rejected,83000,20.13
+LN100730,2026-07-10,B08,Business,Rejected,483000,14.76
+LN100731,2026-07-10,B07,Two-Wheeler,Disbursed,87000,20.59
+LN100732,2026-07-10,B05,Personal,Disbursed,154000,19.76
+LN100733,2026-07-10,B03,Business,Disbursed,742000,13.46
+LN100734,2026-07-10,B05,Two-Wheeler,Disbursed,77000,22.38
+LN100735,2026-07-10,B07,Business,Disbursed,656000,15.19
+LN100736,2026-07-10,B06,Two-Wheeler,Disbursed,86000,19.76
+LN100737,2026-07-10,B01,Two-Wheeler,Disbursed,53000,21.56
+LN100738,2026-07-11,B02,Two-Wheeler,Disbursed,104000,23.21
+LN100739,2026-07-11,B04,Two-Wheeler,Disbursed,51000,20.88
+LN100740,2026-07-11,B08,Business,Disbursed,457000,14.04
+LN100741,2026-07-11,B01,Two-Wheeler,Disbursed,90000,21.32
+LN100742,2026-07-11,B02,Two-Wheeler,Disbursed,81000,23.04
+LN100743,2026-07-11,B07,Business,Disbursed,566000,13.75
+LN100744,2026-07-11,B07,Personal,Disbursed,112000,17.98
+LN100745,2026-07-11,B06,Personal,Disbursed,119000,17.51
+LN100746,2026-07-12,B05,Two-Wheeler,Disbursed,85000,19.5
+LN100747,2026-07-12,B03,Two-Wheeler,Disbursed,81000,21.85
+LN100748,2026-07-12,B03,Two-Wheeler,Disbursed,90000,21.09
+LN100749,2026-07-12,B04,Business,Disbursed,534000,14.32
+LN100750,2026-07-12,B02,Business,Disbursed,589000,13.34
+LN100751,2026-07-12,B05,Two-Wheeler,Disbursed,100000,21.06
+LN100752,2026-07-12,B02,Two-Wheeler,Disbursed,88000,20.12
+LN100753,2026-07-13,B07,Two-Wheeler,Disbursed,89000,21.16
+LN100754,2026-07-13,B05,Personal,Cancelled,229000,15.73
+LN100755,2026-07-13,B08,Two-Wheeler,Rejected,85000,22.22
+LN100756,2026-07-13,B03,Two-Wheeler,Disbursed,85000,19.97
+LN100757,2026-07-13,B06,Personal,Disbursed,156000,16.33
+LN100758,2026-07-13,B05,Personal,Disbursed,162000,17.37
+LN100759,2026-07-14,B02,Personal,Disbursed,134000,17.92
+LN100760,2026-07-14,B02,Business,Rejected,708000,14.06
+LN100761,2026-07-14,B05,Personal,Disbursed,205000,18.59
+LN100762,2026-07-14,B01,Two-Wheeler,Cancelled,84000,19.79
+LN100763,2026-07-14,B06,Two-Wheeler,Cancelled,112000,20.37
+LN100764,2026-07-14,B07,Personal,Rejected,203000,19.15
+LN100765,2026-07-14,B08,Two-Wheeler,Rejected,80000,20.4
+LN100766,2026-07-14,B05,Two-Wheeler,Rejected,69000,19.97
+LN100767,2026-07-14,B05,Two-Wheeler,Disbursed,72000,19.54
+LN100768,2026-07-14,B04,Personal,Disbursed,250000,17.58
+LN100769,2026-07-14,B07,Two-Wheeler,Disbursed,79000,23.37
+LN100770,2026-07-15,B01,Personal,Cancelled,146000,18.95
+LN100771,2026-07-15,B01,Personal,Disbursed,145000,17.8
+LN100772,2026-07-15,B08,Business,Cancelled,662000,14.4
+LN100773,2026-07-16,B05,Personal,Disbursed,91000,16.52
+LN100774,2026-07-16,B01,Two-Wheeler,Rejected,94000,20.17
+LN100775,2026-07-16,B01,Two-Wheeler,Disbursed,91000,21.74
+LN100776,2026-07-16,B05,Two-Wheeler,Disbursed,72000,19.39
+LN100777,2026-07-17,B02,Two-Wheeler,Rejected,60000,20.47
+LN100778,2026-07-17,B05,Two-Wheeler,Disbursed,61000,22.02
+LN100779,2026-07-17,B02,Business,Disbursed,737000,13.01
+LN100780,2026-07-17,B08,Personal,Rejected,112000,19.26
+LN100781,2026-07-17,B03,Personal,Disbursed,114000,19.15
+LN100782,2026-07-17,B07,Personal,Disbursed,118000,16.44
+LN100783,2026-07-17,B04,Personal,Disbursed,198000,17.53
+LN100784,2026-07-18,B06,Personal,Disbursed,149000,17.89
+LN100785,2026-07-18,B03,Personal,Disbursed,129000,17.67
+LN100786,2026-07-18,B01,Personal,Disbursed,160000,18.97
+LN100787,2026-07-18,B08,Two-Wheeler,Rejected,88000,20.06
+LN100788,2026-07-18,B03,Personal,Rejected,215000,18.18
+LN100789,2026-07-18,B06,Two-Wheeler,Disbursed,103000,20.7
+LN100790,2026-07-18,B07,Two-Wheeler,Rejected,79000,21.2
+LN100791,2026-07-18,B01,Business,Disbursed,656000,14.95
+LN100792,2026-07-18,B03,Two-Wheeler,Disbursed,82000,20.44
+LN100793,2026-07-18,B05,Two-Wheeler,Disbursed,109000,20.69
+LN100794,2026-07-19,B08,Personal,Disbursed,147000,16.91
+LN100795,2026-07-19,B07,Two-Wheeler,Disbursed,90000,20.55
+LN100796,2026-07-19,B08,Personal,Rejected,187000,17.07
+LN100797,2026-07-19,B01,Personal,Disbursed,204000,16.54
+LN100798,2026-07-19,B05,Two-Wheeler,Disbursed,81000,23.13
+LN100799,2026-07-19,B05,Business,Rejected,557000,13.61
+LN100800,2026-07-19,B03,Two-Wheeler,Disbursed,82000,22.54
+LN100801,2026-07-19,B08,Two-Wheeler,Disbursed,72000,21.64
+LN100802,2026-07-19,B05,Two-Wheeler,Disbursed,75000,20.57
+LN100803,2026-07-20,B01,Personal,Rejected,129000,17.65
+LN100804,2026-07-20,B08,Personal,Disbursed,173000,15.2
+LN100805,2026-07-20,B04,Personal,Disbursed,188000,18.41
+LN100806,2026-07-20,B05,Personal,Disbursed,141000,18.8
+LN100807,2026-07-20,B03,Business,Disbursed,536000,13.45
+LN100808,2026-07-20,B03,Two-Wheeler,Disbursed,80000,21.73
+LN100809,2026-07-21,B04,Business,Disbursed,560000,14.39
+LN100810,2026-07-21,B01,Two-Wheeler,Disbursed,90000,20.78
+LN100811,2026-07-21,B06,Two-Wheeler,Disbursed,80000,22.38
+LN100812,2026-07-21,B06,Two-Wheeler,Disbursed,86000,19.88
+LN100813,2026-07-22,B06,Business,Disbursed,341000,15.6
+LN100814,2026-07-22,B04,Two-Wheeler,Rejected,89000,21.25
+LN100815,2026-07-22,B06,Two-Wheeler,Cancelled,96000,21.03
+LN100816,2026-07-22,B07,Two-Wheeler,Rejected,102000,22.85
+LN100817,2026-07-22,B08,Two-Wheeler,Rejected,62000,19.95
+LN100818,2026-07-22,B04,Personal,Disbursed,146000,15.39
+LN100819,2026-07-22,B04,Business,Disbursed,483000,14.35
+LN100820,2026-07-22,B01,Personal,Rejected,155000,19.61
+LN100821,2026-07-22,B03,Two-Wheeler,Disbursed,80000,20.51
+LN100822,2026-07-22,B01,Two-Wheeler,Rejected,71000,18.75
+LN100823,2026-07-23,B08,Two-Wheeler,Disbursed,106000,20.47
+LN100824,2026-07-23,B06,Personal,Cancelled,104000,19.47
+LN100825,2026-07-23,B03,Personal,Disbursed,135000,16.7
+LN100826,2026-07-23,B05,Personal,Cancelled,163000,15.85
+LN100827,2026-07-23,B03,Two-Wheeler,Disbursed,91000,19.13
+LN100828,2026-07-23,B06,Two-Wheeler,Disbursed,87000,22.85
+LN100829,2026-07-23,B03,Two-Wheeler,Disbursed,106000,20.73
+LN100830,2026-07-23,B03,Two-Wheeler,Rejected,83000,20.33
+LN100831,2026-07-24,B05,Business,Disbursed,412000,15.32
+LN100832,2026-07-24,B02,Personal,Rejected,185000,17.08
+LN100833,2026-07-24,B04,Two-Wheeler,Rejected,100000,21.93
+LN100834,2026-07-24,B08,Two-Wheeler,Disbursed,82000,21.25
+LN100835,2026-07-24,B06,Two-Wheeler,Disbursed,87000,21.05
+LN100836,2026-07-24,B08,Two-Wheeler,Disbursed,98000,21.14
+LN100837,2026-07-24,B03,Two-Wheeler,Disbursed,82000,22.36
+LN100838,2026-07-24,B03,Two-Wheeler,Disbursed,100000,21.57
+LN100839,2026-07-24,B07,Two-Wheeler,Disbursed,77000,20.81
+LN100840,2026-07-24,B04,Personal,Disbursed,190000,19.3
+LN100841,2026-07-24,B05,Two-Wheeler,Disbursed,84000,19.95
+LN100842,2026-07-25,B03,Two-Wheeler,Rejected,100000,21.68
+LN100843,2026-07-25,B03,Business,Rejected,543000,13.47
+LN100844,2026-07-25,B08,Personal,Rejected,219000,18.25
+LN100845,2026-07-25,B02,Business,Rejected,454000,15.69
+LN100846,2026-07-25,B03,Two-Wheeler,Cancelled,95000,19.98
+LN100847,2026-07-25,B07,Personal,Disbursed,128000,18.36
+LN100848,2026-07-25,B06,Personal,Cancelled,159000,19.84
+LN100849,2026-07-26,B01,Two-Wheeler,Disbursed,92000,19.88
+LN100850,2026-07-26,B06,Two-Wheeler,Disbursed,85000,20.43
+LN100851,2026-07-26,B05,Personal,Disbursed,143000,18.47
+LN100852,2026-07-26,B06,Two-Wheeler,Disbursed,83000,22.67
+LN100853,2026-07-26,B05,Personal,Disbursed,151000,20.37
+LN100854,2026-07-27,B03,Personal,Disbursed,104000,17.8
+LN100855,2026-07-27,B08,Personal,Disbursed,111000,14.38
+LN100856,2026-07-27,B02,Business,Disbursed,430000,12.86
+LN100857,2026-07-28,B01,Business,Disbursed,498000,13.15
+LN100858,2026-07-28,B05,Two-Wheeler,Disbursed,116000,20.41
+LN100859,2026-07-28,B08,Two-Wheeler,Cancelled,88000,21.53
+LN100860,2026-07-28,B01,Personal,Disbursed,222000,18.14
+LN100861,2026-07-28,B03,Personal,Disbursed,149000,15.15
+LN100862,2026-07-28,B01,Business,Disbursed,511000,15.35
+LN100863,2026-07-28,B01,Personal,Rejected,209000,18.2
+LN100864,2026-07-28,B02,Two-Wheeler,Disbursed,95000,19.76
+LN100865,2026-07-28,B05,Two-Wheeler,Disbursed,63000,20.95
+LN100866,2026-07-28,B05,Two-Wheeler,Disbursed,82000,21.82
+LN100867,2026-07-29,B02,Two-Wheeler,Cancelled,87000,22.93
+LN100868,2026-07-29,B03,Two-Wheeler,Disbursed,88000,20.5
+LN100869,2026-07-29,B06,Business,Cancelled,654000,14.33
+LN100870,2026-07-29,B01,Personal,Cancelled,142000,18.95
+LN100871,2026-07-29,B02,Personal,Cancelled,162000,14.83
+LN100872,2026-07-29,B03,Two-Wheeler,Disbursed,82000,20.28
+LN100873,2026-07-29,B02,Personal,Rejected,54000,18.16
+LN100874,2026-07-29,B07,Personal,Cancelled,211000,18.9
+LN100875,2026-07-29,B01,Personal,Disbursed,165000,19.34
+LN100876,2026-07-30,B04,Two-Wheeler,Disbursed,87000,21.27
+LN100877,2026-07-30,B01,Personal,Disbursed,148000,19.86
+LN100878,2026-07-30,B05,Personal,Cancelled,142000,17.82
+LN100879,2026-07-30,B01,Two-Wheeler,Rejected,98000,20.59
+LN100880,2026-07-30,B03,Personal,Disbursed,202000,15.79
+LN100881,2026-07-30,B03,Personal,Disbursed,162000,17.79
+LN100882,2026-07-30,B01,Personal,Disbursed,165000,18.57
+LN100883,2026-07-30,B08,Two-Wheeler,Disbursed,78000,21.09
+LN100884,2026-07-30,B01,Two-Wheeler,Disbursed,96000,20.47
+LN100885,2026-07-30,B08,Two-Wheeler,Disbursed,81000,21.39
+LN100886,2026-07-31,B03,Personal,Cancelled,105000,18.24
+LN100887,2026-07-31,B05,Two-Wheeler,Disbursed,80000,20.32
+LN100888,2026-07-31,B03,Two-Wheeler,Cancelled,85000,21.89
+LN100889,2026-07-31,B08,Personal,Disbursed,231000,17.49
+LN100890,2026-07-31,B02,Personal,Disbursed,181000,18.01
+LN100891,2026-07-31,B05,Two-Wheeler,Disbursed,77000,19.12
+LN100892,2026-07-31,B01,Business,Disbursed,501000,13.92
+LN100893,2026-07-31,B01,Two-Wheeler,Disbursed,55000,20.98
+LN100894,2026-07-31,B03,Business,Cancelled,541000,15.3
+LN100895,2026-07-31,B03,Two-Wheeler,Cancelled,84000,22.62
+LN100896,2026-08-01,B06,Business,Disbursed,572000,15.16
+LN100897,2026-08-01,B08,Personal,Disbursed,77000,18.51
+LN100898,2026-08-01,B06,Two-Wheeler,Disbursed,81000,19.47
+LN100899,2026-08-01,B06,Two-Wheeler,Disbursed,92000,22.96
+LN100900,2026-08-01,B06,Personal,Disbursed,211000,18.31
+LN100901,2026-08-01,B05,Two-Wheeler,Disbursed,69000,20.96
+LN100902,2026-08-01,B06,Two-Wheeler,Disbursed,81000,21.77
+LN100903,2026-08-01,B03,Personal,Disbursed,131000,18.75
+LN100904,2026-08-01,B03,Business,Rejected,314000,15.73
+LN100905,2026-08-01,B08,Personal,Disbursed,127000,17.86
+LN100906,2026-08-02,B03,Two-Wheeler,Cancelled,80000,21.46
+LN100907,2026-08-02,B01,Two-Wheeler,Rejected,102000,22.19
+LN100908,2026-08-02,B07,Two-Wheeler,Disbursed,101000,19.97
+LN100909,2026-08-02,B04,Two-Wheeler,Disbursed,67000,21.13
+LN100910,2026-08-02,B07,Personal,Disbursed,133000,20.26
+LN100911,2026-08-02,B04,Business,Disbursed,397000,14.77
+LN100912,2026-08-02,B01,Two-Wheeler,Cancelled,103000,20.15
+LN100913,2026-08-02,B05,Personal,Cancelled,32000,17.54
+LN100914,2026-08-03,B01,Personal,Rejected,206000,19.32
+LN100915,2026-08-03,B05,Two-Wheeler,Disbursed,63000,21.78
+LN100916,2026-08-03,B01,Two-Wheeler,Rejected,97000,22.95
+LN100917,2026-08-03,B01,Business,Disbursed,558000,13.93
+LN100918,2026-08-03,B06,Two-Wheeler,Disbursed,73000,20.9
+LN100919,2026-08-04,B07,Business,Disbursed,513000,14.4
+LN100920,2026-08-04,B04,Two-Wheeler,Rejected,93000,21.64
+LN100921,2026-08-04,B08,Two-Wheeler,Cancelled,109000,21.2
+LN100922,2026-08-04,B02,Two-Wheeler,Disbursed,102000,20.44
+LN100923,2026-08-04,B07,Two-Wheeler,Disbursed,106000,22.88
+LN100924,2026-08-05,B08,Two-Wheeler,Disbursed,100000,20.53
+LN100925,2026-08-05,B03,Personal,Disbursed,178000,18.26
+LN100926,2026-08-05,B01,Two-Wheeler,Disbursed,66000,21.37
+LN100927,2026-08-05,B07,Personal,Rejected,153000,16.54
+LN100928,2026-08-05,B01,Business,Disbursed,619000,14.74
+LN100929,2026-08-06,B05,Business,Rejected,422000,13.34
+LN100930,2026-08-06,B01,Business,Disbursed,539000,13.09
+LN100931,2026-08-06,B07,Business,Disbursed,675000,15.16
+LN100932,2026-08-06,B06,Two-Wheeler,Disbursed,90000,20.25
+LN100933,2026-08-06,B04,Business,Rejected,513000,14.06
+LN100934,2026-08-06,B05,Business,Rejected,598000,15.34
+LN100935,2026-08-06,B02,Personal,Disbursed,153000,17.58
+LN100936,2026-08-07,B06,Personal,Disbursed,198000,15.96
+LN100937,2026-08-07,B05,Personal,Disbursed,145000,16.54
+LN100938,2026-08-07,B08,Two-Wheeler,Disbursed,81000,22.33
+LN100939,2026-08-07,B05,Two-Wheeler,Disbursed,103000,19.73
+LN100940,2026-08-07,B06,Business,Disbursed,537000,13.56
+LN100941,2026-08-07,B04,Personal,Disbursed,159000,17.77
+LN100942,2026-08-08,B01,Two-Wheeler,Disbursed,81000,22.82
+LN100943,2026-08-08,B08,Two-Wheeler,Rejected,112000,19.28
+LN100944,2026-08-08,B03,Personal,Disbursed,148000,15.55
+LN100945,2026-08-08,B06,Two-Wheeler,Disbursed,75000,21.81
+LN100946,2026-08-08,B04,Two-Wheeler,Disbursed,79000,20.43
+LN100947,2026-08-08,B07,Two-Wheeler,Rejected,108000,22.15
+LN100948,2026-08-08,B08,Personal,Cancelled,107000,17.22
+LN100949,2026-08-09,B07,Two-Wheeler,Disbursed,93000,22.06
+LN100950,2026-08-09,B07,Business,Disbursed,703000,14.88
+LN100951,2026-08-09,B04,Personal,Disbursed,137000,18.62
+LN100952,2026-08-09,B06,Personal,Disbursed,221000,18.24
+LN100953,2026-08-09,B08,Personal,Rejected,174000,16.24
+LN100954,2026-08-09,B06,Personal,Disbursed,127000,18.67
+LN100955,2026-08-10,B04,Two-Wheeler,Disbursed,69000,20.13
+LN100956,2026-08-10,B08,Two-Wheeler,Disbursed,95000,23.45
+LN100957,2026-08-10,B08,Two-Wheeler,Disbursed,89000,20.01
+LN100958,2026-08-10,B04,Personal,Disbursed,51000,19.01
+LN100959,2026-08-10,B03,Two-Wheeler,Disbursed,89000,21.24
+LN100960,2026-08-10,B08,Two-Wheeler,Disbursed,91000,19.37
+LN100961,2026-08-10,B05,Personal,Disbursed,130000,17.99
+LN100962,2026-08-10,B07,Personal,Rejected,97000,16.03
+LN100963,2026-08-10,B04,Two-Wheeler,Disbursed,91000,19.7
+LN100964,2026-08-10,B02,Personal,Disbursed,181000,16.39
+LN100965,2026-08-10,B06,Personal,Disbursed,138000,19.58
+LN100966,2026-08-11,B03,Two-Wheeler,Disbursed,83000,23.82
+LN100967,2026-08-11,B07,Two-Wheeler,Disbursed,91000,22.15
+LN100968,2026-08-12,B01,Two-Wheeler,Disbursed,81000,19.85
+LN100969,2026-08-12,B08,Personal,Disbursed,196000,17.32
+LN100970,2026-08-12,B01,Personal,Disbursed,180000,19.52
+LN100971,2026-08-12,B03,Personal,Disbursed,115000,17.29
+LN100972,2026-08-12,B06,Two-Wheeler,Disbursed,71000,19.19
+LN100973,2026-08-12,B07,Business,Rejected,661000,13.76
+LN100974,2026-08-13,B02,Two-Wheeler,Disbursed,85000,20.92
+LN100975,2026-08-13,B05,Two-Wheeler,Disbursed,90000,19.86
+LN100976,2026-08-13,B03,Two-Wheeler,Disbursed,64000,21.83
+LN100977,2026-08-13,B01,Two-Wheeler,Disbursed,92000,22.54
+LN100978,2026-08-13,B01,Two-Wheeler,Disbursed,101000,21.27
+LN100979,2026-08-14,B02,Two-Wheeler,Disbursed,87000,19.98
+LN100980,2026-08-14,B05,Personal,Disbursed,59000,17.95
+LN100981,2026-08-14,B03,Personal,Disbursed,93000,17.33
+LN100982,2026-08-14,B05,Two-Wheeler,Disbursed,85000,20.1
+LN100983,2026-08-14,B08,Personal,Cancelled,119000,18.1
+LN100984,2026-08-14,B03,Personal,Disbursed,219000,17.84
+LN100985,2026-08-14,B05,Two-Wheeler,Disbursed,71000,22.18
+LN100986,2026-08-14,B07,Personal,Disbursed,193000,18.53
+LN100987,2026-08-14,B05,Two-Wheeler,Cancelled,87000,20.18
+LN100988,2026-08-14,B01,Personal,Disbursed,139000,18.02
+LN100989,2026-08-14,B06,Personal,Rejected,158000,16.71
+LN100990,2026-08-15,B02,Two-Wheeler,Rejected,103000,19.15
+LN100991,2026-08-15,B01,Two-Wheeler,Disbursed,92000,19.16
+LN100992,2026-08-15,B04,Two-Wheeler,Disbursed,90000,21.49
+LN100993,2026-08-15,B02,Two-Wheeler,Disbursed,90000,21.12
+LN100994,2026-08-15,B02,Personal,Disbursed,179000,18.63
+LN100995,2026-08-15,B01,Two-Wheeler,Disbursed,71000,24.24
+LN100996,2026-08-15,B03,Personal,Disbursed,81000,17.7
+LN100997,2026-08-16,B01,Two-Wheeler,Disbursed,85000,21.78
+LN100998,2026-08-16,B04,Two-Wheeler,Disbursed,80000,19.18
+LN100999,2026-08-16,B01,Two-Wheeler,Disbursed,102000,20.53
+LN101000,2026-08-16,B08,Two-Wheeler,Disbursed,67000,21.15
+LN101001,2026-08-16,B04,Personal,Disbursed,117000,19.08
+LN101002,2026-08-16,B05,Two-Wheeler,Disbursed,87000,20.45
+LN101003,2026-08-16,B07,Personal,Disbursed,209000,14.3
+LN101004,2026-08-16,B05,Two-Wheeler,Cancelled,84000,22.37
+LN101005,2026-08-16,B03,Business,Disbursed,559000,13.03
+LN101006,2026-08-17,B05,Two-Wheeler,Disbursed,99000,22.15
+LN101007,2026-08-17,B08,Two-Wheeler,Rejected,74000,19.75
+LN101008,2026-08-17,B03,Business,Cancelled,635000,15.36
+LN101009,2026-08-17,B01,Two-Wheeler,Rejected,99000,21.9
+LN101010,2026-08-17,B05,Personal,Disbursed,143000,18.78
+LN101011,2026-08-17,B03,Two-Wheeler,Disbursed,103000,21.72
+LN101012,2026-08-17,B07,Two-Wheeler,Cancelled,102000,20.68
+LN101013,2026-08-17,B01,Personal,Rejected,297000,14.96
+LN101014,2026-08-17,B02,Personal,Disbursed,112000,17.19
+LN101015,2026-08-17,B03,Personal,Disbursed,149000,18.72
+LN101016,2026-08-17,B01,Business,Disbursed,497000,12.73
+LN101017,2026-08-17,B01,Personal,Disbursed,155000,17.53
+LN101018,2026-08-17,B01,Personal,Rejected,176000,17.72
+LN101019,2026-08-17,B04,Two-Wheeler,Rejected,94000,22.88
+LN101020,2026-08-18,B06,Two-Wheeler,Disbursed,84000,21.86
+LN101021,2026-08-18,B07,Two-Wheeler,Disbursed,83000,21.16
+LN101022,2026-08-18,B05,Business,Disbursed,572000,13.25
+LN101023,2026-08-18,B01,Two-Wheeler,Disbursed,96000,22.57
+LN101024,2026-08-18,B01,Two-Wheeler,Disbursed,83000,22.5
+LN101025,2026-08-18,B06,Two-Wheeler,Rejected,78000,20.58
+LN101026,2026-08-18,B02,Two-Wheeler,Disbursed,88000,21.64
+LN101027,2026-08-18,B03,Personal,Disbursed,135000,19.48
+LN101028,2026-08-18,B02,Personal,Disbursed,176000,20.18
+LN101029,2026-08-18,B04,Personal,Disbursed,196000,18.28
+LN101030,2026-08-18,B04,Business,Rejected,602000,13.48
+LN101031,2026-08-19,B01,Personal,Cancelled,196000,19.01
+LN101032,2026-08-19,B07,Personal,Disbursed,207000,17.36
+LN101033,2026-08-19,B03,Two-Wheeler,Disbursed,80000,21.87
+LN101034,2026-08-19,B07,Personal,Disbursed,144000,21.39
+LN101035,2026-08-19,B06,Two-Wheeler,Disbursed,105000,20.78
+LN101036,2026-08-19,B08,Personal,Rejected,108000,19.36
+LN101037,2026-08-19,B08,Two-Wheeler,Rejected,71000,20.5
+LN101038,2026-08-19,B07,Two-Wheeler,Disbursed,91000,17.85
+LN101039,2026-08-20,B05,Two-Wheeler,Cancelled,67000,20.88
+LN101040,2026-08-20,B04,Personal,Disbursed,168000,17.96
+LN101041,2026-08-20,B02,Personal,Rejected,217000,17.74
+LN101042,2026-08-20,B04,Two-Wheeler,Disbursed,81000,20.99
+LN101043,2026-08-20,B01,Two-Wheeler,Disbursed,93000,20.44
+LN101044,2026-08-20,B07,Personal,Rejected,235000,15.75
+LN101045,2026-08-20,B06,Business,Rejected,759000,14.21
+LN101046,2026-08-20,B05,Two-Wheeler,Disbursed,96000,20.93
+LN101047,2026-08-20,B05,Two-Wheeler,Disbursed,75000,21.37
+LN101048,2026-08-21,B03,Two-Wheeler,Disbursed,51000,24.08
+LN101049,2026-08-21,B03,Business,Cancelled,546000,16.07
+LN101050,2026-08-21,B07,Two-Wheeler,Disbursed,81000,20.75
+LN101051,2026-08-21,B01,Two-Wheeler,Disbursed,79000,21.44
+LN101052,2026-08-21,B07,Personal,Disbursed,93000,20.8
+LN101053,2026-08-21,B03,Two-Wheeler,Disbursed,102000,17.6
+LN101054,2026-08-21,B04,Two-Wheeler,Disbursed,99000,21.12
+LN101055,2026-08-21,B07,Two-Wheeler,Disbursed,106000,20.79
+LN101056,2026-08-21,B04,Personal,Disbursed,177000,18.33
+LN101057,2026-08-21,B03,Personal,Cancelled,175000,18.62
+LN101058,2026-08-22,B05,Personal,Rejected,103000,19.94
+LN101059,2026-08-22,B06,Two-Wheeler,Disbursed,69000,21.55
+LN101060,2026-08-22,B06,Two-Wheeler,Disbursed,92000,20.99
+LN101061,2026-08-22,B08,Two-Wheeler,Disbursed,85000,21.31
+LN101062,2026-08-22,B07,Two-Wheeler,Rejected,86000,20.27
+LN101063,2026-08-22,B06,Two-Wheeler,Disbursed,89000,22.29
+LN101064,2026-08-22,B03,Personal,Disbursed,194000,17.65
+LN101065,2026-08-22,B01,Personal,Rejected,182000,17.58
+LN101066,2026-08-22,B02,Personal,Disbursed,179000,17.46
+LN101067,2026-08-22,B04,Business,Disbursed,845000,15.93
+LN101068,2026-08-22,B06,Personal,Disbursed,88000,18.1
+LN101069,2026-08-23,B05,Two-Wheeler,Disbursed,71000,19.94
+LN101070,2026-08-23,B06,Two-Wheeler,Disbursed,88000,23.5
+LN101071,2026-08-23,B06,Personal,Disbursed,94000,15.87
+LN101072,2026-08-23,B06,Personal,Disbursed,186000,15.8
+LN101073,2026-08-24,B05,Two-Wheeler,Cancelled,78000,19.12
+LN101074,2026-08-24,B02,Two-Wheeler,Disbursed,83000,20.3
+LN101075,2026-08-24,B01,Personal,Disbursed,212000,16.65
+LN101076,2026-08-24,B03,Two-Wheeler,Disbursed,59000,19.02
+LN101077,2026-08-24,B01,Business,Disbursed,380000,14.64
+LN101078,2026-08-24,B06,Two-Wheeler,Rejected,83000,21.56
+LN101079,2026-08-24,B04,Two-Wheeler,Disbursed,90000,21.76
+LN101080,2026-08-24,B04,Two-Wheeler,Rejected,84000,19.34
+LN101081,2026-08-25,B06,Two-Wheeler,Rejected,82000,20.09
+LN101082,2026-08-25,B06,Two-Wheeler,Disbursed,86000,19.83
+LN101083,2026-08-25,B07,Personal,Disbursed,157000,18.03
+LN101084,2026-08-25,B04,Two-Wheeler,Rejected,85000,20.65
+LN101085,2026-08-25,B03,Personal,Disbursed,137000,19.16
+LN101086,2026-08-25,B07,Personal,Disbursed,207000,18.77
+LN101087,2026-08-25,B05,Two-Wheeler,Disbursed,65000,21.71
+LN101088,2026-08-25,B07,Two-Wheeler,Disbursed,107000,21.88
+LN101089,2026-08-25,B08,Two-Wheeler,Disbursed,94000,21.8
+LN101090,2026-08-26,B02,Personal,Disbursed,98000,20.02
+LN101091,2026-08-26,B03,Personal,Rejected,116000,18.63
+LN101092,2026-08-26,B06,Personal,Disbursed,157000,18.16
+LN101093,2026-08-26,B01,Two-Wheeler,Disbursed,76000,19.28
+LN101094,2026-08-26,B07,Two-Wheeler,Rejected,89000,19.31
+LN101095,2026-08-26,B06,Business,Disbursed,364000,14.9
+LN101096,2026-08-27,B02,Two-Wheeler,Cancelled,69000,20.73
+LN101097,2026-08-27,B01,Two-Wheeler,Disbursed,78000,19.6
+LN101098,2026-08-27,B08,Two-Wheeler,Disbursed,95000,20.19
+LN101099,2026-08-27,B03,Two-Wheeler,Disbursed,98000,20.95
+LN101100,2026-08-27,B07,Two-Wheeler,Disbursed,92000,20.96
+LN101101,2026-08-27,B07,Two-Wheeler,Disbursed,70000,21.94
+LN101102,2026-08-28,B03,Personal,Disbursed,214000,17.6
+LN101103,2026-08-28,B05,Personal,Disbursed,106000,17.99
+LN101104,2026-08-28,B01,Two-Wheeler,Rejected,93000,21.55
+LN101105,2026-08-28,B06,Personal,Disbursed,163000,17.41
+LN101106,2026-08-28,B07,Two-Wheeler,Disbursed,104000,21.13
+LN101107,2026-08-29,B02,Personal,Cancelled,134000,18.43
+LN101108,2026-08-29,B03,Business,Disbursed,502000,13.87
+LN101109,2026-08-29,B04,Two-Wheeler,Disbursed,77000,21.16
+LN101110,2026-08-29,B01,Personal,Disbursed,167000,19.35
+LN101111,2026-08-29,B08,Personal,Disbursed,140000,18.7
+LN101112,2026-08-29,B01,Personal,Disbursed,105000,18.53
+LN101113,2026-08-29,B02,Business,Cancelled,423000,13.5
+LN101114,2026-08-29,B02,Two-Wheeler,Disbursed,84000,20.51
+LN101115,2026-08-29,B04,Personal,Disbursed,157000,18.09
+LN101116,2026-08-29,B06,Personal,Disbursed,145000,16.02
+LN101117,2026-08-29,B07,Two-Wheeler,Disbursed,110000,20.34
+LN101118,2026-08-30,B07,Two-Wheeler,Disbursed,91000,20.17
+LN101119,2026-08-30,B01,Two-Wheeler,Disbursed,94000,20.49
+LN101120,2026-08-30,B06,Personal,Cancelled,245000,16.56
+LN101121,2026-08-30,B06,Personal,Disbursed,147000,19.42
+LN101122,2026-08-30,B05,Two-Wheeler,Rejected,84000,20.86
+LN101123,2026-08-30,B06,Business,Disbursed,475000,13.85
+LN101124,2026-08-30,B02,Two-Wheeler,Disbursed,79000,21.07
+LN101125,2026-08-31,B02,Personal,Disbursed,200000,14.73
+LN101126,2026-08-31,B04,Two-Wheeler,Disbursed,94000,20.63
+LN101127,2026-08-31,B05,Personal,Disbursed,109000,19.64
+LN101128,2026-08-31,B03,Personal,Disbursed,181000,16.04
+LN101129,2026-08-31,B07,Personal,Disbursed,103000,17.04
+LN101130,2026-08-31,B02,Two-Wheeler,Disbursed,90000,19.77
+LN101131,2026-08-31,B08,Personal,Disbursed,196000,17.85
+LN101132,2026-08-31,B02,Personal,Disbursed,93000,19.2
+LN101133,2026-08-31,B02,Personal,Disbursed,167000,16.2
+LN101134,2026-08-31,B06,Two-Wheeler,Disbursed,85000,21.12
+LN101135,2026-08-31,B07,Two-Wheeler,Rejected,67000,21.25
+LN101136,2026-09-01,B05,Two-Wheeler,Disbursed,67000,21.07
+LN101137,2026-09-01,B07,Two-Wheeler,Disbursed,116000,21.27
+LN101138,2026-09-01,B03,Two-Wheeler,Rejected,89000,18.96
+LN101139,2026-09-01,B02,Business,Disbursed,482000,13.84
+LN101139,2026-09-01,B02,Business,Disbursed,482000,13.84
+LN101140,2026-09-01,B02,Personal,Disbursed,231000,18.55
+LN101141,2026-09-01,B07,Personal,Cancelled,189000,17.56
+LN101142,2026-09-01,B04,Business,Disbursed,638000,14.47
+LN101143,2026-09-02,B07,Personal,Disbursed,162000,18.68
+LN101144,2026-09-02,B04,Two-Wheeler,Disbursed,70000,22.76
+LN101145,2026-09-02,B03,Two-Wheeler,Disbursed,94000,18.36
+LN101146,2026-09-02,B04,Personal,Cancelled,181000,16.59
+LN101147,2026-09-02,B05,Two-Wheeler,Disbursed,67000,19.03
+LN101148,2026-09-02,B07,Personal,Disbursed,203000,17.11
+LN101149,2026-09-03,B08,Business,Disbursed,657000,14.99
+LN101150,2026-09-03,B07,Business,Rejected,457000,13.29
+LN101151,2026-09-03,B01,Business,Disbursed,551000,14.18
+LN101151,2026-09-03,B01,Business,Disbursed,551000,14.18
+LN101152,2026-09-03,B02,Personal,Rejected,187000,17.85
+LN101153,2026-09-03,B08,Personal,Disbursed,124000,17.06
+LN101154,2026-09-03,B01,Two-Wheeler,Disbursed,94000,21.15
+LN101155,2026-09-04,B06,Business,Disbursed,515000,15.7
+LN101156,2026-09-04,B02,Personal,Disbursed,137000,19.05
+LN101157,2026-09-04,B07,Business,Rejected,575000,14.93
+LN101158,2026-09-04,B01,Two-Wheeler,Disbursed,82000,21.23
+LN101159,2026-09-04,B06,Personal,Disbursed,95000,15.85
+LN101160,2026-09-04,B08,Two-Wheeler,Disbursed,99000,20.06
+LN101161,2026-09-04,B02,Business,Disbursed,661000,14.58
+LN101162,2026-09-04,B06,Two-Wheeler,Disbursed,88000,20.97
+LN101163,2026-09-04,B03,Two-Wheeler,Disbursed,81000,22.29
+LN101164,2026-09-04,B02,Business,Cancelled,542000,14.66
+LN101165,2026-09-05,B01,Two-Wheeler,Rejected,62000,22.74
+LN101166,2026-09-05,B07,Personal,Disbursed,172000,17.28
+LN101166,2026-09-05,B07,Personal,Disbursed,172000,17.28
+LN101167,2026-09-05,B02,Personal,Disbursed,145000,17.52
+LN101168,2026-09-05,B01,Business,Disbursed,465000,13.82
+LN101168,2026-09-05,B01,Business,Disbursed,465000,13.82
+LN101169,2026-09-05,B04,Business,Cancelled,639000,14.67
+LN101170,2026-09-05,B04,Personal,Disbursed,173000,16.54
+LN101171,2026-09-05,B06,Personal,Disbursed,255000,20.57
+LN101172,2026-09-05,B03,Personal,Rejected,164000,17.44
+LN101173,2026-09-05,B05,Two-Wheeler,Disbursed,83000,20.45
+LN101173,2026-09-05,B05,Two-Wheeler,Disbursed,83000,20.45
+LN101174,2026-09-05,B08,Two-Wheeler,Disbursed,76000,20.69
+LN101175,2026-09-05,B06,Two-Wheeler,Disbursed,74000,22.31
+LN101176,2026-09-05,B05,Business,Disbursed,451000,14.99
+LN101177,2026-09-06,B07,Personal,Cancelled,131000,18.19
+LN101178,2026-09-06,B03,Two-Wheeler,Disbursed,77000,19.55
+LN101178,2026-09-06,B03,Two-Wheeler,Disbursed,77000,19.55
+LN101179,2026-09-06,B01,Personal,Rejected,87000,16.67
+LN101180,2026-09-06,B08,Personal,Disbursed,88000,17.18
+LN101181,2026-09-06,B03,Business,Disbursed,542000,13.84
+LN101182,2026-09-06,B03,Two-Wheeler,Disbursed,100000,19.36
+LN101183,2026-09-06,B06,Business,Disbursed,495000,15.08
+LN101184,2026-09-06,B06,Two-Wheeler,Disbursed,76000,23.91
+LN101185,2026-09-07,B02,Two-Wheeler,Disbursed,57000,20.51
+LN101186,2026-09-07,B02,Two-Wheeler,Disbursed,99000,19.27
+LN101187,2026-09-07,B06,Two-Wheeler,Disbursed,96000,22.44
+LN101188,2026-09-07,B03,Two-Wheeler,Disbursed,88000,20.76
+LN101188,2026-09-07,B03,Two-Wheeler,Disbursed,88000,20.76
+LN101189,2026-09-07,B07,Personal,Disbursed,106000,16.86
+LN101190,2026-09-08,B06,Two-Wheeler,Cancelled,82000,22.94
+LN101191,2026-09-08,B06,Two-Wheeler,Disbursed,107000,21.89
+LN101192,2026-09-08,B08,Business,Disbursed,518000,13.89
+LN101193,2026-09-08,B02,Business,Rejected,562000,14.32
+LN101194,2026-09-08,B02,Personal,Disbursed,155000,18.58
+LN101195,2026-09-08,B06,Two-Wheeler,Disbursed,79000,19.82
+LN101196,2026-09-08,B03,Two-Wheeler,Rejected,88000,20.61
+LN101197,2026-09-08,B06,Two-Wheeler,Disbursed,77000,19.07
+LN101197,2026-09-08,B06,Two-Wheeler,Disbursed,77000,19.07
+LN101198,2026-09-08,B03,Two-Wheeler,Disbursed,75000,22.07
+LN101199,2026-09-08,B03,Personal,Disbursed,114000,16.68
+LN101200,2026-09-09,B07,Personal,Disbursed,206000,18.07
+LN101201,2026-09-09,B06,Business,Disbursed,607000,13.03
+LN101202,2026-09-09,B04,Personal,Disbursed,213000,17.37
+LN101203,2026-09-09,B03,Personal,Rejected,153000,15.5
+LN101204,2026-09-09,B08,Business,Disbursed,665000,15.46
+LN101205,2026-09-09,B01,Two-Wheeler,Disbursed,90000,20.92
+LN101206,2026-09-09,B03,Personal,Cancelled,146000,19.69
+LN101207,2026-09-09,B02,Two-Wheeler,Disbursed,107000,21.33
+LN101208,2026-09-09,B04,Two-Wheeler,Disbursed,95000,21.01
+LN101209,2026-09-09,B08,Business,Cancelled,657000,14.0
+LN101210,2026-09-09,B06,Two-Wheeler,Disbursed,76000,21.05
+LN101211,2026-09-09,B01,Two-Wheeler,Rejected,79000,23.79
+LN101212,2026-09-09,B01,Personal,Disbursed,157000,19.53
+LN101213,2026-09-09,B06,Personal,Disbursed,174000,18.16
+LN101214,2026-09-10,B02,Business,Disbursed,598000,14.94
+LN101215,2026-09-10,B03,Two-Wheeler,Disbursed,86000,20.56
+LN101216,2026-09-10,B03,Two-Wheeler,Disbursed,85000,22.27
+LN101217,2026-09-10,B03,Two-Wheeler,Disbursed,85000,19.96
+LN101218,2026-09-11,B03,Two-Wheeler,Disbursed,105000,21.09
+LN101219,2026-09-11,B05,Personal,Disbursed,164000,19.82
+LN101220,2026-09-11,B06,Personal,Rejected,148000,17.69
+LN101221,2026-09-11,B02,Two-Wheeler,Disbursed,72000,20.3
+LN101221,2026-09-11,B02,Two-Wheeler,Disbursed,72000,20.3
+LN101222,2026-09-11,B07,Two-Wheeler,Disbursed,94000,19.17
+LN101223,2026-09-11,B01,Personal,Disbursed,135000,20.09
+LN101224,2026-09-11,B03,Two-Wheeler,Disbursed,90000,22.33
+LN101225,2026-09-12,B06,Two-Wheeler,Rejected,82000,22.35
+LN101226,2026-09-12,B02,Two-Wheeler,Disbursed,95000,20.28
+LN101227,2026-09-12,B05,Two-Wheeler,Disbursed,93000,19.92
+LN101228,2026-09-12,B06,Personal,Disbursed,155000,18.55
+LN101229,2026-09-12,B04,Business,Rejected,438000,14.55
+LN101230,2026-09-12,B01,Two-Wheeler,Disbursed,68000,20.65
+LN101231,2026-09-12,B08,Business,Rejected,386000,14.15
+LN101232,2026-09-13,B08,Two-Wheeler,Disbursed,91000,23.26
+LN101233,2026-09-13,B05,Business,Disbursed,522000,13.71
+LN101233,2026-09-13,B05,Business,Disbursed,522000,13.71
+LN101234,2026-09-13,B03,Two-Wheeler,Disbursed,73000,20.9
+LN101235,2026-09-13,B08,Personal,Disbursed,176000,17.09
+LN101236,2026-09-13,B01,Business,Disbursed,664000,14.52
+LN101237,2026-09-13,B06,Personal,Disbursed,223000,17.89
+LN101237,2026-09-13,B06,Personal,Disbursed,223000,17.89
+LN101238,2026-09-13,B04,Two-Wheeler,Rejected,82000,19.83
+LN101239,2026-09-14,B05,Personal,Disbursed,208000,17.88
+LN101240,2026-09-14,B01,Two-Wheeler,Rejected,79000,21.53
+LN101241,2026-09-14,B05,Personal,Cancelled,193000,17.85
+LN101242,2026-09-14,B03,Business,Disbursed,378000,14.65
+LN101242,2026-09-14,B03,Business,Disbursed,378000,14.65
+LN101243,2026-09-14,B02,Two-Wheeler,Disbursed,111000,21.09
+LN101244,2026-09-14,B01,Personal,Disbursed,202000,16.65
+LN101245,2026-09-14,B01,Two-Wheeler,Rejected,81000,21.82
+LN101246,2026-09-15,B04,Personal,Disbursed,142000,17.49
+LN101247,2026-09-15,B01,Personal,Disbursed,115000,19.91
+LN101248,2026-09-15,B07,Two-Wheeler,Rejected,88000,20.42
+LN101249,2026-09-15,B01,Two-Wheeler,Disbursed,68000,21.8
+LN101249,2026-09-15,B01,Two-Wheeler,Disbursed,68000,21.8
+LN101250,2026-09-15,B01,Personal,Disbursed,110000,15.41
+LN101251,2026-09-15,B07,Personal,Rejected,196000,17.5
+LN101252,2026-09-15,B05,Business,Disbursed,523000,13.3
+LN101253,2026-09-15,B04,Business,Disbursed,525000,13.65
+LN101254,2026-09-16,B02,Personal,Disbursed,181000,16.51
+LN101255,2026-09-16,B07,Two-Wheeler,Disbursed,85000,22.53
+LN101256,2026-09-16,B01,Two-Wheeler,Disbursed,87000,20.22
+LN101257,2026-09-16,B03,Two-Wheeler,Disbursed,98000,20.64
+LN101258,2026-09-16,B05,Personal,Disbursed,125000,18.25
+LN101259,2026-09-16,B04,Business,Disbursed,405000,15.23
+LN101259,2026-09-16,B04,Business,Disbursed,405000,15.23
+LN101260,2026-09-16,B01,Two-Wheeler,Disbursed,81000,22.54
+LN101261,2026-09-16,B03,Two-Wheeler,Disbursed,79000,19.98
+LN101262,2026-09-16,B01,Two-Wheeler,Disbursed,79000,20.04
+LN101263,2026-09-16,B08,Business,Disbursed,747000,14.45
+LN101263,2026-09-16,B08,Business,Disbursed,747000,14.45
+LN101264,2026-09-16,B03,Two-Wheeler,Disbursed,98000,21.07
+LN101264,2026-09-16,B03,Two-Wheeler,Disbursed,98000,21.07
+LN101265,2026-09-16,B03,Two-Wheeler,Disbursed,67000,20.8
+LN101266,2026-09-16,B03,Two-Wheeler,Disbursed,102000,20.49
+LN101267,2026-09-16,B06,Personal,Disbursed,144000,18.71
+LN101267,2026-09-16,B06,Personal,Disbursed,144000,18.71
+LN101268,2026-09-17,B03,Business,Rejected,539000,14.5
+LN101269,2026-09-17,B08,Two-Wheeler,Disbursed,75000,20.79
+LN101270,2026-09-17,B01,Personal,Disbursed,209000,19.38
+LN101271,2026-09-17,B04,Two-Wheeler,Disbursed,85000,20.83
+LN101272,2026-09-17,B05,Two-Wheeler,Disbursed,102000,21.64
+LN101273,2026-09-17,B07,Two-Wheeler,Disbursed,79000,20.84
+LN101274,2026-09-17,B05,Two-Wheeler,Disbursed,70000,20.88
+LN101275,2026-09-17,B04,Personal,Disbursed,175000,18.47
+LN101275,2026-09-17,B04,Personal,Disbursed,175000,18.47
+LN101276,2026-09-17,B03,Two-Wheeler,Disbursed,78000,19.92
+LN101277,2026-09-17,B05,Two-Wheeler,Rejected,92000,22.18
+LN101278,2026-09-17,B01,Two-Wheeler,Cancelled,91000,22.24
+LN101279,2026-09-17,B05,Personal,Disbursed,126000,18.28
+LN101280,2026-09-17,B06,Two-Wheeler,Disbursed,93000,20.66
+LN101281,2026-09-18,B05,Two-Wheeler,Disbursed,62000,21.26
+LN101281,2026-09-18,B05,Two-Wheeler,Disbursed,62000,21.26
+LN101282,2026-09-18,B04,Two-Wheeler,Rejected,103000,19.82
+LN101283,2026-09-18,B06,Personal,Disbursed,148000,17.83
+LN101283,2026-09-18,B06,Personal,Disbursed,148000,17.83
+LN101284,2026-09-18,B06,Two-Wheeler,Disbursed,106000,21.95
+LN101284,2026-09-18,B06,Two-Wheeler,Disbursed,106000,21.95
+LN101285,2026-09-18,B02,Personal,Disbursed,214000,18.13
+LN101286,2026-09-18,B03,Two-Wheeler,Disbursed,106000,21.01
+LN101286,2026-09-18,B03,Two-Wheeler,Disbursed,106000,21.01
+LN101287,2026-09-18,B07,Business,Disbursed,646000,13.52
+LN101288,2026-09-19,B07,Two-Wheeler,Disbursed,97000,20.23
+LN101289,2026-09-19,B05,Business,Cancelled,562000,13.8
+LN101290,2026-09-19,B03,Two-Wheeler,Disbursed,98000,20.74
+LN101291,2026-09-19,B03,Personal,Disbursed,137000,19.28
+LN101292,2026-09-19,B01,Two-Wheeler,Disbursed,78000,19.41
+LN101293,2026-09-19,B02,Personal,Disbursed,140000,18.23
+LN101294,2026-09-19,B06,Personal,Disbursed,105000,17.33
+LN101295,2026-09-20,B01,Business,Disbursed,268000,14.84
+LN101296,2026-09-20,B07,Business,Disbursed,617000,14.33
+LN101297,2026-09-20,B01,Business,Disbursed,433000,15.94
+LN101298,2026-09-20,B03,Personal,Cancelled,191000,21.43
+LN101299,2026-09-20,B05,Two-Wheeler,Cancelled,68000,20.98
+LN101300,2026-09-20,B01,Business,Disbursed,494000,15.48
+LN101301,2026-09-20,B05,Personal,Disbursed,97000,17.33
+LN101301,2026-09-20,B05,Personal,Disbursed,97000,17.33
+LN101302,2026-09-20,B06,Personal,Disbursed,94000,17.72
+LN101303,2026-09-20,B05,Two-Wheeler,Disbursed,80000,20.66
+LN101303,2026-09-20,B05,Two-Wheeler,Disbursed,80000,20.66
+LN101304,2026-09-20,B05,Two-Wheeler,Disbursed,88000,20.48
+LN101305,2026-09-20,B01,Personal,Cancelled,81000,20.49
+LN101306,2026-09-20,B05,Two-Wheeler,Disbursed,65000,20.76
+LN101306,2026-09-20,B05,Two-Wheeler,Disbursed,65000,20.76
+LN101307,2026-09-20,B08,Personal,Disbursed,201000,18.25
+LN101307,2026-09-20,B08,Personal,Disbursed,201000,18.25
+LN101308,2026-09-20,B01,Two-Wheeler,Disbursed,69000,23.59
+LN101309,2026-09-20,B07,Personal,Rejected,122000,17.05
+LN101310,2026-09-20,B05,Two-Wheeler,Rejected,71000,20.6
+LN101311,2026-09-20,B04,Two-Wheeler,Rejected,83000,19.09
+LN101312,2026-09-21,B05,Two-Wheeler,Disbursed,60000,19.37
+LN101313,2026-09-21,B04,Two-Wheeler,Rejected,92000,19.02
+LN101314,2026-09-22,B06,Two-Wheeler,Rejected,95000,20.35
+LN101315,2026-09-22,B05,Personal,Cancelled,206000,14.81
+LN101316,2026-09-22,B01,Two-Wheeler,Disbursed,90000,21.0
+LN101317,2026-09-22,B07,Personal,Disbursed,163000,16.93
+LN101317,2026-09-22,B07,Personal,Disbursed,163000,16.93
+LN101318,2026-09-22,B01,Two-Wheeler,Disbursed,84000,21.14
+LN101319,2026-09-22,B08,Two-Wheeler,Disbursed,91000,20.61
+LN101320,2026-09-22,B07,Personal,Disbursed,221000,17.99
+LN101321,2026-09-23,B01,Personal,Disbursed,118000,17.05
+LN101322,2026-09-23,B06,Two-Wheeler,Disbursed,88000,21.52
+LN101322,2026-09-23,B06,Two-Wheeler,Disbursed,88000,21.52
+LN101323,2026-09-23,B03,Two-Wheeler,Disbursed,110000,19.61
+LN101324,2026-09-23,B05,Personal,Disbursed,125000,18.93
+LN101325,2026-09-23,B03,Two-Wheeler,Disbursed,68000,22.32
+LN101326,2026-09-23,B06,Personal,Disbursed,138000,17.3
+LN101327,2026-09-24,B01,Two-Wheeler,Disbursed,104000,19.11
+LN101327,2026-09-24,B01,Two-Wheeler,Disbursed,104000,19.11
+LN101328,2026-09-24,B07,Personal,Disbursed,69000,16.48
+LN101328,2026-09-24,B07,Personal,Disbursed,69000,16.48
+LN101329,2026-09-24,B08,Personal,Disbursed,111000,19.0
+LN101329,2026-09-24,B08,Personal,Disbursed,111000,19.0
+LN101330,2026-09-24,B02,Business,Disbursed,531000,13.92
+LN101331,2026-09-24,B05,Personal,Disbursed,169000,17.93
+LN101332,2026-09-24,B04,Two-Wheeler,Disbursed,84000,20.53
+LN101333,2026-09-24,B07,Two-Wheeler,Disbursed,89000,24.4
+LN101333,2026-09-24,B07,Two-Wheeler,Disbursed,89000,24.4
+LN101334,2026-09-24,B08,Two-Wheeler,Rejected,74000,21.55
+LN101335,2026-09-24,B01,Two-Wheeler,Disbursed,81000,22.98
+LN101335,2026-09-24,B01,Two-Wheeler,Disbursed,81000,22.98
+LN101336,2026-09-24,B01,Two-Wheeler,Rejected,75000,20.18
+LN101337,2026-09-25,B03,Two-Wheeler,Disbursed,82000,20.22
+LN101338,2026-09-25,B02,Two-Wheeler,Disbursed,99000,20.62
+LN101339,2026-09-25,B02,Two-Wheeler,Disbursed,80000,19.56
+LN101340,2026-09-25,B05,Two-Wheeler,Disbursed,90000,22.16
+LN101341,2026-09-25,B01,Business,Disbursed,462000,14.52
+LN101342,2026-09-25,B07,Personal,Disbursed,114000,18.04
+LN101343,2026-09-26,B01,Personal,Disbursed,114000,17.77
+LN101344,2026-09-26,B06,Personal,Disbursed,247000,18.07
+LN101345,2026-09-26,B07,Two-Wheeler,Disbursed,97000,17.92
+LN101346,2026-09-26,B05,Business,Disbursed,824000,13.9
+LN101347,2026-09-26,B05,Business,Disbursed,660000,15.48
+LN101348,2026-09-26,B05,Two-Wheeler,Cancelled,90000,20.55
+LN101349,2026-09-26,B03,Two-Wheeler,Rejected,82000,19.99
+LN101350,2026-09-27,B05,Two-Wheeler,Disbursed,109000,21.69
+LN101351,2026-09-27,B07,Two-Wheeler,Disbursed,73000,23.3
+LN101352,2026-09-27,B08,Personal,Disbursed,123000,18.02
+LN101353,2026-09-27,B04,Personal,Disbursed,144000,17.63
+LN101354,2026-09-27,B05,Two-Wheeler,Disbursed,104000,20.21
+LN101354,2026-09-27,B05,Two-Wheeler,Disbursed,104000,20.21
+LN101355,2026-09-27,B08,Two-Wheeler,Disbursed,84000,21.62
+LN101356,2026-09-27,B04,Two-Wheeler,Disbursed,89000,20.67
+LN101356,2026-09-27,B04,Two-Wheeler,Disbursed,89000,20.67
+LN101357,2026-09-27,B03,Personal,Cancelled,134000,19.95
+LN101358,2026-09-27,B02,Personal,Disbursed,117000,18.54
+LN101359,2026-09-27,B01,Business,Disbursed,567000,14.62
+LN101360,2026-09-27,B01,Two-Wheeler,Cancelled,79000,21.3
+LN101361,2026-09-27,B02,Personal,Disbursed,143000,15.59
+LN101362,2026-09-27,B05,Personal,Disbursed,178000,15.77
+LN101363,2026-09-28,B05,Business,Disbursed,382000,16.29
+LN101363,2026-09-28,B05,Business,Disbursed,382000,16.29
+LN101364,2026-09-28,B01,Two-Wheeler,Disbursed,86000,20.0
+LN101365,2026-09-28,B08,Personal,Disbursed,120000,16.45
+LN101366,2026-09-28,B02,Two-Wheeler,Disbursed,91000,21.35
+LN101366,2026-09-28,B02,Two-Wheeler,Disbursed,91000,21.35
+LN101367,2026-09-28,B04,Personal,Disbursed,208000,17.53
+LN101368,2026-09-28,B01,Two-Wheeler,Disbursed,103000,20.12
+LN101369,2026-09-28,B04,Two-Wheeler,Disbursed,83000,20.18
+LN101370,2026-09-28,B08,Personal,Rejected,146000,17.67
+LN101371,2026-09-28,B01,Two-Wheeler,Rejected,78000,19.92
+LN101372,2026-09-29,B01,Business,Disbursed,576000,14.74
+LN101373,2026-09-29,B01,Personal,Disbursed,136000,18.0
+LN101374,2026-09-29,B01,Business,Disbursed,647000,14.0
+LN101375,2026-09-29,B02,Two-Wheeler,Rejected,85000,21.28
+LN101376,2026-09-29,B06,Personal,Disbursed,112000,18.35
+LN101377,2026-09-29,B01,Two-Wheeler,Cancelled,81000,20.58
+LN101378,2026-09-29,B07,Personal,Disbursed,163000,18.92
+LN101379,2026-09-29,B02,Two-Wheeler,Disbursed,69000,20.51
+LN101380,2026-09-30,B06,Business,Cancelled,675000,14.36
+LN101381,2026-09-30,B02,Personal,Cancelled,126000,19.1
+LN101382,2026-09-30,B01,Two-Wheeler,Disbursed,101000,21.3
+LN101383,2026-09-30,B05,Two-Wheeler,Disbursed,81000,19.29
+LN101383,2026-09-30,B05,Two-Wheeler,Disbursed,81000,19.29
+LN101384,2026-09-30,B01,Two-Wheeler,Cancelled,68000,21.27
+LN101385,2026-09-30,B03,Two-Wheeler,Disbursed,82000,21.12</script>
+<script type="text/plain" id="br">branch_id,branch_name,region,manager_code
+B01,Pune,West,M01
+B01,Pune,West,M09
+B02,Nashik,West,M02
+B03,Indore,Central,M03
+B04,Bhopal,Central,M04
+B05,Jaipur,North,M05
+B06,Lucknow,North,M06
+B07,Coimbatore,South,M07
+B07,Coimbatore,South,M10
+B08,Mysuru,South,M08</script>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,h,cls)=>{const e=document.createElement(tag);e.innerHTML=h;if(cls)e.className=cls;return e};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function save(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click()}
+const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+const inr=n=>(n<0?'−':'')+'₹'+Math.abs(n).toLocaleString('en-IN');
+function bars(box,data,fmt,max){const top=Math.max(...data.map(d=>Math.abs(d[1]))),m=max||top||1;
+ box.innerHTML=data.map(([n,v])=>`<div class="bar${Math.abs(v)===top?' top':''}"><span>${n}</span><span><i style="width:${Math.abs(v)/m*100}%"></i></span><b>${fmt(v)}</b></div>`).join('')}
+function pick(box,labels,fn,first=0){labels.forEach((l,i)=>{const b=el('button',l);b.type='button';b.onclick=()=>{[...box.children].forEach(c=>c.setAttribute('aria-pressed',c===b));fn(i)};b.setAttribute('aria-pressed',i===first);box.append(b)});fn(first)}
+const csv=id=>$(id).textContent.trim().split(/\r?\n/).slice(1).map(r=>r.split(','));
+const L=csv('loans').map(r=>({id:r[0],date:r[1],br:r[2],prod:r[3],st:r[4],amt:+r[5],rate:+r[6]}));
+const B=csv('br'),seen=new Set(),ONE=L.filter(l=>!seen.has(l.id)&&seen.add(l.id)),NET=ONE.filter(l=>l.st==='Disbursed');
+const JAS=l=>l.date>='2026-07-01', copies=br=>B.filter(b=>b[0]===br).length;
+const sum=a=>a.reduce((s,l)=>s+l.amt,0);
+$('dlL').onclick=()=>save('kosha_loans.csv',$('loans').textContent);
+$('dlB').onclick=()=>save('kosha_branches.csv',$('br').textContent);
+
+const RUN=[['Run 1: 18.2%',0,1,0],['Run 2: 12.4%',1,0,0],['Run 3: 11.5%',1,1,1],['Correct: 9.7%',1,1,0]];
+function hero(){const d=$('dd').checked,s=$('ds').checked,j=+$('dj').value;let rows=(d?ONE:L).filter(l=>!s||l.st==='Disbursed');
+ if(j===1)rows=rows.flatMap(l=>Array(copies(l.br)).fill(l));
+ const a=sum(rows.filter(l=>!JAS(l))),b=sum(rows.filter(JAS));
+ bars($('rev'),[['Apr-Jun',a],['Jul-Sep',b]],inr,130000000);$('g').textContent=((b/a-1)*100).toFixed(1)+'%';$('n').textContent=rows.length.toLocaleString('en-IN');
+ const ok=d&&s&&j!==1;$('gBox').classList.toggle('warn',!ok);
+ [...$('runs').children].forEach((x,i)=>x.setAttribute('aria-pressed',!!RUN[i][1]===d&&!!RUN[i][2]===s&&RUN[i][3]===j))}
+RUN.forEach(([t,d,s,j])=>{const b=el('button',t);b.onclick=()=>{$('dd').checked=!!d;$('ds').checked=!!s;$('dj').value=j;hero()};$('runs').append(b)});
+['dd','ds','dj'].forEach(i=>$(i).onchange=hero);$('runs').firstChild.click();
+
+const jn=NET.filter(JAS);
+bars($('rate'),[['Plain average',jn.reduce((s,l)=>s+l.rate,0)/jn.length],['Weighted by amount',jn.reduce((s,l)=>s+l.rate*l.amt,0)/sum(jn)]],v=>v.toFixed(2)+'%',20);
+bars($('prod'),['Business','Two-Wheeler','Personal'].map(p=>{const r=NET.filter(l=>l.prod===p);return[p,sum(r.filter(JAS))-sum(r.filter(l=>!JAS(l)))]}),v=>(v>0?'+':'')+inr(v));
+[["EMI debited twice","Payment","Payment","Payment"],["Agent visited without notice","Conduct","Conduct","Conduct"],["Charged a bounce fee","Payment","Account","Payment"],["Old outstanding after part payment","Account","Payment","Account"],["NOC pending after closure","Document","Document","Account"],["Calls received after paying","Conduct","Payment","Conduct"]].forEach(r=>{const same=new Set(r.slice(1)).size===1;
+ $('tags').append(el('tr',r.map((v,i)=>`<td${i&&!same?' class="diff"':''}>${v}</td>`).join('')+`<td>${same?'✓ Yes':'✗ No'}</td>`))});
+
+pick($('ckT'),['1. Read the code','2. Count rows','3. Recompute','4. Run again'],i=>document.querySelectorAll('.ck').forEach((p,j)=>p.hidden=i!==j));
+bars($('trail'),[['1. Rows in file',L.length],['2. One row per loan',ONE.length],['3. Disbursed only',NET.length],['4. Joined, one row per branch',NET.length]],v=>v.toLocaleString('en-IN')+' rows',L.length);
+
+function sql(){const a=$('s1').checked,b=$('s2').checked,c=$('s3').checked;
+ $('sqlq').textContent=(a||b?'WITH '+[a&&'one_loan AS (\n  SELECT DISTINCT * FROM loans\n)',b&&'one_branch AS (\n  SELECT DISTINCT branch_id, region FROM branches\n)'].filter(Boolean).join(',\n')+'\n':'')+
+ `SELECT b.region, SUM(l.loan_amount) AS disbursed\nFROM ${a?'one_loan':'loans'} l\nJOIN ${b?'one_branch':'branches'} b ON l.branch_id = b.branch_id\nWHERE ${c?"l.status = 'Disbursed'\n  AND ":''}l.application_date >= '2026-07-01' AND l.application_date < '2026-10-01'\nGROUP BY b.region\nORDER BY disbursed DESC`;
+ const reg={};(a?ONE:L).filter(l=>JAS(l)&&(!c||l.st==='Disbursed')).forEach(l=>{const m=B.filter(x=>x[0]===l.br),n=b?1:m.length;reg[m[0][2]]=(reg[m[0][2]]||0)+l.amt*n});
+ bars($('reg'),Object.entries(reg).sort((x,y)=>y[1]-x[1]),inr,62000000);const t=Object.values(reg).reduce((x,y)=>x+y,0);$('tot').textContent=inr(t);$('tBox').classList.toggle('warn',t!==92484000)}
+['s1','s2','s3'].forEach(i=>$(i).onchange=sql);sql();
+
+const scrub=()=>$('clean').textContent=$('raw').value.replace(/[\w.]+@[\w.]+\w/g,'[EMAIL]').replace(/\b\d{10}\b/g,'[PHONE]');$('raw').oninput=scrub;scrub();
+
+[["The full customer file into your personal chat account, to draft reminder messages",1,"No."],
+["Region-wise monthly totals into a company-approved assistant, to write a summary",0,"Yes."],
+["One complaint note containing a phone number, to suggest a reply",2,"Only after changes: remove the number and use an approved tool."],
+["A made-up five-row table into any assistant, to learn a formula",0,"Yes."],
+["A screenshot of the loan system showing a borrower's name, to report a bug to an AI tool",2,"Only after changes: hide the name and other identifiers and use an approved tool."],
+["An API key pasted along with your code, to fix an error",1,"No. Remove the key, and replace it if it has already been shared."]].forEach(([t,a,why],i)=>{
+ const d=el('div',`<p>${i+1}. ${t}</p><div class="row"></div><p aria-live="polite"></p>`,'st'),box=d.children[1];
+ ['Yes','No','Only after changes'].forEach((o,j)=>{const b=el('button',o);b.onclick=()=>{[...box.children].forEach(x=>x.setAttribute('aria-pressed',x===b));d.lastChild.innerHTML=`<strong>${j===a?'✓ Right.':'✗ Not quite.'}</strong> ${why}`};box.append(b)});$('paste').append(d)});
+
+const TYPES=['Correct','Wrong aggregation','Invented column','Wrong join or filter','Made-up insight'];
+[["Net disbursal grew 18.2% from April-June to July-September.",3,"9.7%. Repeated rows were kept."],
+["April-June net disbursal was 8.43 crore.",0,"₹8,43,16,000."],
+["The average interest rate on July-September disbursals, by value, is 19.03%.",1,"17.17% weighted by amount. 19.03% is the plain average."],
+["Personal loans drove most of the growth.",4,"Personal loans fell by ₹4,63,000. Business loans added ₹72,42,000."],
+["Applicants with low credit scores were rejected most often.",2,"The file has no credit score column."],
+["583 loans were disbursed in July-September.",3,"545 loans. 583 includes repeated rows."],
+["Business loan disbursal grew about 22.5%.",0,"22.5%."],
+["The Pune branch (B01) disbursed 3.55 crore in July-September.",3,"1.77 crore. The join to a doubled branch row gives 3.55 crore."],
+["Disbursals would have been higher, but the monsoon slowed approvals.",4,"The file has no weather data, so the cause cannot be shown."],
+["The average July-September ticket size was about 1.70 lakh.",0,"About ₹1,69,695."]].forEach(([t,a,why],i)=>{
+ const d=el('div',`<p>${i+1}. ${t}</p><select aria-label="Verdict for statement ${i+1}"><option value="">Choose a verdict…</option>${TYPES.map((x,j)=>`<option value="${j}">${x}</option>`).join('')}</select><p hidden></p>`,'st');d.dataset.a=a;d.dataset.why=why;$('st').append(d)});
+$('mark').onclick=()=>{let n=0;[...$('st').children].forEach(d=>{const ok=d.querySelector('select').value===d.dataset.a;n+=ok;d.lastChild.hidden=false;d.lastChild.innerHTML=`<strong>${ok?'✓':'✗'} ${TYPES[d.dataset.a]}.</strong> ${d.dataset.why}`});$('score').textContent=n+' of 10'};
+
+const saved=store.get('verify-notes')||{};
+const keep=()=>store.set('verify-notes',saved);
+function input(k,label,def=''){const x=document.createElement('input');x.type='text';x.value=saved[k]??def;x.setAttribute('aria-label',label);x.oninput=()=>{saved[k]=x.value;keep()};return x}
+[['ChatGPT or Claude','No'],['ChatGPT or Claude','Yes'],['Julius AI','No'],['Julius AI','Yes']].forEach(([tool,p],i)=>{const tr=el('tr',`<td>${tool}</td><td>${p}</td>`);['Growth reported','Rows used','Code checked'].forEach((h,j)=>{const td=el('td','');td.append(input(`t${i}_${j}`,`${tool}, context ${p}: ${h}`));tr.append(td)});$('trials').append(tr)});
+
+const COL=['question','tool','ai_answer','check_done','verified_answer','error_type','action'];
+const FIRST=["Disbursal growth, Apr-Jun to Jul-Sep 2026","AI assistant (file upload)","18.2%","Read code, row trail, Sheets recompute","9.7%","Wrong filter (repeated rows kept)","Remove repeated rows; report export fault"];
+$('log').append(el('tr',COL.map(c=>`<th>${c}</th>`).join('')));
+let count=saved.rows||2;
+function row(r){const tr=el('tr','');COL.forEach((c,j)=>{const td=el('td','');td.append(input(`l${r}_${j}`,`Row ${r+1}: ${c}`,r?'':FIRST[j]));tr.append(td)});$('log').append(tr)}
+for(let r=0;r<count;r++)row(r);
+$('addRow').onclick=()=>{row(count++);saved.rows=count;keep()};
+$('dlLog').onclick=()=>save('verification_log.csv',COL.join(',')+'\n'+[...$('log').querySelectorAll('tr')].slice(1).map(tr=>[...tr.querySelectorAll('input')].map(x=>x.value)).filter(v=>v.some(Boolean)).map(v=>v.map(q).join(',')).join('\n'));
+
+const CK={c1:["Is this data allowed in this tool?","Have I removed personal details that the question does not need?","Do I know the row count and the unique ID?","Have I written the metric definition and filters?"],
+c2:["Have I read the code?","Does the row count make sense after each filter and join?","Does a second method give the same number?","Does every column mentioned exist?","Is every \"because\" supported by the data?","Have I logged the answer and the check?"]};
+Object.entries(CK).forEach(([k,list])=>list.forEach(t=>$(k).append(el('label',`<input type="checkbox"> ${t}`))));
+$('own').value=saved.own||'';$('own').oninput=()=>{saved.own=$('own').value;keep()};
+$('dlC').onclick=()=>save('ai_validation_privacy_checklist.md','# AI validation and data-privacy checklist\n\n## Before asking\n'+CK.c1.map(t=>'- [ ] '+t).join('\n')+'\n\n## After the answer\n'+CK.c2.map(t=>'- [ ] '+t).join('\n')+($('own').value?'\n- [ ] '+$('own').value:''));
+
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const n=$(b.dataset.copy),done=m=>b.textContent=m;
+ const fb=()=>{const r=document.createRange();r.selectNodeContents(n);getSelection().removeAllRanges();getSelection().addRange(r);done('Selected: press Ctrl/Cmd+C')};
+ navigator.clipboard?navigator.clipboard.writeText(n.textContent).then(()=>done('Copied'),fb):fb()});
+document.querySelectorAll('.quiz').forEach(z=>{const o=[...z.querySelectorAll('.opt')];o.forEach((b,i)=>b.onclick=()=>{z.classList.add('done');o.forEach((x,j)=>{x.classList.remove('right','wrong');if(j===+z.dataset.a)x.classList.add('right')});if(i!==+z.dataset.a)b.classList.add('wrong')})});
+const links=[...document.querySelectorAll('nav a')];
+addEventListener('scroll',()=>{const h=document.documentElement;$('bar').style.width=scrollY/(h.scrollHeight-innerHeight)*100+'%';
+ let cur='';document.querySelectorAll('section').forEach(s=>{if(s.getBoundingClientRect().top<140)cur=s.id});links.forEach(a=>a.classList.toggle('on',a.hash==='#'+cur))},{passive:true});
+</script>
+</body>
+</html>
