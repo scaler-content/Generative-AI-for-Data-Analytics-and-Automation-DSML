@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - 'post-read-*'
+      - 'script-*'
 
 jobs:
   deploy:
@@ -27,9 +28,9 @@ jobs:
           publish_branch: gh-pages
           keep_files: true
 
-      # Deploy individual post-read branches
+      # Deploy individual post-read and script branches
       - name: Deploy Post Reads
-        if: startsWith(github.ref, 'refs/heads/post-read-')
+        if: startsWith(github.ref, 'refs/heads/post-read-') || startsWith(github.ref, 'refs/heads/script-')
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
