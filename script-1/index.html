@@ -1029,6 +1029,10 @@ clean.groupby("category").amount_inr.sum()</pre>
         A real LLM is vastly better than this toy, but the lesson holds: <b>fluency is not evidence</b>. Some
         sentences the toy writes were in its data and some were not, and every one of them reads smoothly.
       </p>
+      <p>
+        In analytics, a hallucination shows up as a column that does not exist, a confident reason the data does
+        not contain, or a benchmark nobody can find.
+      </p>
 
       <h3>Four ways it goes wrong in analytics</h3>
       <div class="lab">
@@ -1579,18 +1583,18 @@ Show your numbers and state every assumption you made.</pre>
         is the discovery of this activity. Postings close and change, so refresh them for each batch.
       </div>
 
-      <h3>Part 2: your personal gap list</h3>
-      <div class="lab">
-        <div class="tag">Try it</div>
-        <h3>Rate yourself on each skill</h3>
-        <p>0 = new to me, 1 = tried it, 2 = can do it at work.</p>
-        <div id="rate"></div>
-        <h3>Your readiness</h3>
-        <div id="ready"></div>
-        <h3>Your gaps, weakest first</h3>
-        <div id="gaps"></div>
-        <button id="gapdl">Download my gap list</button>
-      </div>
+      <h3>Part 2: your skill gap list</h3>
+      <p>
+        From the posting lines above, write down each AI skill that is asked for. Next to each one, mark where you
+        stand: new to me, tried it, or can do it at work. The skills marked new or tried are your gap list.
+      </p>
+      <p>Here is how Meera started hers:</p>
+      <table>
+        <tr><th>AI skill asked for</th><th>Where Meera stands</th></tr>
+        <tr><td>Validate and quality-check data before it is shared</td><td>Can do it at work</td></tr>
+        <tr><td>Design and refine prompts</td><td>Tried it</td></tr>
+        <tr><td>Automate a recurring analysis with AI</td><td>New to me</td></tr>
+      </table>
 
       <h3>Part 3: your toolkit map</h3>
       <div class="lab">
@@ -1659,15 +1663,6 @@ Show your numbers and state every assumption you made.</pre>
         <li>Pick the tool from the task and from where the data lives.</li>
         <li>AI fluency is expected, but checking the answer is what protects your credibility.</li>
       </ul>
-
-      <h3>Word bank</h3>
-      <p>Click a word and say its meaning out loud before the answer appears.</p>
-      <div class="lab">
-        <div class="tag">Try it</div>
-        <h3>Test yourself on the new words</h3>
-        <div class="row" id="wordbank"></div>
-        <div class="card" id="wordinfo">Pick a word.</div>
-      </div>
 
       <p><b>Creations from today:</b> your AI toolkit map and your skill gap list.</p>
       <p><b>Before the next class:</b> find one analyst posting you like and label its AI asks.</p>
@@ -2950,52 +2945,6 @@ Show your numbers and state every assumption you made.</pre>
       $("#jdscore").textContent = `${right} of ${POSTING_LINES.length}`;
     };
 
-    /* ---------- Part 2: skill gap list ---------- */
-    const SKILLS = [
-      ["Using AI assistants", "Classes 1 and 3"],
-      ["Prompting for analytics", "Class 2"],
-      ["Verifying AI output", "Class 3"],
-      ["Data privacy with AI", "Class 3"],
-      ["Metric definitions and context", "Classes 2 and 4"],
-      ["AI in BI tools and warehouse", "Class 4"],
-      ["Workflow automation", "Class 8"],
-      ["LLM APIs in Python", "Classes 6 and 7"],
-      ["Evaluating AI and A/B tests", "Class 10"]
-    ];
-
-    $("#rate").innerHTML = SKILLS.map(([skill]) => `
-      <div class="row">
-        <span style="width:280px">${skill}</span>
-        <select aria-label="${skill}"><option>0</option><option>1</option><option>2</option></select>
-      </div>`).join("");
-
-    let gapList = [];
-
-    function drawGaps() {
-      const ratings = $$("#rate select").map(s => +s.value);
-
-      gapList = SKILLS
-        .map(([skill, covered], i) => ({ skill, my_rating: ratings[i], covered_in: covered }))
-        .filter(g => g.my_rating < 2)
-        .sort((a, b) => a.my_rating - b.my_rating);
-
-      const score = ratings.reduce((a, b) => a + b, 0);
-      drawBars($("#ready"), [
-        { label: "Your readiness", value: score }
-      ], { fmt: v => `${v} of ${SKILLS.length * 2}`, max: SKILLS.length * 2, top: false });
-
-      $("#gaps").innerHTML = gapList.length
-        ? `<table>
-             <tr><th>Skill</th><th>Rating</th><th>Covered in</th></tr>
-             ${gapList.map(g => `<tr><td>${g.skill}</td><td>${g.my_rating}</td><td>${g.covered_in}</td></tr>`).join("")}
-           </table>`
-        : `<p class="good">No gaps listed.</p>`;
-    }
-
-    $$("#rate select").forEach(s => { s.onchange = drawGaps; });
-    $("#gapdl").onclick = () => { if (gapList.length) download("my_skill_gap_list.csv", toCSV(gapList)); };
-    drawGaps();
-
     /* ---------- Part 3: toolkit map ---------- */
     const MY_TASKS = [
       "Explore a new CSV",
@@ -3026,34 +2975,6 @@ Show your numbers and state every assumption you made.</pre>
         `${task}: ${selects[i].value || "-"} | verify: ${inputs[i].value || "-"}`);
       download("my_toolkit_map.txt", lines.join("\n"));
     };
-
-
-    /* ==================================================================
-       Section 9: recap
-       ================================================================== */
-
-    const WORD_BANK = {
-      "Generative AI": "Software that creates new content, such as text or code, from an instruction.",
-      "LLM": "A Large Language Model. It predicts what text comes next.",
-      "Prompt": "What you type to the model.",
-      "Token": "A small chunk of text. The unit a model reads and writes.",
-      "Context window": "How much text the model can look at in one go.",
-      "Temperature": "A dial for how adventurous the model is. Lower is more repeatable, not more correct.",
-      "Hallucination": "An answer that sounds right and is not true.",
-      "Traditional ML": "Learns one narrow task from labelled examples.",
-      "Workflow automation": "Runs steps on a schedule or trigger, with no one pressing Send.",
-      "API": "A door that lets your own code talk to a model."
-    };
-
-    Object.keys(WORD_BANK).forEach(word => {
-      const button = document.createElement("button");
-      button.textContent = word;
-      button.onclick = () => {
-        $$("button", $("#wordbank")).forEach(b => b.classList.toggle("sel", b === button));
-        $("#wordinfo").innerHTML = `<h4>${word}</h4><p>${WORD_BANK[word]}</p>`;
-      };
-      $("#wordbank").appendChild(button);
-    });
   </script>
 
 </body>
