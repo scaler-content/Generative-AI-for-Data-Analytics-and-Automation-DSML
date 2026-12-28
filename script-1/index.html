@@ -1,0 +1,3060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Class 1: LLMs for Analysts</title>
+  <style>
+    /* ------------------------------------------------------------------
+       Class 1: LLMs for Analysts  -  dark theme
+       Sections in this file: tokens, layout, text blocks, widgets,
+       charts, quiz, images, small screens.
+    ------------------------------------------------------------------- */
+
+    /* ---------- Design tokens ---------- */
+    :root {
+      --bg:     #0b0f14;
+      --panel:  #131a22;
+      --panel2: #1a232e;
+      --line:   #2a3542;
+      --ink:    #e8eef5;
+      --mut:    #9aa8b8;
+      --acc:    #6cb6ff;
+      --gold:   #f2cc60;
+      --good:   #56d39a;
+      --bad:    #ff8a80;
+      --vio:    #c3a6ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* ---------- Layout: left menu and main column ---------- */
+    nav {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 260px;
+      overflow: auto;
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      padding: 18px 14px;
+    }
+
+    nav b {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--gold);
+    }
+
+    nav a {
+      display: block;
+      color: var(--mut);
+      text-decoration: none;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    nav a:hover,
+    nav a.on {
+      background: var(--panel2);
+      color: var(--ink);
+    }
+
+    main {
+      margin-left: 260px;
+      padding: 28px 32px 120px;
+      max-width: 1180px;
+    }
+
+    /* ---------- Headings and plain text ---------- */
+    h1 { font-size: 34px; margin: 0 0 18px; }
+
+    h2 {
+      font-size: 25px;
+      margin: 56px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--acc);
+    }
+
+    h3 { font-size: 19px; margin: 28px 0 8px; }
+    h4 { font-size: 16px; margin: 0 0 6px; color: var(--gold); }
+    p  { margin: 10px 0; }
+
+    a { color: var(--acc); }
+
+    .mut  { color: var(--mut); }
+    .good { color: var(--good); }
+    .bad  { color: var(--bad); }
+    .big  { font-size: 28px; font-weight: 700; }
+
+    /* ---------- Cards and the "Try it" box ---------- */
+    .card,
+    .lab {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 16px 0;
+    }
+
+    .lab { border-color: #3b5b86; }
+
+    .lab > .tag {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--acc);
+      font-weight: 700;
+    }
+
+    .lab > h3 { margin-top: 4px; }
+
+    /* ---------- Story, labels, new words ---------- */
+    .story {
+      border-left: 4px solid var(--gold);
+      background: #1d1a10;
+      padding: 12px 16px;
+      border-radius: 0 10px 10px 0;
+      margin: 14px 0;
+    }
+
+    .lbl {
+      border-left: 4px solid var(--vio);
+      background: var(--panel);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      margin: 12px 0;
+    }
+
+    .lbl.instr { border-left-color: var(--good); }
+    .lbl.imp   { border-left-color: var(--bad); }
+
+    body.hide-notes .instr { display: none; }
+
+    .words {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .words div {
+      background: var(--panel2);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14.5px;
+    }
+
+    .words b {
+      color: var(--gold);
+      display: block;
+    }
+
+    /* ---------- Form controls ---------- */
+    button, select, input, textarea {
+      font: inherit;
+      color: var(--ink);
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 12px;
+    }
+
+    button { cursor: pointer; }
+    button:hover { border-color: var(--acc); }
+
+    button.sel,
+    .chip.sel {
+      background: #1f4a7a;
+      border-color: var(--acc);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--acc);
+    }
+
+    input[type=range] {
+      width: min(420px, 100%);
+      padding: 0;
+      vertical-align: middle;
+    }
+
+    input[type=checkbox] {
+      width: 17px;
+      height: 17px;
+      vertical-align: -3px;
+    }
+
+    textarea {
+      width: 100%;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 14px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 10px 0;
+    }
+
+    .cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .scroll {
+      overflow: auto;
+      max-height: 320px;
+    }
+
+    /* ---------- Tables and code ---------- */
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14.5px;
+      margin: 10px 0;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 7px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { background: var(--panel2); }
+
+    pre {
+      background: #080b10;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      overflow: auto;
+      font: 13.5px/1.55 ui-monospace, Consolas, monospace;
+      white-space: pre-wrap;
+    }
+
+    .what {
+      color: var(--mut);
+      font-size: 14.5px;
+      margin-top: -6px;
+    }
+
+    /* ---------- Chips and tokens ---------- */
+    .chip {
+      display: inline-block;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin: 3px;
+      background: var(--panel2);
+      font-size: 14.5px;
+    }
+
+    .tok {
+      display: inline-block;
+      padding: 3px 7px;
+      margin: 2px;
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+      white-space: pre;
+      color: #0b0f14;
+    }
+
+    /* ---------- Bar charts (drawBars, drawGrouped) ---------- */
+    .bar {
+      display: grid;
+      grid-template-columns: 190px 1fr 110px;
+      gap: 10px;
+      align-items: center;
+      margin: 7px 0;
+      font-size: 14.5px;
+    }
+
+    .bar-track {
+      position: relative;
+      height: 20px;
+      background: #0e141b;
+      border-radius: 4px;
+    }
+
+    .bar-track i {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      border-radius: 0 4px 4px 0;
+      min-width: 2px;
+      transition: width 0.35s;
+    }
+
+    .bar-track .fill  { background: var(--acc); }
+    .bar-track .ghost { background: #3a4757; }
+    .bar.top .fill    { background: var(--gold); }
+    .bar .alt         { background: var(--vio); }
+
+    .bar-value {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      color: var(--mut);
+      margin: 6px 0;
+    }
+
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      margin-right: 6px;
+      vertical-align: -1px;
+      background: var(--sw, var(--acc));
+    }
+
+    svg text { fill: var(--ink); font: 12.5px system-ui, sans-serif; }
+    svg .dim  { fill: var(--mut); }
+
+    /* ---------- Chat bubbles (two answers) ---------- */
+    .bubbles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+
+    .bubble {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 16px 16px 16px 4px;
+      padding: 12px 16px;
+    }
+
+    .bubble .who {
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--mut);
+    }
+
+    /* ---------- Highlighted data table ---------- */
+    tr.dup  td { background: #3a2a12; }
+    tr.ref  td { background: #3a1a1f; }
+    tr.fail td { background: #2a1a3a; }
+    td.spell   { color: var(--gold); font-weight: 600; }
+
+    /* ---------- Process flow (boxes joined by arrows) ---------- */
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: stretch;
+      margin: 12px 0;
+    }
+
+    .flow .node {
+      flex: 1 1 140px;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      position: relative;
+    }
+
+    .flow .node + .node::before {
+      content: "\2192";
+      position: absolute;
+      left: -15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--mut);
+    }
+
+    .flow .node.on  { border-color: var(--gold); background: #2a2412; }
+    .flow .node.own { border-color: var(--good); }
+
+    .flow .node small {
+      display: block;
+      color: var(--mut);
+      margin-top: 2px;
+    }
+
+    /* ---------- Two-phase cards, pyramid ---------- */
+    .two {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+
+    .two > div {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .pyramid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin: 14px 0;
+    }
+
+    .pyramid div {
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-align: center;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      font-size: 14.5px;
+    }
+
+    .pyramid div:nth-child(1) { width: 100%; border-color: var(--good); }
+    .pyramid div:nth-child(2) { width: 82%;  border-color: var(--acc); }
+    .pyramid div:nth-child(3) { width: 64%;  border-color: var(--gold); }
+
+    /* ---------- Context window cells ---------- */
+    .cells {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(22px, 1fr));
+      gap: 3px;
+      margin: 10px 0;
+    }
+
+    .cells i {
+      display: block;
+      height: 22px;
+      border-radius: 4px;
+      background: #222c38;
+    }
+
+    .cells i.seen { background: var(--acc); }
+
+    /* ---------- Toolkit map ---------- */
+    .map {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .map button {
+      text-align: left;
+      padding: 12px;
+      min-height: 74px;
+    }
+
+    .map button small {
+      display: block;
+      color: var(--mut);
+      font-size: 12.5px;
+    }
+
+    .map .center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      border: 2px dashed var(--gold);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* ---------- Quiz ---------- */
+    .quiz { border-color: var(--gold); }
+
+    .quiz .opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 7px 0;
+    }
+
+    .quiz .opt.right { border-color: var(--good); background: #12331f; }
+    .quiz .opt.wrong { border-color: var(--bad);  background: #3a1a1a; }
+
+    .why { display: none; }
+    .why.show { display: block; }
+
+    /* ---------- Image blocks ----------
+       Paste the picture link into the empty src="" of the img tag.
+       While src is empty the picture is hidden and the prompt shows.
+       Once src has a link, the picture shows and the prompt hides. */
+    .img { margin: 22px 0; }
+
+    .img img {
+      display: block;
+      max-width: 100%;
+      border-radius: 12px;
+      margin: 0 auto;
+    }
+
+    .img img[src=""] { display: none; }
+
+    .img .ph {
+      border: 2px dashed #55708f;
+      border-radius: 12px;
+      padding: 16px 18px;
+      background: #0f151d;
+    }
+
+    .img .ph b { color: var(--acc); }
+
+    .img:has(img:not([src=""])) .ph { display: none; }
+
+    /* ---------- Small screens ---------- */
+    @media (max-width: 900px) {
+      nav { position: static; width: auto; }
+      main { margin-left: 0; padding: 18px; overflow-wrap: anywhere; }
+      main table { display: block; overflow-x: auto; }
+      .bar { grid-template-columns: 96px minmax(0, 1fr) auto; font-size: 13px; }
+      .map { grid-template-columns: 1fr; }
+      .map .center { min-height: 54px; }
+      main input, main select { max-width: 100%; }
+      main input[size] { width: 100%; min-width: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
+    }
+
+    /* ---------- Extra widget pieces ---------- */
+
+    /* Clickable candidate rows in "Be the model" */
+    .cand {
+      display: grid;
+      grid-template-columns: 150px 1fr 56px;
+      gap: 10px;
+      align-items: center;
+      width: 100%;
+      text-align: left;
+      margin: 6px 0;
+    }
+
+    .cand .bar-track { height: 16px; }
+
+    /* Phrases the learner can click in the sample posting */
+    .pick {
+      cursor: pointer;
+      border-bottom: 2px dotted var(--mut);
+      padding: 0 2px;
+    }
+
+    .pick.on   { background: #4a3b12; border-color: var(--gold); }
+    .pick.ok   { background: #12331f; border-color: var(--good); }
+    .pick.miss { background: #3a1a1a; border-color: var(--bad); }
+
+    /* Sentences in "Spot the invented claim" */
+    .claim {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 8px 0 2px;
+    }
+
+    .claim.flag { border-color: var(--gold); background: #2a2412; }
+    .claim.ok   { border-color: var(--good); }
+    .claim.miss { border-color: var(--bad); }
+
+    .ev {
+      font-size: 14px;
+      color: var(--mut);
+      margin: 2px 0 8px 12px;
+    }
+
+    /* Letter tiles in "strawberry" */
+    .letters { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+
+    .letters i {
+      display: inline-block;
+      width: 34px;
+      height: 40px;
+      line-height: 40px;
+      text-align: center;
+      font: 700 18px ui-monospace, monospace;
+      font-style: normal;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .letters i.hit { background: #4a3b12; border-color: var(--gold); color: var(--gold); }
+
+    /* Checklist */
+    .check5 label {
+      display: block;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* A chip for a word the small classifier knows */
+    .chip.known { border-color: var(--gold); color: var(--gold); }
+    .chip.unknown { color: var(--mut); border-style: dashed; }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== Left menu ===================== -->
+  <nav>
+    <b>Class 1: LLMs for Analysts</b>
+    <a href="#s1">1. The problem: one question, two confident answers</a>
+    <a href="#s2">2. How LLMs work: tokens, context window, temperature</a>
+    <a href="#s3">3. Why LLMs hallucinate, miscount and mis-aggregate</a>
+    <a href="#s4">4. GenAI vs traditional ML: what changed for analysts</a>
+    <a href="#s5">5. The analyst AI toolkit map</a>
+    <a href="#s6">6. What job postings expect from Data, Business, BI and Product Analysts</a>
+    <a href="#s7">7. Live demo: one business question, one CSV, four AI assistants</a>
+    <a href="#s8">8. Activity: decode job postings and fill in your toolkit map</a>
+    <a href="#s9">9. Recap</a>
+    <p><button id="notes">Hide instructor notes</button></p>
+  </nav>
+
+  <main>
+
+    <!-- ===================== Title, objective, agenda ===================== -->
+    <h1>Class 1: LLMs for Analysts</h1>
+
+    <h3>Objective</h3>
+    <p>By the end of this class, you will be able to:</p>
+    <ul>
+      <li>Explain how a Large Language Model (LLM) produces an answer, and why it can be confidently wrong.</li>
+      <li>Match each category of AI tool to the analyst task it fits.</li>
+      <li>Read a job posting and identify the AI skills it really asks for.</li>
+    </ul>
+
+    <p><b>What you will create:</b> your personal AI toolkit map and a job-description-to-skill gap list.</p>
+
+    <h3>Agenda</h3>
+    <ol>
+      <li>The problem: one question, two confident answers</li>
+      <li>How LLMs work: tokens, context window, temperature</li>
+      <li>Why LLMs hallucinate, miscount and mis-aggregate</li>
+      <li>GenAI vs traditional ML: what changed for analysts</li>
+      <li>The analyst AI toolkit map</li>
+      <li>What job postings expect from Data, Business, BI and Product Analysts</li>
+      <li>Live demo: one business question, one CSV, four AI assistants</li>
+      <li>Activity: decode job postings and fill in your toolkit map</li>
+      <li>Recap</li>
+    </ol>
+
+    <!-- ===================== 1. The problem ===================== -->
+    <section>
+      <h2 id="s1">1. The problem: one question, two confident answers</h2>
+
+      <div class="story">
+        <b>Vidyora</b> is a small online learning company with four course types.
+        <b>Meera</b> has just joined as its first data analyst.
+        <b>Arjun</b>, the head of growth, walks up:
+        <i>"Which course category made the most money last quarter? On Friday I put the marketing budget behind it."</i>
+      </div>
+
+      <p>
+        Meera has six months of orders, April to September 2026. She pastes the file into an AI assistant and
+        gets a clear, confident answer. A colleague checks the same file by hand and gets a different one.
+        Here are both answers, built from the same file.
+      </p>
+
+      <div class="bubbles" id="two-answers"></div>
+
+      <p>
+        Both are written with the same confidence. Only one is safe to act on. The rest of this class is about
+        why that happens and how to tell the difference.
+      </p>
+
+      <h3>Meet the data</h3>
+      <p>
+        You know this kind of table from pandas: one row per order. Click a button to highlight what is
+        wrong with the file.
+      </p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Find the problems in the file</h3>
+        <div class="row" id="hl-buttons"></div>
+        <p id="hl-note" class="mut">Pick a highlight.</p>
+        <div id="peek-table" class="scroll"></div>
+        <div class="row">
+          <button id="dl">Download the CSV</button>
+        </div>
+      </div>
+
+      <table>
+        <tr><th>Column</th><th>What it holds</th></tr>
+        <tr><td>order_id</td><td>One ID per order. Repeats mean the same order was recorded twice.</td></tr>
+        <tr><td>order_date</td><td>Date of the order, April to September 2026.</td></tr>
+        <tr><td>city</td><td>Learner's city. Bengaluru and Bangalore are the same place.</td></tr>
+        <tr><td>category</td><td>Data Analytics, Generative AI, Full Stack or Product Management.</td></tr>
+        <tr><td>amount_inr</td><td>Course fee in rupees.</td></tr>
+        <tr><td>status</td><td>completed, refunded or payment_failed.</td></tr>
+      </table>
+
+      <h3>You decide the rules</h3>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Which category wins? Switch the cleaning rules on and off</h3>
+        <div class="row">
+          <label><input type="checkbox" class="f1" id="fDup"> Remove repeated order IDs</label>
+          <label><input type="checkbox" class="f1" id="fRef"> Remove refunded orders</label>
+          <label><input type="checkbox" class="f1" id="fFail"> Remove failed payments</label>
+        </div>
+        <div class="legend">
+          <span style="--sw:#6cb6ff">Revenue with your current rules</span>
+          <span style="--sw:#3a4757">Revenue with no cleaning</span>
+        </div>
+        <div id="c1" aria-live="polite"></div>
+        <p id="c1msg" class="big"></p>
+      </div>
+
+      <p>
+        The next chart shows where the money goes, step by step, from the raw total to the clean total
+        for July to September.
+      </p>
+
+      <div id="waterfall"></div>
+
+      <div class="lbl instr">
+        <b>Note for Instructor:</b>
+        Let learners flip each switch alone first and say which category wins after each flip. Ask for a show of
+        hands before turning on the refund switch. The winner changes once, when refunds are removed, and that is
+        the moment to pause.
+      </div>
+
+      <div class="lbl">
+        <b>Ask Learners:</b>
+        If an AI assistant wrote a confident paragraph around the chart with all switches off, would Meera
+        notice anything wrong?
+      </div>
+
+      <pre>clean = q3.drop_duplicates("order_id")
+clean = clean[clean.status == "completed"]
+clean.groupby("category").amount_inr.sum()</pre>
+      <p class="what">
+        <b>What this code does:</b> keeps each July to September order once, keeps only completed payments and
+        adds up the money per category. These three lines are the three switches above.
+      </p>
+
+      <figure class="img" id="image-1">
+        <img src="https://d2beiqkhq929f0.cloudfront.net/public_assets/assets/000/261/604/original/33d18453-577e-4b9b-ba74-7241efe4abd0.png?1798444447" alt="One question, two answers">
+        <!-- <figcaption class="ph">
+          <b>Image Placeholder 1: One question, two answers</b>
+          <p><b>Prompt:</b></p>
+          <p id="img1">
+            A dark-background flat illustration titled 'One question, two answers'. A manager's speech bubble
+            reading 'Which category earned the most?' points to two bar charts side by side with different tallest
+            bars, each with a confident tick mark. Bright blue and gold accents, no people, no robots.
+          </p>
+          <button data-copy="#img1">Copy prompt</button>
+        </figcaption> -->
+      </figure>
+    </section>
+
+    <!-- ===================== 2. How LLMs work ===================== -->
+    <section>
+      <h2 id="s2">2. How LLMs work: tokens, context window, temperature</h2>
+
+      <div class="story">
+        Meera's first idea is to paste the whole file into a chat assistant and ask Arjun's question.
+        Before she does, she wants to know what the assistant actually does with it.
+      </div>
+
+      <h3>New words</h3>
+      <div class="words">
+        <div><b>Generative AI (GenAI)</b>Software that creates new content, such as text or code, from an instruction.</div>
+        <div><b>Model</b>The trained program that does the predicting.</div>
+        <div><b>LLM</b>Large Language Model. A model trained on huge amounts of text to predict what comes next.</div>
+        <div><b>Prompt</b>What you type to the model.</div>
+        <div><b>Token</b>A small chunk of text. The unit a model reads and writes.</div>
+        <div><b>Context window</b>How much text the model can look at in one go.</div>
+        <div><b>Temperature</b>A dial for how adventurous the model is when picking the next token.</div>
+      </div>
+
+      <p>
+        You already know prediction from statistics: estimate the most likely value from data. An LLM does that
+        for the <b>next piece of text</b>, adds it, and predicts again.
+      </p>
+
+      <h3>Two phases</h3>
+      <div class="two">
+        <div>
+          <h4>Learning phase</h4>
+          <p>Done once, by the AI company.</p>
+          <p class="mut">
+            The model reads an enormous amount of text and adjusts itself until it is good at guessing what
+            comes next. You never see this phase.
+          </p>
+        </div>
+        <div>
+          <h4>Using phase</h4>
+          <p>Happens every time you press Send.</p>
+          <p class="mut">
+            On its own, the model does not look anything up in a database. It uses what it learned to predict
+            text that fits your prompt. Tools such as search or code can be added around it.
+          </p>
+        </div>
+      </div>
+
+      <h3>What happens when you press Send</h3>
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Step through one answer</h3>
+        <div class="flow" id="press-send">
+          <div class="node"><b>1. Your prompt</b><small>"Why did revenue fall?"</small></div>
+          <div class="node"><b>2. Tokens</b><small>Text is cut into pieces</small></div>
+          <div class="node"><b>3. Scores</b><small>Every possible next token gets a score</small></div>
+          <div class="node"><b>4. One pick</b><small>One token is chosen by probability</small></div>
+          <div class="node"><b>5. Repeat</b><small>Add it and predict again</small></div>
+        </div>
+        <p id="ps-caption"></p>
+        <div class="row">
+          <button id="ps-back">Back</button>
+          <button id="ps-next">Next step</button>
+        </div>
+      </div>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Be the model: build a sentence one word at a time</h3>
+        <p class="big" id="sent"></p>
+        <p class="mut">Click a word. The percentages are made up for teaching.</p>
+        <div id="next"></div>
+        <div class="row">
+          <button id="autopick">Let the model pick</button>
+          <button id="restart">Start again</button>
+        </div>
+      </div>
+
+      <figure class="img" id="image-2">
+        <img src="https://d2beiqkhq929f0.cloudfront.net/public_assets/assets/000/261/235/original/How_an_LLM_Builds_an_Answer.png?1798024959" alt="How an LLM builds an answer">
+        <!-- <figcaption class="ph">
+          <b>Image Placeholder 2: How an LLM builds an answer</b>
+          <p><b>Prompt:</b></p>
+          <p id="img2">
+            A dark-background horizontal flow diagram titled 'How an LLM builds an answer'. Four stages joined by
+            arrows: a sentence box, the sentence split into coloured token blocks, a box labelled 'LLM', a small bar
+            chart of candidate next words. A curved arrow loops back to the start labelled 'add the word and repeat'.
+            No robots, no brains.
+          </p>
+          <button data-copy="#img2">Copy prompt</button>
+        </figcaption> -->
+      </figure>
+
+      <h3>Tokens</h3>
+      <p>
+        A model does not read letters or whole words. It reads tokens. Click an example to see how it is cut.
+      </p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>See how text is cut into tokens</h3>
+        <div class="row" id="tokpick"></div>
+        <div id="tokout"></div>
+        <p id="tokn" class="mut"></p>
+      </div>
+
+      <div class="lbl imp">
+        <b>Important:</b>
+        These splits come from one widely used tokenizer. Each model family cuts text a little differently.
+        AI usage is priced and limited by tokens.
+      </div>
+
+      <h3>Context window</h3>
+      <p>
+        The context window is the model's desk. Everything it can use, your prompt, your pasted data and its own
+        answer so far, has to fit on the desk. What does not fit is not seen.
+      </p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Shrink the desk and watch rows fall off</h3>
+        <p>Token limit: <input type="range" id="win" min="200" max="2200" step="50" value="600"> <b id="winv"></b></p>
+        <div class="legend">
+          <span style="--sw:#6cb6ff">Row the model can see</span>
+          <span style="--sw:#222c38">Row left out</span>
+        </div>
+        <div class="cells" id="ctx-cells"></div>
+        <div id="ctx" aria-live="polite"></div>
+      </div>
+      <p class="mut">
+        This is a tiny pretend limit so the effect is easy to see. Real assistants hold far more, but real tables
+        are far bigger too. Always ask how many rows were used.
+      </p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Would my table fit? Use the real row size from this file</h3>
+        <div class="row">
+          <label>Rows in the table
+            <select id="rows-sel">
+              <option value="1000">1,000</option>
+              <option value="10000" selected>10,000</option>
+              <option value="100000">100,000</option>
+              <option value="1000000">1,000,000</option>
+            </select>
+          </label>
+        </div>
+        <p id="rows-need"></p>
+        <div id="windows"></div>
+        <p class="mut">
+          Window sizes here are examples, not specific products. Your question and the model's answer also use
+          tokens, so the table never gets the whole window.
+        </p>
+      </div>
+
+      <h3>Temperature</h3>
+      <p>
+        At each step the model has scores for many possible next tokens. Temperature decides how strictly it
+        follows the top score.
+      </p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Turn the dial</h3>
+        <p>Temperature: <input type="range" id="temp" min="0.2" max="2" step="0.1" value="1"> <b id="tempv"></b></p>
+        <p>Revenue fell because of ...</p>
+        <div id="tc" aria-live="polite"></div>
+        <div class="row">
+          <button id="sample">Try 10 times</button>
+        </div>
+        <p id="picks"></p>
+      </div>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Low against high, side by side</h3>
+        <div class="row"><button id="compare">Ask the same question 8 times at each setting</button></div>
+        <div class="two">
+          <div><h4>Temperature 0.2</h4><div id="cmp-low" class="mut">Press the button.</div></div>
+          <div><h4>Temperature 2.0</h4><div id="cmp-high" class="mut">Press the button.</div></div>
+        </div>
+      </div>
+
+      <div class="lbl">
+        <b>Doubt by Learner:</b>
+        If I set temperature very low, is the answer always right?<br>
+        No. It becomes more <b>repeatable</b>, not more <b>correct</b>.
+      </div>
+
+      <div class="lbl instr">
+        <b>Note for Instructor:</b>
+        Ask learners to predict the shape of the bars before moving the slider. The key idea is that the scores do
+        not change. Only how closely the pick follows them changes.
+      </div>
+
+      <!-- Quiz 1 -->
+      <div class="card quiz" data-ans="B">
+        <h3>Quiz - 1</h3>
+        <p>
+          <b>Question:</b>
+          Meera asks the same question in two fresh chats and gets two different explanations for a fall in
+          sales. What is the best reading of this?
+        </p>
+        <p><b>Choices:</b></p>
+        <button class="opt" data-k="A">A. One of the two chats has a technical fault and should be discarded</button>
+        <button class="opt" data-k="B">B. The model picks tokens by probability, so answers can vary by run</button>
+        <button class="opt" data-k="C">C. The model learned from the first chat and fixed itself in the second</button>
+        <button class="opt" data-k="D">D. The later answer is the reliable one, since the model had more time</button>
+        <div class="why">
+          <p><b>Correct Answer:</b> B</p>
+          <p><b>Explanation:</b></p>
+          <ul>
+            <li><b>A is incorrect:</b> Variation between runs is normal and is not a sign of a fault.</li>
+            <li><b>B is correct:</b> Each token is chosen from a set of probabilities, so wording and content can differ.</li>
+            <li><b>C is incorrect:</b> A fresh chat does not retrain the model, so nothing carries over.</li>
+            <li><b>D is incorrect:</b> The order in which answers arrive says nothing about which is right.</li>
+          </ul>
+        </div>
+        <button class="reset">Reset</button>
+      </div>
+    </section>
+
+    <!-- ===================== 3. Hallucinate, miscount, mis-aggregate ===================== -->
+    <section>
+      <h2 id="s3">3. Why LLMs hallucinate, miscount and mis-aggregate</h2>
+
+      <div class="story">
+        Meera asks a chat window why Vidyora's revenue changed. The reply is smooth, confident and mentions things
+        that are not in her file.
+      </div>
+
+      <h3>New words</h3>
+      <div class="words">
+        <div><b>Hallucination</b>An answer that sounds right and is not true.</div>
+        <div><b>Plausible</b>Believable. Not the same as correct.</div>
+        <div><b>Aggregate</b>To combine many rows into one number, such as a sum or an average.</div>
+      </div>
+
+      <h3>Why it invents</h3>
+      <p>
+        The model is built to produce text that fits, not to check facts. Here is a toy that shows the idea. It
+        learned only which word follows which, from four true sentences. Ask it to write new ones.
+      </p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>A tiny text machine that invents facts</h3>
+        <p>The four sentences it learned from:</p>
+        <ul id="facts"></ul>
+        <div class="row"><button id="gen">Write a new sentence</button></div>
+        <div id="genout"></div>
+      </div>
+
+      <p>
+        A real LLM is vastly better than this toy, but the lesson holds: <b>fluency is not evidence</b>. Some
+        sentences the toy writes were in its data and some were not, and every one of them reads smoothly.
+      </p>
+
+      <h3>Four ways it goes wrong in analytics</h3>
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Click a failure to see what it looks like</h3>
+        <div class="row" id="fail-tabs"></div>
+        <div class="card" id="fail-info">Pick a failure.</div>
+      </div>
+
+      <h3>Spot the invented claim</h3>
+      <p>
+        An assistant wrote this summary about Vidyora's July to September quarter. Click every sentence you
+        think is <b>not supported</b> by the file, then check.
+      </p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Which sentences are not in the data?</h3>
+        <div id="claims"></div>
+        <div class="row"><button id="claim-check">Check my answers</button></div>
+        <p id="claim-score" class="big"></p>
+      </div>
+
+      <div class="lbl instr">
+        <b>Note for Instructor:</b>
+        Three of the six sentences are true and three are invented. Learners who flag everything are as unhelpful as
+        learners who flag nothing. The skill is knowing which claim can be traced to a column.
+      </div>
+
+      <h3>Miscounting</h3>
+      <p>
+        The model sees tokens, not letters or rows. It predicts what a count should look like. Code actually
+        counts.
+      </p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>How many times does the letter r appear in strawberry?</h3>
+        <p>What the model sees:</p>
+        <div id="letters-tokens"></div>
+        <p>What counting needs:</p>
+        <div id="letters"></div>
+        <div class="row"><button id="count-code">Count with code</button></div>
+        <p id="count-out"></p>
+      </div>
+
+      <pre>"strawberry".count("r")      # 3
+orders.order_id.nunique()    # 90
+len(orders)                  # 94</pre>
+      <p class="what">
+        <b>What this code does:</b> counts letters, unique orders and rows exactly. The gap between 90 and 94 is
+        the repeated orders.
+      </p>
+
+      <h3>Mis-aggregation</h3>
+      <div class="story">
+        Marketing sends Meera lead numbers for two cities and asks for the overall conversion rate.
+      </div>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Average of averages</h3>
+        <p>
+          Bengaluru: leads <input type="range" id="l1" min="100" max="2000" step="50" value="1000"> <b></b><br>
+          Bengaluru: buyers <input type="range" id="b1" min="0" max="100" value="50"> <b></b><br>
+          Pune: leads <input type="range" id="l2" min="50" max="2000" step="50" value="50"> <b></b><br>
+          Pune: buyers <input type="range" id="b2" min="0" max="50" value="10"> <b></b>
+        </p>
+        <div id="avg-table"></div>
+        <div id="avg"></div>
+        <p id="avg-why" class="mut"></p>
+      </div>
+
+      <div class="lbl">
+        <b>Ask Learners:</b>
+        Move the sliders until both methods agree. What did you have to make equal?
+      </div>
+
+      <div class="lbl imp">
+        <b>Important:</b>
+        Many assistants can write and run code, which fixes the arithmetic. It does not fix the choices inside the
+        code: which rows, which column, how to combine groups.
+      </div>
+
+      <h3>Five checks before you send a number</h3>
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Tick each check as you would do it</h3>
+        <div id="checks5" class="check5"></div>
+        <p id="checks5-n" class="mut"></p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. GenAI vs traditional ML ===================== -->
+    <section>
+      <h2 id="s4">4. GenAI vs traditional ML: what changed for analysts</h2>
+
+      <div class="story">
+        Vidyora's support inbox is filling up and some messages ask for money back. Should Meera train a model to
+        sort them, or ask an LLM?
+      </div>
+
+      <h3>New words</h3>
+      <div class="words">
+        <div><b>Traditional ML</b>Learns one narrow task from labelled examples, such as churn or fraud.</div>
+        <div><b>Generative AI</b>A large ready-made model that you direct with plain instructions.</div>
+        <div><b>Training</b>Teaching a model from data.</div>
+        <div><b>Labelled data</b>Past examples where the right answer is already known.</div>
+        <div><b>Classifier</b>A model that puts each item into one of a few groups.</div>
+      </div>
+
+      <h3>The traditional route</h3>
+      <p>
+        Meera trains a small classifier. It learns from eight labelled messages: four about refunds and four about
+        technical problems. You know the idea from your statistics classes. It can only use words it has seen.
+      </p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Fool the small classifier</h3>
+        <div class="row">
+          <input id="msg" size="44" value="give me back what i paid, the app is useless" aria-label="Support message">
+          <button id="cls">Classify</button>
+        </div>
+        <p id="clsout" class="big"></p>
+        <div id="clsviz"></div>
+        <p class="mut">
+          Try: refund not received. Then try asking for money back without the word refund. Gold chips are words
+          the model knows. Grey chips are words it has never seen.
+        </p>
+      </div>
+
+      <h3>The two approaches side by side</h3>
+      <table>
+        <tr><th>Point</th><th>Traditional ML</th><th>Generative AI</th></tr>
+        <tr><td>You provide</td><td>Labelled past data</td><td>Instructions and context</td></tr>
+        <tr><td>Output</td><td>A number or category</td><td>Text, code, tables, summaries</td></tr>
+        <tr><td>Same input</td><td>Same output</td><td>Can vary</td></tr>
+        <tr><td>How you check</td><td>Accuracy on test data</td><td>Review and verify</td></tr>
+      </table>
+
+      <h3>What changed in the analyst's workflow</h3>
+      <p>The steps are similar. What changed is who does the first draft, and what you spend your effort on.</p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>The same request, before and after</h3>
+        <p class="mut">Before</p>
+        <div class="flow">
+          <div class="node own"><b>Ask</b><small>Arjun's question</small></div>
+          <div class="node"><b>Find</b><small>Tables and columns</small></div>
+          <div class="node"><b>Write</b><small>SQL or pandas by hand</small></div>
+          <div class="node"><b>Chart</b><small>Build it yourself</small></div>
+          <div class="node"><b>Explain</b><small>Write the summary</small></div>
+        </div>
+        <p class="mut">With AI</p>
+        <div class="flow">
+          <div class="node own"><b>Ask</b><small>Arjun's question</small></div>
+          <div class="node own"><b>Describe</b><small>Give the AI the context</small></div>
+          <div class="node"><b>Draft</b><small>AI proposes query and summary</small></div>
+          <div class="node own"><b>Verify</b><small>Check rows, filters, numbers</small></div>
+          <div class="node own"><b>Share</b><small>Your name is on it</small></div>
+        </div>
+        <p class="mut">Green boxes are the steps the analyst still owns.</p>
+      </div>
+
+      <h3>Which would you pick?</h3>
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Answer three questions about a task</h3>
+        <div id="decide"></div>
+        <div class="card" id="decide-out"></div>
+      </div>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Sort these tasks</h3>
+        <div id="sort"></div>
+      </div>
+
+      <p>
+        <b>What did not change:</b> SQL, Excel, Python, BI tools and business understanding are still needed.
+        You cannot verify what you cannot read.
+      </p>
+
+      <figure class="img" id="image-3">
+        <img src="https://d2beiqkhq929f0.cloudfront.net/public_assets/assets/000/261/236/original/a1e55b51-6570-4e5c-8764-0a22b2921a41.png?1798025056" alt="Traditional ML vs Generative AI">
+        <!-- <figcaption class="ph">
+          <b>Image Placeholder 3: Traditional ML and Generative AI</b>
+          <p><b>Prompt:</b></p>
+          <p id="img3">
+            A dark-background two-column infographic. Left titled 'Traditional ML': labelled data rows into a
+            single-purpose machine into one tag 'Churn: 0.82'. Right titled 'Generative AI': a plain English
+            instruction into a large general model with four outputs 'SQL', 'Summary', 'Chart', 'Email'. No robots,
+            no conveyor belts.
+          </p>
+          <button data-copy="#img3">Copy prompt</button>
+        </figcaption> -->
+      </figure>
+
+      <!-- Quiz 2 -->
+      <div class="card quiz" data-ans="A">
+        <h3>Quiz - 2</h3>
+        <p>
+          <b>Question:</b>
+          Vidyora wants a repeatable refund-risk score for every new order, using two years of labelled
+          history. Which approach fits best?
+        </p>
+        <p><b>Choices:</b></p>
+        <button class="opt" data-k="A">A. A traditional ML model trained on the labelled order history</button>
+        <button class="opt" data-k="B">B. A chat assistant asked to judge every new order one at a time</button>
+        <button class="opt" data-k="C">C. A large context window holding all past orders in a single chat</button>
+        <button class="opt" data-k="D">D. A high temperature setting so more possibilities are considered</button>
+        <div class="why">
+          <p><b>Correct Answer:</b> A</p>
+          <p><b>Explanation:</b></p>
+          <ul>
+            <li><b>A is correct:</b> A narrow, repeated scoring task with labelled history is what traditional ML does well.</li>
+            <li><b>B is incorrect:</b> Judging orders one by one in a chat is slow, inconsistent and hard to audit.</li>
+            <li><b>C is incorrect:</b> Pasting past orders into a chat does not train anything that can score new ones.</li>
+            <li><b>D is incorrect:</b> A higher temperature makes outputs vary more, and a risk score must stay stable.</li>
+          </ul>
+        </div>
+        <button class="reset">Reset</button>
+      </div>
+    </section>
+
+    <!-- ===================== 5. The analyst AI toolkit map ===================== -->
+    <section>
+      <h2 id="s5">5. The analyst AI toolkit map</h2>
+
+      <div class="story">
+        Arjun likes Meera's findings and asks for more: a weekly report, tagged support messages, quick answers for
+        sales. She needs the right tool for each job.
+      </div>
+
+      <h3>New words</h3>
+      <div class="words">
+        <div><b>Chat assistant</b>A general AI you talk to in a chat window.</div>
+        <div><b>Copilot</b>An AI helper built into another tool, such as a spreadsheet or a dashboard app.</div>
+        <div><b>API</b>A door that lets your own code talk to a model.</div>
+        <div><b>Workflow automation</b>A tool that runs steps on a schedule or a trigger, with no one pressing Send.</div>
+      </div>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Explore the map: click a category</h3>
+        <div class="map" id="map">
+          <button data-k="Chat assistants"><b>Chat assistants</b><small>Ask and answer</small></button>
+          <button data-k="AI in spreadsheets"><b>AI in spreadsheets</b><small>Inside Excel or Sheets</small></button>
+          <button data-k="AI in BI tools"><b>AI in BI tools</b><small>Inside dashboards</small></button>
+          <button data-k="AI in the warehouse"><b>AI in the warehouse</b><small>Next to the data</small></button>
+          <div class="center">Analyst</div>
+          <button data-k="AI-native tools"><b>AI-native tools</b><small>Built around AI</small></button>
+          <button data-k="Coding assistants"><b>Coding assistants</b><small>Help with code</small></button>
+          <button data-k="Workflow automation"><b>Workflow automation</b><small>Runs by itself</small></button>
+          <button data-k="LLM APIs"><b>LLM APIs</b><small>Build your own</small></button>
+        </div>
+        <div class="card" id="toolinfo">Pick a category.</div>
+      </div>
+
+      <h3>Start from where the data lives</h3>
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Where is the data for your task?</h3>
+        <div class="row">
+          <select id="where-sel" aria-label="Where the data lives"></select>
+        </div>
+        <div class="card" id="where-out"></div>
+      </div>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Meera's inbox: which category first?</h3>
+        <div id="match"></div>
+      </div>
+
+      <p>
+        <b>How to choose:</b> start from where the data already lives, then ask who else needs to repeat the work.
+      </p>
+
+      <div class="lbl imp">
+        <b>Important:</b>
+        Whatever the tool, follow your company's rules about which data may be shared with it.
+      </div>
+
+      <div class="lbl instr">
+        <b>Note for Instructor:</b>
+        Several tools in this map appear again in later classes. Here the aim is only to recognise the categories
+        and know what each one is for.
+      </div>
+
+      <figure class="img" id="image-4">
+        <img src="https://d2beiqkhq929f0.cloudfront.net/public_assets/assets/000/261/237/original/c0f95e0f-4d4b-4f77-b85a-23472bcede52.png?1798025102" alt="The analyst AI toolkit">
+        <!-- <figcaption class="ph">
+          <b>Image Placeholder 4: The analyst AI toolkit</b>
+          <p><b>Prompt:</b></p>
+          <p id="img4">
+            A dark-background map titled 'The analyst AI toolkit'. A central circle labelled 'Analyst' with eight
+            rounded tiles around it, each with a simple icon: 'Chat assistants', 'AI in spreadsheets', 'AI in BI
+            tools', 'AI in the warehouse', 'AI-native tools', 'Coding assistants', 'Workflow automation', 'LLM
+            APIs'. No company logos, no robots.
+          </p>
+          <button data-copy="#img4">Copy prompt</button>
+        </figcaption> -->
+      </figure>
+    </section>
+
+    <!-- ===================== 6. Job postings ===================== -->
+    <section>
+      <h2 id="s6">6. What job postings expect from Data, Business, BI and Product Analysts</h2>
+
+      <div class="story">
+        Vidyora plans to hire another analyst. Arjun asks Meera to help write the job description, so she reads what
+        others ask for.
+      </div>
+
+      <h3>How often is AI mentioned?</h3>
+      <div id="stats"></div>
+      <p class="mut">
+        Sources:
+        <a href="https://ianslive.in/india-job-postings-remain-84-pc-above-pre-pandemic-levels-report--20260310141945">Indeed India via IANS (Jan 2026)</a>,
+        <a href="https://www.hiringlab.org/2026/01/22/january-labor-market-update-jobs-mentioning-ai-are-growing-amid-broader-hiring-weakness">Indeed Hiring Lab, US (Dec 2025)</a>,
+        <a href="https://interviewstack.io/blog/how-ai-is-changing-data-analyst-2026">InterviewStack Data Analyst</a> and
+        <a href="https://interviewstack.io/blog/how-ai-is-changing-business-intelligence-analyst-2026">BI Analyst</a>
+        (global, English-language). A mention is not always a requirement.
+      </p>
+
+      <h3>Read a posting like an analyst</h3>
+      <p>
+        This sample posting was written for this class. Click each phrase you think asks for an
+        <b>AI-era skill</b>. Leave the classic skills alone, then check.
+      </p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Which phrases ask for AI-era skills?</h3>
+        <div class="card" id="posting">
+          <p><b>Associate Data Analyst, Growth Team</b></p>
+          <p>
+            You will
+            <span class="pick" data-ai="0">write SQL and build dashboards</span>
+            for the growth team,
+            <span class="pick" data-ai="1">use AI assistants to draft queries and first-cut analysis</span>,
+            and
+            <span class="pick" data-ai="1">check every number before it reaches leaders</span>.
+          </p>
+          <p>
+            We expect
+            <span class="pick" data-ai="0">strong Excel and pandas</span>,
+            <span class="pick" data-ai="1">comfort with prompting and giving AI the right business context</span>,
+            <span class="pick" data-ai="0">clear communication with non-technical stakeholders</span>
+            and
+            <span class="pick" data-ai="1">experience automating a recurring report with an AI workflow tool</span>.
+            Knowledge of
+            <span class="pick" data-ai="0">A/B testing</span>
+            is a plus.
+          </p>
+        </div>
+        <div class="row"><button id="post-check">Check my answers</button></div>
+        <p id="post-score" class="big"></p>
+      </div>
+
+      <h3>Three levels of AI skill</h3>
+      <div class="pyramid">
+        <div>
+          <b>1. Expected almost everywhere</b><br>
+          Using AI assistants, prompting, checking output, handling data responsibly
+        </div>
+        <div>
+          <b>2. Common at mid level</b><br>
+          AI in BI tools and warehouses, text analytics, automation, defining context
+        </div>
+        <div>
+          <b>3. Differentiator</b><br>
+          Calling LLM APIs from Python, agentic workflows (AI that carries out several steps), evaluating AI
+        </div>
+      </div>
+
+      <h3>The four roles</h3>
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Four roles side by side</h3>
+        <div class="row" id="roles"></div>
+        <div class="card" id="roleinfo">Pick a role.</div>
+      </div>
+
+      <div class="lbl">
+        <b>Doubt by Learner:</b>
+        Do I need model training or fine-tuning to get an analyst job?<br>
+        Generally no. Those appear mostly in data scientist and AI engineer postings.
+      </div>
+
+      <!-- Quiz 3 -->
+      <div class="card quiz" data-ans="C">
+        <h3>Quiz - 3</h3>
+        <p>
+          <b>Question:</b>
+          Meera reads a posting that says: 'Comfortable with AI tools. Ensures insights shared with leaders
+          are accurate.' What is it mainly asking for?
+        </p>
+        <p><b>Choices:</b></p>
+        <button class="opt" data-k="A">A. Skill in fine-tuning a language model on the company's own data</button>
+        <button class="opt" data-k="B">B. Deep knowledge of the menus and shortcuts of one specific chatbot</button>
+        <button class="opt" data-k="C">C. Using AI to work faster and checking the results before sharing</button>
+        <button class="opt" data-k="D">D. Replacing SQL queries and dashboards with prompts to a chatbot</button>
+        <div class="why">
+          <p><b>Correct Answer:</b> C</p>
+          <p><b>Explanation:</b></p>
+          <ul>
+            <li><b>A is incorrect:</b> Fine-tuning is engineering work that the posting never mentions.</li>
+            <li><b>B is incorrect:</b> No product is named, so one chatbot's menus are not what is asked.</li>
+            <li><b>C is correct:</b> The two sentences ask for AI fluency along with verification.</li>
+            <li><b>D is incorrect:</b> The core stack is still needed, not least to check what the AI produces.</li>
+          </ul>
+        </div>
+        <button class="reset">Reset</button>
+      </div>
+    </section>
+
+    <!-- ===================== 7. Live demo ===================== -->
+    <section>
+      <h2 id="s7">7. Live demo: one business question, one CSV, four AI assistants</h2>
+
+      <div class="story">
+        It is Thursday. Meera gives Arjun's question to four assistants: ChatGPT, Claude, Gemini and Microsoft
+        Copilot.
+      </div>
+
+      <div class="lbl instr">
+        <b>Note for Instructor:</b>
+        Keep all four signed in, each in a fresh chat with memory and custom instructions turned off. Results differ
+        between tools and days, so do not predict a winner. Save screenshots as a fallback.
+      </div>
+
+      <h3>Step 1: download the file</h3>
+      <div class="row"><button id="dl2">Download the CSV</button></div>
+
+      <h3>Step 2: use the same words everywhere</h3>
+      <pre id="prompt">You are helping an online learning company. The attached file has order data.
+
+Which course category made the most money last quarter (July to September 2026),
+how did it change compared with April to June 2026, and where should we put
+next quarter's marketing budget?
+
+Show your numbers and state every assumption you made.</pre>
+      <button data-copy="#prompt">Copy prompt</button>
+
+      <h3>Step 3: score each answer</h3>
+      <p>Tick a box each time an assistant passes a check. The chart updates as you go.</p>
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Scorecard</h3>
+        <div class="scroll" style="max-height: none;" id="score-wrap"></div>
+        <div id="score-chart"></div>
+      </div>
+
+      <h3>Step 4: compare with the reference</h3>
+      <div class="lbl">
+        <b>Ask Learners:</b>
+        Which answer would you trust? Vote first, then reveal the reference.
+      </div>
+      <div class="row"><button id="reveal">Reveal the reference answer</button></div>
+      <div id="ref" hidden></div>
+
+      <h3>What to look for while reading an answer</h3>
+      <div class="two">
+        <div><h4>Rows</h4><p class="mut">How many rows were counted? Were repeats and failed payments left out?</p></div>
+        <div><h4>Rules</h4><p class="mut">Were refunded orders removed? Did the answer say so?</p></div>
+        <div>
+          <h4>Words</h4>
+          <p class="mut">Does "most money" mean biggest total or fastest growth? Did the answer notice both?</p>
+        </div>
+        <div><h4>Reasons</h4><p class="mut">Is every cause it gives backed by a column in the file?</p></div>
+      </div>
+
+      <figure class="img" id="image-5">
+        <img src="https://d2beiqkhq929f0.cloudfront.net/public_assets/assets/000/261/239/original/508c1e45-217c-4e01-9ecb-165a04bdd440.png?1798025191" alt="Check before you trust">
+        <!-- <figcaption class="ph">
+          <b>Image Placeholder 5: Check before you trust</b>
+          <p><b>Prompt:</b></p>
+          <p id="img5">
+            A dark-background circular flow diagram titled 'Check before you trust'. Four steps with arrows: 'Ask a
+            clear question', 'Read the assumptions', 'Verify key numbers', 'Share with confidence'. A magnifying
+            glass over a small bar chart in the centre. No robots, no people.
+          </p>
+          <button data-copy="#img5">Copy prompt</button>
+        </figcaption> -->
+      </figure>
+
+      <!-- Quiz 4 -->
+      <div class="card quiz" data-ans="D">
+        <h3>Quiz - 4</h3>
+        <p>
+          <b>Question:</b>
+          An assistant runs code on Meera's file and reports total revenue. What should she still check before
+          sending the figure to Arjun?
+        </p>
+        <p><b>Choices:</b></p>
+        <button class="opt" data-k="A">A. Nothing, because running code guarantees that the total is correct</button>
+        <button class="opt" data-k="B">B. Only whether the additions inside the code are arithmetically right</button>
+        <button class="opt" data-k="C">C. Only whether the summary is clearly written and free of any errors</button>
+        <button class="opt" data-k="D">D. Which rows were counted, including duplicates and refunded orders</button>
+        <div class="why">
+          <p><b>Correct Answer:</b> D</p>
+          <p><b>Explanation:</b></p>
+          <ul>
+            <li><b>A is incorrect:</b> Code follows the assumptions written into it, and those can be wrong.</li>
+            <li><b>B is incorrect:</b> Arithmetic is the part least likely to fail when code does the adding.</li>
+            <li><b>C is incorrect:</b> Clear writing says nothing about whether the number is right.</li>
+            <li><b>D is correct:</b> A correct sum over duplicated or refunded orders still gives the wrong revenue.</li>
+          </ul>
+        </div>
+        <button class="reset">Reset</button>
+      </div>
+    </section>
+
+    <!-- ===================== 8. Activity ===================== -->
+    <section>
+      <h2 id="s8">8. Activity: decode job postings and fill in your toolkit map</h2>
+
+      <div class="story">
+        Before Friday, Meera settles two things: what the next analyst should know, and which skills she still needs.
+      </div>
+
+      <h3>Part 1: decode real posting lines</h3>
+      <p>Work in teams. For each line from a real posting, pick the label that fits best, then check.</p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Label the ask</h3>
+        <div id="jd"></div>
+        <div class="row"><button id="jdcheck">Check answers</button></div>
+        <p id="jdscore" class="big"></p>
+      </div>
+
+      <p class="mut">
+        Summaries of postings from
+        <a href="https://job-boards.greenhouse.io/futurestandard/jobs/8561753002">Future Standard (Data Analyst)</a>,
+        <a href="https://www.foundit.in/job/business-analyst-fintech-fv-bank-bengaluru-bangalore-37417519">FV Bank (Business Analyst, now closed)</a>
+        and
+        <a href="https://freehire.me/jobs/appsforbharat-ai-product-analyst-firstprinciple-appsforbharat-pjmzqdqr">AppsForBharat (AI Product Analyst)</a>.
+      </p>
+
+      <div class="lbl instr">
+        <b>Note for Instructor:</b>
+        The Data Analyst duties hardly name AI at all. The implied asks are checking data and defining it well. That
+        is the discovery of this activity. Postings close and change, so refresh them for each batch.
+      </div>
+
+      <h3>Part 2: your personal gap list</h3>
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Rate yourself on each skill</h3>
+        <p>0 = new to me, 1 = tried it, 2 = can do it at work.</p>
+        <div id="rate"></div>
+        <h3>Your readiness</h3>
+        <div id="ready"></div>
+        <h3>Your gaps, weakest first</h3>
+        <div id="gaps"></div>
+        <button id="gapdl">Download my gap list</button>
+      </div>
+
+      <h3>Part 3: your toolkit map</h3>
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Pick a tool category for each of your own tasks</h3>
+        <table id="map-table"></table>
+        <button id="mapdl">Download my toolkit map</button>
+      </div>
+
+      <div class="lbl">
+        <b>Ask Learners:</b>
+        Compare your map with the person next to you. Where did you choose differently, and why?
+      </div>
+
+      <!-- Quiz 5 -->
+      <div class="card quiz" data-ans="B">
+        <h3>Quiz - 5</h3>
+        <p>
+          <b>Question:</b>
+          Arjun wants the same revenue summary every Monday without anyone having to prompt a chatbot. Which
+          tool category fits best?
+        </p>
+        <p><b>Choices:</b></p>
+        <button class="opt" data-k="A">A. A chat assistant, with the latest file uploaded by hand each week</button>
+        <button class="opt" data-k="B">B. A workflow automation tool that runs on schedule with an AI step</button>
+        <button class="opt" data-k="C">C. An AI coding assistant that is opened whenever the report is due</button>
+        <button class="opt" data-k="D">D. A spreadsheet formula helper that one team member uses on request</button>
+        <div class="why">
+          <p><b>Correct Answer:</b> B</p>
+          <p><b>Explanation:</b></p>
+          <ul>
+            <li><b>A is incorrect:</b> Someone would have to upload the file and prompt every week.</li>
+            <li><b>B is correct:</b> It runs on a schedule by itself, which is exactly what Arjun asked for.</li>
+            <li><b>C is incorrect:</b> It can help build the report but does not run it on a schedule by itself.</li>
+            <li><b>D is incorrect:</b> It depends on a person remembering to use it each time.</li>
+          </ul>
+        </div>
+        <button class="reset">Reset</button>
+      </div>
+    </section>
+
+    <!-- ===================== 9. Recap ===================== -->
+    <section>
+      <h2 id="s9">9. Recap</h2>
+
+      <div class="story">
+        It is Friday. Meera shows Arjun a short note:
+        <i>"Data Analytics earned the most last quarter, Rs 3,84,000. Generative AI is growing fastest, but about
+        three in ten of its orders were refunded. Put the main budget behind Data Analytics and find out why
+        learners ask for refunds."</i>
+        Arjun expected to hear "Generative AI". He reads it twice, moves the budget and asks her to look into the
+        refunds next.
+      </div>
+
+      <h3>Class 1 in one picture</h3>
+      <div class="flow">
+        <div class="node"><b>An LLM predicts</b><small>One token at a time</small></div>
+        <div class="node"><b>Plausible is not true</b><small>Fluent answers can invent, miscount, mis-aggregate</small></div>
+        <div class="node own"><b>You verify</b><small>Rows, rules, reasons</small></div>
+        <div class="node"><b>Pick the tool</b><small>From the task and where the data lives</small></div>
+        <div class="node own"><b>AI fluency</b><small>What postings ask for</small></div>
+      </div>
+
+      <ul>
+        <li>An LLM predicts plausible text one token at a time. Plausible is not the same as true.</li>
+        <li>Pick the tool from the task and from where the data lives.</li>
+        <li>AI fluency is expected, but checking the answer is what protects your credibility.</li>
+      </ul>
+
+      <h3>Word bank</h3>
+      <p>Click a word and say its meaning out loud before the answer appears.</p>
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Test yourself on the new words</h3>
+        <div class="row" id="wordbank"></div>
+        <div class="card" id="wordinfo">Pick a word.</div>
+      </div>
+
+      <p><b>Creations from today:</b> your AI toolkit map and your skill gap list.</p>
+      <p><b>Before the next class:</b> find one analyst posting you like and label its AI asks.</p>
+      <p>
+        <b>Coming next:</b> Prompts and Context Packs. An assistant has to guess what "money made" means. Next class
+        you learn how to tell it.
+      </p>
+
+      <div class="lbl">
+        <b>Ask Learners:</b>
+        Which part of today would you like to go over again?
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ==================================================================
+       Data used on this page (small, so learners can play with it)
+       ================================================================== */
+
+    const ORDERS = [
+      { order_id: "ORD001", order_date: "2026-04-01", city: "Bangalore", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD002", order_date: "2026-04-04", city: "Hyderabad", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD003", order_date: "2026-04-05", city: "Bengaluru", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD004", order_date: "2026-04-06", city: "Pune", category: "Generative AI", amount_inr: 30000, status: "refunded" },
+      { order_id: "ORD005", order_date: "2026-04-09", city: "Bengaluru", category: "Full Stack", amount_inr: 27000, status: "completed" },
+      { order_id: "ORD006", order_date: "2026-04-12", city: "Bangalore", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD007", order_date: "2026-04-12", city: "Pune", category: "Generative AI", amount_inr: 30000, status: "completed" },
+      { order_id: "ORD008", order_date: "2026-04-13", city: "Hyderabad", category: "Generative AI", amount_inr: 30000, status: "completed" },
+      { order_id: "ORD009", order_date: "2026-04-18", city: "Bengaluru", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD010", order_date: "2026-04-20", city: "Bangalore", category: "Generative AI", amount_inr: 30000, status: "completed" },
+      { order_id: "ORD011", order_date: "2026-04-21", city: "Hyderabad", category: "Full Stack", amount_inr: 27000, status: "completed" },
+      { order_id: "ORD012", order_date: "2026-04-21", city: "Pune", category: "Product Management", amount_inr: 21000, status: "completed" },
+      { order_id: "ORD013", order_date: "2026-04-29", city: "Pune", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD014", order_date: "2026-04-30", city: "Bengaluru", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD015", order_date: "2026-04-30", city: "Bengaluru", category: "Full Stack", amount_inr: 27000, status: "completed" },
+      { order_id: "ORD016", order_date: "2026-05-02", city: "Bangalore", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD017", order_date: "2026-05-08", city: "Bengaluru", category: "Full Stack", amount_inr: 27000, status: "completed" },
+      { order_id: "ORD018", order_date: "2026-05-14", city: "Hyderabad", category: "Generative AI", amount_inr: 30000, status: "completed" },
+      { order_id: "ORD019", order_date: "2026-05-14", city: "Bengaluru", category: "Generative AI", amount_inr: 30000, status: "completed" },
+      { order_id: "ORD020", order_date: "2026-05-15", city: "Hyderabad", category: "Generative AI", amount_inr: 30000, status: "completed" },
+      { order_id: "ORD021", order_date: "2026-05-16", city: "Bangalore", category: "Product Management", amount_inr: 21000, status: "completed" },
+      { order_id: "ORD022", order_date: "2026-05-19", city: "Bengaluru", category: "Full Stack", amount_inr: 27000, status: "completed" },
+      { order_id: "ORD023", order_date: "2026-05-19", city: "Hyderabad", category: "Full Stack", amount_inr: 27000, status: "completed" },
+      { order_id: "ORD024", order_date: "2026-05-29", city: "Hyderabad", category: "Full Stack", amount_inr: 27000, status: "completed" },
+      { order_id: "ORD025", order_date: "2026-06-08", city: "Bengaluru", category: "Generative AI", amount_inr: 30000, status: "refunded" },
+      { order_id: "ORD026", order_date: "2026-06-08", city: "Bangalore", category: "Product Management", amount_inr: 21000, status: "completed" },
+      { order_id: "ORD027", order_date: "2026-06-10", city: "Hyderabad", category: "Full Stack", amount_inr: 27000, status: "completed" },
+      { order_id: "ORD028", order_date: "2026-06-11", city: "Bangalore", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD029", order_date: "2026-06-13", city: "Bangalore", category: "Full Stack", amount_inr: 27000, status: "completed" },
+      { order_id: "ORD030", order_date: "2026-06-15", city: "Pune", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD031", order_date: "2026-06-15", city: "Hyderabad", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD032", order_date: "2026-06-17", city: "Bangalore", category: "Product Management", amount_inr: 21000, status: "completed" },
+      { order_id: "ORD033", order_date: "2026-06-20", city: "Hyderabad", category: "Full Stack", amount_inr: 27000, status: "completed" },
+      { order_id: "ORD034", order_date: "2026-06-21", city: "Bengaluru", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD035", order_date: "2026-06-23", city: "Pune", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD036", order_date: "2026-06-24", city: "Bangalore", category: "Full Stack", amount_inr: 27000, status: "completed" },
+      { order_id: "ORD037", order_date: "2026-06-25", city: "Hyderabad", category: "Product Management", amount_inr: 21000, status: "completed" },
+      { order_id: "ORD038", order_date: "2026-06-26", city: "Bengaluru", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD039", order_date: "2026-06-29", city: "Pune", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD040", order_date: "2026-06-29", city: "Bengaluru", category: "Product Management", amount_inr: 21000, status: "completed" },
+      { order_id: "ORD041", order_date: "2026-07-05", city: "Hyderabad", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD041", order_date: "2026-07-05", city: "Hyderabad", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD042", order_date: "2026-07-08", city: "Bangalore", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD043", order_date: "2026-07-08", city: "Bangalore", category: "Full Stack", amount_inr: 27000, status: "refunded" },
+      { order_id: "ORD044", order_date: "2026-07-09", city: "Bangalore", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD045", order_date: "2026-07-09", city: "Bangalore", category: "Product Management", amount_inr: 21000, status: "completed" },
+      { order_id: "ORD046", order_date: "2026-07-11", city: "Pune", category: "Product Management", amount_inr: 21000, status: "completed" },
+      { order_id: "ORD047", order_date: "2026-07-12", city: "Bengaluru", category: "Generative AI", amount_inr: 30000, status: "completed" },
+      { order_id: "ORD047", order_date: "2026-07-12", city: "Bengaluru", category: "Generative AI", amount_inr: 30000, status: "completed" },
+      { order_id: "ORD048", order_date: "2026-07-15", city: "Bangalore", category: "Generative AI", amount_inr: 30000, status: "completed" },
+      { order_id: "ORD048", order_date: "2026-07-15", city: "Bangalore", category: "Generative AI", amount_inr: 30000, status: "completed" },
+      { order_id: "ORD049", order_date: "2026-07-15", city: "Hyderabad", category: "Generative AI", amount_inr: 30000, status: "refunded" },
+      { order_id: "ORD050", order_date: "2026-07-15", city: "Hyderabad", category: "Full Stack", amount_inr: 27000, status: "completed" },
+      { order_id: "ORD051", order_date: "2026-07-17", city: "Pune", category: "Product Management", amount_inr: 21000, status: "completed" },
+      { order_id: "ORD052", order_date: "2026-07-18", city: "Bangalore", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD053", order_date: "2026-07-18", city: "Pune", category: "Data Analytics", amount_inr: 24000, status: "refunded" },
+      { order_id: "ORD054", order_date: "2026-07-19", city: "Hyderabad", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD055", order_date: "2026-07-20", city: "Hyderabad", category: "Full Stack", amount_inr: 27000, status: "completed" },
+      { order_id: "ORD056", order_date: "2026-07-21", city: "Bengaluru", category: "Full Stack", amount_inr: 27000, status: "completed" },
+      { order_id: "ORD057", order_date: "2026-07-28", city: "Pune", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD058", order_date: "2026-07-28", city: "Bangalore", category: "Product Management", amount_inr: 21000, status: "payment_failed" },
+      { order_id: "ORD059", order_date: "2026-08-03", city: "Bangalore", category: "Generative AI", amount_inr: 30000, status: "refunded" },
+      { order_id: "ORD060", order_date: "2026-08-03", city: "Pune", category: "Product Management", amount_inr: 21000, status: "completed" },
+      { order_id: "ORD061", order_date: "2026-08-09", city: "Bangalore", category: "Full Stack", amount_inr: 27000, status: "completed" },
+      { order_id: "ORD062", order_date: "2026-08-16", city: "Bangalore", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD063", order_date: "2026-08-18", city: "Hyderabad", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD064", order_date: "2026-08-19", city: "Pune", category: "Generative AI", amount_inr: 30000, status: "completed" },
+      { order_id: "ORD064", order_date: "2026-08-19", city: "Pune", category: "Generative AI", amount_inr: 30000, status: "completed" },
+      { order_id: "ORD065", order_date: "2026-08-20", city: "Pune", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD066", order_date: "2026-08-21", city: "Hyderabad", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD067", order_date: "2026-08-25", city: "Bangalore", category: "Generative AI", amount_inr: 30000, status: "refunded" },
+      { order_id: "ORD068", order_date: "2026-08-28", city: "Bengaluru", category: "Generative AI", amount_inr: 30000, status: "refunded" },
+      { order_id: "ORD069", order_date: "2026-09-01", city: "Bengaluru", category: "Full Stack", amount_inr: 27000, status: "completed" },
+      { order_id: "ORD070", order_date: "2026-09-03", city: "Bengaluru", category: "Generative AI", amount_inr: 30000, status: "payment_failed" },
+      { order_id: "ORD071", order_date: "2026-09-06", city: "Hyderabad", category: "Generative AI", amount_inr: 30000, status: "completed" },
+      { order_id: "ORD072", order_date: "2026-09-09", city: "Bengaluru", category: "Generative AI", amount_inr: 30000, status: "completed" },
+      { order_id: "ORD073", order_date: "2026-09-09", city: "Bangalore", category: "Product Management", amount_inr: 21000, status: "completed" },
+      { order_id: "ORD074", order_date: "2026-09-10", city: "Hyderabad", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD075", order_date: "2026-09-11", city: "Hyderabad", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD076", order_date: "2026-09-11", city: "Bengaluru", category: "Product Management", amount_inr: 21000, status: "completed" },
+      { order_id: "ORD077", order_date: "2026-09-13", city: "Pune", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD078", order_date: "2026-09-13", city: "Pune", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD079", order_date: "2026-09-15", city: "Bengaluru", category: "Generative AI", amount_inr: 30000, status: "completed" },
+      { order_id: "ORD080", order_date: "2026-09-15", city: "Pune", category: "Generative AI", amount_inr: 30000, status: "completed" },
+      { order_id: "ORD081", order_date: "2026-09-15", city: "Hyderabad", category: "Full Stack", amount_inr: 27000, status: "completed" },
+      { order_id: "ORD082", order_date: "2026-09-19", city: "Bangalore", category: "Generative AI", amount_inr: 30000, status: "completed" },
+      { order_id: "ORD083", order_date: "2026-09-19", city: "Hyderabad", category: "Full Stack", amount_inr: 27000, status: "completed" },
+      { order_id: "ORD084", order_date: "2026-09-20", city: "Bangalore", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD085", order_date: "2026-09-20", city: "Bangalore", category: "Full Stack", amount_inr: 27000, status: "completed" },
+      { order_id: "ORD086", order_date: "2026-09-21", city: "Hyderabad", category: "Generative AI", amount_inr: 30000, status: "refunded" },
+      { order_id: "ORD087", order_date: "2026-09-26", city: "Hyderabad", category: "Data Analytics", amount_inr: 24000, status: "completed" },
+      { order_id: "ORD088", order_date: "2026-09-26", city: "Pune", category: "Generative AI", amount_inr: 30000, status: "completed" },
+      { order_id: "ORD089", order_date: "2026-09-26", city: "Bengaluru", category: "Generative AI", amount_inr: 30000, status: "completed" },
+      { order_id: "ORD090", order_date: "2026-09-26", city: "Hyderabad", category: "Generative AI", amount_inr: 30000, status: "completed" }
+    ];
+
+    /* Tokens in each order row, counted with a real tokenizer */
+    const ROW_TOKENS = [
+      20, 21, 22, 22, 22, 20, 21, 22, 22, 21, 21, 20, 20, 22, 22, 20, 22, 22, 23, 22,
+      20, 22, 21, 21, 24, 20, 21, 20, 20, 20, 21, 20, 21, 22, 20, 20, 21, 22, 20, 22,
+      21, 21, 20, 21, 20, 20, 20, 23, 23, 21, 21, 23, 21, 20, 20, 21, 21, 21, 22, 20,
+      21, 22, 20, 20, 20, 21, 21, 21, 20, 21, 22, 24, 22, 24, 22, 23, 20, 21, 21, 22,
+      20, 20, 23, 21, 21, 21, 21, 20, 20, 23, 21, 21, 23, 22
+    ];
+
+    /* How some example texts are cut into tokens */
+    const TOKEN_EXAMPLES = {
+      "Revenue grew 12% in Bengaluru": ["Revenue", " grew", " ", "12", "%", " in", " Bengaluru"],
+      "strawberry": ["st", "raw", "berry"],
+      "unbelievably": ["un", "bel", "ievably"],
+      "₹12,45,678": ["₹", "12", ",", "45", ",", "678"],
+      "Vidyora": ["V", "idy", "ora"],
+      "ORD047,2026-07-12,Bengaluru,Generative AI,30000,completed": [
+        "ORD", "047", ",", "202", "6", "-", "07", "-",
+        "12", ",B", "eng", "al", "uru", ",", "Gener", "ative",
+        " AI", ",", "300", "00", ",", "completed"
+      ],
+      "SELECT SUM(amount_inr) FROM orders;": [
+        "SELECT", " SUM", "(amount", "_in", "r", ")", " FROM", " orders",
+        ";"
+      ]
+    };
+
+    /* ==================================================================
+       Core helpers, chart functions and page behaviour
+       ================================================================== */
+
+    /* ---------- Short names for finding elements ---------- */
+    const $  = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+    /* ---------- Number and text helpers ---------- */
+    const rs   = n => "Rs " + Math.round(n).toLocaleString("en-IN");
+    const lakh = n => (n < 0 ? "-" : "") + "Rs " + (Math.abs(n) / 100000).toFixed(2) + "L";
+    const esc  = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+    /* ---------- Order data helpers ---------- */
+    const CATS = ["Data Analytics", "Generative AI", "Full Stack", "Product Management"];
+
+    /* July to September is the quarter Arjun asks about */
+    const inQ3 = order => order.order_date >= "2026-07-01";
+
+    /* Keep the first row for each order_id */
+    const dedupe = rows => [...new Map(rows.map(r => [r.order_id, r])).values()];
+
+    /* Revenue per category, in the order of CATS */
+    const sumByCat = rows =>
+      CATS.map(cat => rows.filter(r => r.category === cat).reduce((a, r) => a + r.amount_inr, 0));
+
+    const completedOnly = rows => rows.filter(r => r.status === "completed");
+
+    /* ---------- Files learners can download ---------- */
+    function toCSV(rows) {
+      const headers = Object.keys(rows[0]);
+      const cell = v => (/[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : v);
+      return [headers.join(","), ...rows.map(r => headers.map(h => cell(r[h])).join(","))].join("\n");
+    }
+
+    function download(name, text) {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+      link.download = name;
+      link.click();
+    }
+
+    /* ---------- Copy to clipboard (Copy prompt buttons) ---------- */
+    function copyText(text, button) {
+      const done = () => {
+        const old = button.textContent;
+        button.textContent = "Copied";
+        setTimeout(() => (button.textContent = old), 1200);
+      };
+      const fallback = () => {
+        const box = document.createElement("textarea");
+        box.value = text;
+        document.body.appendChild(box);
+        box.select();
+        document.execCommand("copy");
+        box.remove();
+        done();
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    }
+
+    $$("[data-copy]").forEach(button => {
+      button.onclick = () => copyText($(button.dataset.copy).textContent.trim(), button);
+    });
+
+    /* ---------- Bar chart ----------
+       rows: [{ label, value, ghost? }]
+       ghost draws a grey bar behind, for comparison.
+       opts: { fmt, max, top }   top=false switches off the gold highlight */
+    function drawBars(el, rows, opts = {}) {
+      const fmt = opts.fmt || (v => v);
+      const max = opts.max || Math.max(...rows.map(r => Math.max(r.value, r.ghost || 0)), 1);
+      const best = opts.top === false ? null : rows.reduce((a, b) => (b.value > a.value ? b : a));
+
+      el.innerHTML = rows.map(r => `
+        <div class="bar ${r === best ? "top" : ""}">
+          <span>${r.label}</span>
+          <span class="bar-track">
+            ${r.ghost != null ? `<i class="ghost" style="width:${(r.ghost / max) * 100}%"></i>` : ""}
+            <i class="fill ${r.alt ? "alt" : ""}" style="width:${(r.value / max) * 100}%"></i>
+          </span>
+          <span class="bar-value">${fmt(r.value)}</span>
+        </div>`).join("");
+    }
+
+    /* ---------- Two bars per group ----------
+       series: [{ name, values: [...] }]   first series blue, second violet */
+    function drawGrouped(el, labels, series, fmt) {
+      const max = Math.max(...series.flatMap(s => s.values), 1);
+      const legend = series
+        .map((s, i) => `<span style="--sw:${i ? "#c3a6ff" : "#6cb6ff"}">${s.name}</span>`)
+        .join("");
+
+      const rows = labels.map((label, g) =>
+        series.map((s, i) => `
+          <div class="bar">
+            <span>${i === 0 ? label : ""}</span>
+            <span class="bar-track">
+              <i class="fill ${i ? "alt" : ""}" style="width:${(s.values[g] / max) * 100}%"></i>
+            </span>
+            <span class="bar-value">${fmt(s.values[g])}</span>
+          </div>`).join("")).join("");
+
+      el.innerHTML = `<div class="legend">${legend}</div>${rows}`;
+    }
+
+    /* ---------- Waterfall chart (inline SVG) ----------
+       steps: [{ label, value, total? }]   deltas are negative numbers */
+    function drawWaterfall(el, steps, fmt) {
+      const W = 720, H = 290, padT = 30, padB = 56, padX = 10;
+      const slot = (W - padX * 2) / steps.length;
+
+      let running = 0;
+      const bars = steps.map(s => {
+        if (s.total) { running = s.value; return { ...s, from: 0, to: s.value }; }
+        const bar = { ...s, from: running, to: running + s.value };
+        running += s.value;
+        return bar;
+      });
+
+      const max = Math.max(...bars.map(b => Math.max(b.from, b.to)));
+      const y = v => padT + (H - padT - padB) * (1 - v / max);
+
+      const parts = bars.map((b, i) => {
+        const x = padX + i * slot + slot * 0.18;
+        const w = slot * 0.64;
+        const top = y(Math.max(b.from, b.to));
+        const height = Math.max(y(Math.min(b.from, b.to)) - top, 2);
+        const color = b.total ? (i === 0 ? "#6cb6ff" : "#f2cc60") : "#ff8a80";
+        return `
+          <rect x="${x}" y="${top}" width="${w}" height="${height}" rx="4" fill="${color}"></rect>
+          <text x="${x + w / 2}" y="${top - 7}" text-anchor="middle">${fmt(b.value)}</text>
+          <text class="dim" x="${x + w / 2}" y="${H - padB + 20}" text-anchor="middle">${b.label}</text>`;
+      });
+
+      el.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Revenue from raw total to clean total">
+          <line x1="${padX}" x2="${W - padX}" y1="${y(0)}" y2="${y(0)}" stroke="#2a3542"></line>
+          ${parts.join("")}
+        </svg>`;
+    }
+
+    /* ---------- Buttons that fill an info panel ----------
+       obj: { name: [text, text, ...] }  heads: label for each text */
+    function picker(rowEl, outEl, obj, heads) {
+      Object.keys(obj).forEach(key => {
+        const button = document.createElement("button");
+        button.textContent = key;
+        button.onclick = () => {
+          $$("button", rowEl).forEach(b => b.classList.toggle("sel", b === button));
+          outEl.innerHTML =
+            `<h4>${key}</h4>` + obj[key].map((text, i) => `<p><b>${heads[i]}:</b> ${text}</p>`).join("");
+        };
+        rowEl.appendChild(button);
+      });
+    }
+
+    /* ---------- Pick-the-right-answer cards ----------
+       items: [[question, answer, why]]   opts: the button labels */
+    function game(el, items, opts) {
+      items.forEach(([question, answer, why]) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <p>${question}</p>
+          <div class="row">${opts.map(o => `<button>${o}</button>`).join("")}</div>
+          <p></p>`;
+
+        $$("button", card).forEach(button => {
+          button.onclick = () => {
+            $$("button", card).forEach(b => b.classList.toggle("sel", b === button));
+            card.lastElementChild.innerHTML = button.textContent === answer
+              ? `<span class="good">Yes.</span> ${why}`
+              : `<span class="bad">Not quite. Try again.</span>`;
+          };
+        });
+        el.appendChild(card);
+      });
+    }
+
+    /* ---------- Pick one item by weight (used for sampling) ---------- */
+    function weightedPick(weights) {
+      let r = Math.random();
+      for (let i = 0; i < weights.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return i;
+      }
+      return weights.length - 1;
+    }
+
+    /* ---------- Quizzes: click an option to see the answer ---------- */
+    $$(".quiz").forEach(quiz => {
+      const answer = quiz.dataset.ans;
+      const options = $$(".opt", quiz);
+
+      options.forEach(option => {
+        option.onclick = () => {
+          options.forEach(o => {
+            o.classList.remove("wrong", "right");
+            if (o.dataset.k === answer) o.classList.add("right");
+          });
+          if (option.dataset.k !== answer) option.classList.add("wrong");
+          $(".why", quiz).classList.add("show");
+        };
+      });
+
+      $(".reset", quiz).onclick = () => {
+        options.forEach(o => o.classList.remove("wrong", "right"));
+        $(".why", quiz).classList.remove("show");
+      };
+    });
+
+    /* ---------- Hide and show instructor notes ---------- */
+    $("#notes").onclick = event => {
+      const hidden = document.body.classList.toggle("hide-notes");
+      event.target.textContent = hidden ? "Show instructor notes" : "Hide instructor notes";
+    };
+
+    /* ---------- Highlight the current section in the menu ---------- */
+    const menuLinks = $$("nav a");
+    const watcher = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          menuLinks.forEach(a => a.classList.toggle("on", a.hash === "#" + entry.target.id));
+        }
+      });
+    }, { rootMargin: "0px 0px -75% 0px" });
+
+    $$("h2[id]").forEach(h => watcher.observe(h));
+
+
+    /* ==================================================================
+       Section 1: the problem
+       ================================================================== */
+
+    const Q3 = ORDERS.filter(inQ3);
+    const Q3_NAIVE = sumByCat(Q3);                                  /* every row, as it is */
+    const Q3_CLEAN = sumByCat(completedOnly(dedupe(Q3)));           /* the careful answer  */
+
+    const indexOfMax = list => list.indexOf(Math.max(...list));
+
+    /* ---------- Two confident answers ---------- */
+    function drawTwoAnswers() {
+      const answer = (title, who, values) => {
+        const order = values.map((v, i) => i).sort((a, b) => values[b] - values[a]);
+        const [first, second] = order;
+        return `
+          <div class="bubble">
+            <div class="who">${who}</div>
+            <h4>${title}</h4>
+            <p>
+              <b>${CATS[first]}</b> made the most money last quarter: ${rs(values[first])},
+              ahead of ${CATS[second]} at ${rs(values[second])}. Put the marketing budget behind ${CATS[first]}.
+            </p>
+          </div>`;
+      };
+
+      $("#two-answers").innerHTML =
+        answer("Answer A", "Every row counted as it is", Q3_NAIVE) +
+        answer("Answer B", "Repeats, refunds and failed payments removed first", Q3_CLEAN);
+    }
+
+    /* ---------- Highlight the problems in the file ---------- */
+    function drawDataTable() {
+      const seen = new Set();
+      const rows = ORDERS.map(order => {
+        const repeat = seen.has(order.order_id);
+        seen.add(order.order_id);
+        return { ...order, repeat };
+      });
+
+      const count = test => rows.filter(test).length;
+      const modes = {
+        "None":                () => ({ note: "No highlight.", test: () => "" }),
+        "Repeated order IDs":  () => ({
+          note: `${count(r => r.repeat)} rows repeat an earlier order ID. Counting them double-counts the money.`,
+          test: r => (r.repeat ? "dup" : "") }),
+        "Refunded":            () => ({
+          note: `${count(r => r.status === "refunded")} orders were refunded. The learner got the money back.`,
+          test: r => (r.status === "refunded" ? "ref" : "") }),
+        "Failed payments":     () => ({
+          note: `${count(r => r.status === "payment_failed")} payments failed. No money came in.`,
+          test: r => (r.status === "payment_failed" ? "fail" : "") }),
+        "City spelling":       () => ({
+          note: `${count(r => r.city === "Bangalore")} rows say Bangalore and ${count(r => r.city === "Bengaluru")}
+                 say Bengaluru. A group-by would treat them as two cities.`,
+          test: () => "" })
+      };
+
+      const head = "<tr>" + Object.keys(ORDERS[0]).map(k => `<th>${k}</th>`).join("") + "</tr>";
+
+      function show(name) {
+        const mode = modes[name]();
+        $("#hl-note").textContent = mode.note;
+        const body = rows.map(r => {
+          const cls = mode.test(r);
+          const cells = Object.keys(ORDERS[0]).map(k => {
+            const spell = name === "City spelling" && k === "city" && r.city === "Bangalore" ? "spell" : "";
+            return `<td class="${spell}">${r[k]}</td>`;
+          }).join("");
+          return `<tr class="${cls}">${cells}</tr>`;
+        }).join("");
+        $("#peek-table").innerHTML = `<table>${head}${body}</table>`;
+        $$("button", $("#hl-buttons")).forEach(b => b.classList.toggle("sel", b.textContent === name));
+      }
+
+      Object.keys(modes).forEach(name => {
+        const button = document.createElement("button");
+        button.textContent = name;
+        button.onclick = () => show(name);
+        $("#hl-buttons").appendChild(button);
+      });
+      show("None");
+    }
+
+    /* ---------- Cleaning switches and the bar chart ---------- */
+    function drawSwitches() {
+      let rows = Q3;
+      if ($("#fDup").checked)  rows = dedupe(rows);
+      if ($("#fRef").checked)  rows = rows.filter(r => r.status !== "refunded");
+      if ($("#fFail").checked) rows = rows.filter(r => r.status !== "payment_failed");
+
+      const values = sumByCat(rows);
+      drawBars($("#c1"), CATS.map((label, i) => ({ label, value: values[i], ghost: Q3_NAIVE[i] })), { fmt: rs });
+
+      $("#c1msg").innerHTML =
+        `Winner: <span style="color:var(--gold)">${CATS[indexOfMax(values)]}</span> ` +
+        `<span class="mut" style="font-size:15px">(${rows.length} rows counted)</span>`;
+    }
+
+    /* ---------- Waterfall: raw total to clean total ---------- */
+    function drawQ3Waterfall() {
+      const total = rows => rows.reduce((a, r) => a + r.amount_inr, 0);
+      const unique   = dedupe(Q3);
+      const refunded = unique.filter(r => r.status === "refunded");
+      const failed   = unique.filter(r => r.status === "payment_failed");
+
+      drawWaterfall($("#waterfall"), [
+        { label: "All rows",          value: total(Q3),        total: true },
+        { label: "Repeated orders",   value: -(total(Q3) - total(unique)) },
+        { label: "Refunded",          value: -total(refunded) },
+        { label: "Failed payments",   value: -total(failed) },
+        { label: "Clean total",       value: total(completedOnly(unique)), total: true }
+      ], lakh);
+    }
+
+    drawTwoAnswers();
+    drawDataTable();
+    $$(".f1").forEach(box => (box.onchange = drawSwitches));
+    drawSwitches();
+    drawQ3Waterfall();
+    $("#dl").onclick = $("#dl2").onclick = () => download("vidyora_orders.csv", toCSV(ORDERS));
+
+
+    /* ==================================================================
+       Section 2: how LLMs work
+       ================================================================== */
+
+    /* ---------- Step through one answer ---------- */
+    const SEND_STEPS = [
+      "Your prompt is just text. The model has not read your file or understood your question yet.",
+      "The text is cut into tokens: small chunks such as words, parts of words, numbers and symbols.",
+      "For the next position, the model gives every possible token a score. A higher score means a better fit.",
+      "One token is picked. The pick follows the scores, but not strictly. That is where variation comes from.",
+      "The picked token is added to the text and the whole process repeats until the model predicts an end."
+    ];
+
+    let sendStep = 0;
+
+    function drawSendStep() {
+      $$(".node", $("#press-send")).forEach((node, i) => node.classList.toggle("on", i === sendStep));
+      $("#ps-caption").textContent = SEND_STEPS[sendStep];
+    }
+
+    $("#ps-back").onclick = () => { sendStep = Math.max(0, sendStep - 1); drawSendStep(); };
+    $("#ps-next").onclick = () => { sendStep = Math.min(SEND_STEPS.length - 1, sendStep + 1); drawSendStep(); };
+    drawSendStep();
+
+    /* ---------- Be the model ---------- */
+    const NEXT_WORD = [
+      [["refunds", 52], ["discounts", 29], ["exams", 19]],
+      [["in", 70], ["after", 20], ["among", 10]],
+      [["Pune.", 45], ["September.", 35], ["weekends.", 20]]
+    ];
+
+    let modelStep = 0;
+    let modelWords = [];
+
+    function drawModel() {
+      $("#sent").textContent =
+        "Revenue fell because of " + modelWords.join(" ") + (modelStep < NEXT_WORD.length ? " ___" : "");
+
+      const box = $("#next");
+      if (modelStep >= NEXT_WORD.length) {
+        box.innerHTML = `<p class="good">Done. A fluent sentence, but did anything check that it is true?</p>`;
+        return;
+      }
+
+      box.innerHTML = NEXT_WORD[modelStep].map(([word, p], i) => `
+        <button class="cand" data-i="${i}">
+          <span>${word}</span>
+          <span class="bar-track"><i class="fill" style="width:${p}%"></i></span>
+          <span class="bar-value">${p}%</span>
+        </button>`).join("");
+
+      $$(".cand", box).forEach(button => {
+        button.onclick = () => chooseWord(+button.dataset.i);
+      });
+    }
+
+    function chooseWord(i) {
+      modelWords.push(NEXT_WORD[modelStep][i][0]);
+      modelStep++;
+      drawModel();
+    }
+
+    $("#autopick").onclick = () => {
+      if (modelStep >= NEXT_WORD.length) return;
+      const weights = NEXT_WORD[modelStep].map(([, p]) => p / 100);
+      chooseWord(weightedPick(weights));
+    };
+
+    $("#restart").onclick = () => { modelStep = 0; modelWords = []; drawModel(); };
+    drawModel();
+
+    /* ---------- Tokens ---------- */
+    const TOKEN_COLORS = ["#6cb6ff", "#f2cc60", "#56d39a", "#c3a6ff", "#ff8a80"];
+
+    function showTokens(text, button) {
+      $$("button", $("#tokpick")).forEach(b => b.classList.toggle("sel", b === button));
+      const tokens = TOKEN_EXAMPLES[text];
+      $("#tokout").innerHTML = tokens
+        .map((t, i) => `<span class="tok" style="background:${TOKEN_COLORS[i % 5]}">${esc(t)}</span>`)
+        .join("");
+      $("#tokn").textContent = `${text.length} characters, ${tokens.length} tokens`;
+    }
+
+    Object.keys(TOKEN_EXAMPLES).forEach((text, i) => {
+      const button = document.createElement("button");
+      button.textContent = text;
+      button.onclick = () => showTokens(text, button);
+      $("#tokpick").appendChild(button);
+      if (i === 0) showTokens(text, button);
+    });
+
+    /* ---------- Context window: the tiny desk ---------- */
+    $("#ctx-cells").innerHTML = ORDERS.map((o, i) => `<i title="Row ${i + 1}: ${o.order_id}"></i>`).join("");
+
+    function drawContext() {
+      const limit = +$("#win").value;
+      let used = 0, rowsSeen = 0;
+
+      while (rowsSeen < ROW_TOKENS.length && used + ROW_TOKENS[rowsSeen] <= limit) {
+        used += ROW_TOKENS[rowsSeen];
+        rowsSeen++;
+      }
+
+      $$("i", $("#ctx-cells")).forEach((cell, i) => cell.classList.toggle("seen", i < rowsSeen));
+
+      const partial = ORDERS.slice(0, rowsSeen).reduce((a, r) => a + r.amount_inr, 0);
+      const all = ORDERS.reduce((a, r) => a + r.amount_inr, 0);
+
+      $("#winv").textContent = limit + " tokens";
+      $("#ctx").innerHTML =
+        `<p>Rows the model can see: <b>${rowsSeen} of ${ORDERS.length}</b></p><div id="ctx-bars"></div>` +
+        (rowsSeen < ORDERS.length
+          ? `<p class="bad">Nothing in the number warns you that rows are missing.</p>`
+          : `<p class="good">All rows fit.</p>`);
+
+      drawBars($("#ctx-bars"), [
+        { label: "Total it computes", value: partial },
+        { label: "Total of all rows", value: all }
+      ], { fmt: rs });
+    }
+
+    $("#win").oninput = drawContext;
+    drawContext();
+
+    /* ---------- Would my table fit? ---------- */
+    const AVG_TOKENS_PER_ROW = ROW_TOKENS.reduce((a, b) => a + b, 0) / ROW_TOKENS.length;
+    const WINDOWS = [
+      ["Small window", 8000],
+      ["Medium window", 32000],
+      ["Large window", 128000],
+      ["Very large window", 1000000]
+    ];
+
+    function drawWindows() {
+      const rows = +$("#rows-sel").value;
+      const need = rows * AVG_TOKENS_PER_ROW;
+
+      $("#rows-need").innerHTML =
+        `One row of this file is about <b>${AVG_TOKENS_PER_ROW.toFixed(1)} tokens</b>. ` +
+        `${rows.toLocaleString("en-IN")} rows need about <b>${Math.round(need).toLocaleString("en-IN")} tokens</b>.`;
+
+      drawBars($("#windows"), WINDOWS.map(([name, size]) => ({
+        label: `${name} (${size.toLocaleString("en-IN")})`,
+        value: Math.min(1, size / need) * 100
+      })), { fmt: v => (v >= 100 ? "Fits" : v.toFixed(1) + "% fits"), max: 100, top: false });
+    }
+
+    $("#rows-sel").onchange = drawWindows;
+    drawWindows();
+
+    /* ---------- Temperature ---------- */
+    const REASONS = ["refunds", "discounts", "seasonality", "competition", "monsoon"];
+    const SCORES  = [3, 2.4, 1.5, 0.8, -0.5];
+
+    function probabilities(temp) {
+      const e = SCORES.map(s => Math.exp(s / temp));
+      const total = e.reduce((a, b) => a + b);
+      return e.map(v => v / total);
+    }
+
+    function drawTemperature() {
+      const temp = +$("#temp").value;
+      $("#tempv").textContent = temp.toFixed(1);
+      drawBars($("#tc"), probabilities(temp).map((p, i) => ({ label: REASONS[i], value: p * 100 })),
+        { fmt: v => v.toFixed(1) + "%" });
+      $("#picks").textContent = "";
+    }
+
+    const sampleChips = (temp, n) => {
+      const p = probabilities(temp);
+      return Array.from({ length: n }, () => `<span class="chip">${REASONS[weightedPick(p)]}</span>`).join("");
+    };
+
+    $("#temp").oninput = drawTemperature;
+    $("#sample").onclick = () => { $("#picks").innerHTML = sampleChips(+$("#temp").value, 10); };
+    $("#compare").onclick = () => {
+      $("#cmp-low").innerHTML  = sampleChips(0.2, 8);
+      $("#cmp-high").innerHTML = sampleChips(2.0, 8);
+    };
+    drawTemperature();
+
+
+    /* ==================================================================
+       Section 3: hallucinate, miscount, mis-aggregate
+       ================================================================== */
+
+    /* ---------- Tiny text machine ---------- */
+    const FACTS = [
+      "revenue in pune grew because of referrals",
+      "revenue in delhi fell because of refunds",
+      "signups in pune fell because of exams",
+      "signups in delhi grew because of discounts"
+    ];
+
+    $("#facts").innerHTML = FACTS.map(f => `<li>${f}</li>`).join("");
+
+    /* For each word, remember every word that followed it */
+    const FOLLOWERS = {};
+    FACTS.forEach(sentence => {
+      const words = ["<start>", ...sentence.split(" "), "<end>"];
+      words.slice(1).forEach((next, i) => {
+        (FOLLOWERS[words[i]] = FOLLOWERS[words[i]] || []).push(next);
+      });
+    });
+
+    function writeSentence() {
+      let word = "<start>";
+      const out = [];
+      for (let guard = 0; guard < 20; guard++) {
+        const options = FOLLOWERS[word];
+        word = options[Math.floor(Math.random() * options.length)];
+        if (word === "<end>") return out.join(" ");
+        out.push(word);
+      }
+      return out.join(" ");
+    }
+
+    $("#gen").onclick = () => {
+      const sentence = writeSentence();
+      const real = FACTS.includes(sentence);
+      $("#genout").insertAdjacentHTML("afterbegin",
+        `<p><b class="${real ? "good" : "bad"}">${real ? "In the data" : "INVENTED"}</b> : ${sentence}</p>`);
+      const lines = $$("#genout p");
+      if (lines.length > 6) lines[6].remove();
+    };
+
+    /* ---------- Four ways it goes wrong ---------- */
+    const FAILURES = {
+      "Invented facts": [
+        "\"Revenue in Delhi grew 20% after the monsoon offer.\" The file has no Delhi rows and no offer column.",
+        "The model writes what fits the pattern of a business explanation, whether or not it is in your data.",
+        "Trace every claim to a column or a row. Ask the assistant to quote the rows it used."
+      ],
+      "Miscounting": [
+        `"The file contains 100 orders." It actually has ${ORDERS.length} rows.`,
+        "The model reads tokens, not rows, so it estimates what a count should look like.",
+        "Count with code and show the number of rows used."
+      ],
+      "Mis-aggregation": [
+        "\"The overall conversion rate is 12.5%.\" The true rate, from the totals, is 5.7%.",
+        "Averaging two averages treats a small group and a large group as equal.",
+        "Combine totals first, then divide. Ask the assistant to show its formula."
+      ],
+      "Hidden assumptions": [
+        "\"Revenue fell by 8%.\" It does not say which orders were counted or how repeats were handled.",
+        "The choices inside the code are silent. A correct sum over the wrong rows looks identical.",
+        "Ask for a list of assumptions. Compare it with the rules you would have set."
+      ]
+    };
+
+    picker($("#fail-tabs"), $("#fail-info"), FAILURES, ["What it looks like", "Why it happens", "Your defence"]);
+
+    /* ---------- Spot the invented claim ---------- */
+    const Q2_CLEAN = sumByCat(completedOnly(dedupe(ORDERS.filter(o => !inQ3(o)))));
+    const GEN_AI = CATS.indexOf("Generative AI");
+    const GEN_AI_Q3 = dedupe(Q3).filter(r => r.category === "Generative AI");
+    const GEN_AI_REFUNDED = GEN_AI_Q3.filter(r => r.status === "refunded").length;
+    const CITIES = [...new Set(ORDERS.map(o => o.city))].join(", ");
+    const COLUMNS = Object.keys(ORDERS[0]).join(", ");
+
+    const CLAIMS = [
+      {
+        text: "Data Analytics earned Rs 3,84,000 in July to September once repeats, refunds and failed payments are removed.",
+        supported: true,
+        evidence: () => `True. Clean Data Analytics revenue for the quarter is ${rs(Q3_CLEAN[0])}.`
+      },
+      {
+        text: "Generative AI revenue rose 83.3% compared with April to June, on the same clean basis.",
+        supported: true,
+        evidence: () => `True. ${rs(Q2_CLEAN[GEN_AI])} became ${rs(Q3_CLEAN[GEN_AI])}, a change of ` +
+          `${((Q3_CLEAN[GEN_AI] / Q2_CLEAN[GEN_AI] - 1) * 100).toFixed(1)}%.`
+      },
+      {
+        text: "The rise came from the monsoon discount campaign.",
+        supported: false,
+        evidence: () => `Not in the file. The columns are ${COLUMNS}. There is no campaign or discount column.`
+      },
+      {
+        text: "Delhi was the strongest city, with 40% of orders.",
+        supported: false,
+        evidence: () => `Not in the file. The cities that appear are ${CITIES}.`
+      },
+      {
+        text: "About three in ten Generative AI orders in the quarter were refunded.",
+        supported: true,
+        evidence: () => `True. ${GEN_AI_REFUNDED} of ${GEN_AI_Q3.length} orders, about ` +
+          `${Math.round((GEN_AI_REFUNDED / GEN_AI_Q3.length) * 100)}%.`
+      },
+      {
+        text: "Customer satisfaction for Full Stack improved to 4.6 out of 5.",
+        supported: false,
+        evidence: () => `Not in the file. There is no rating or satisfaction column.`
+      }
+    ];
+
+    $("#claims").innerHTML = CLAIMS.map((c, i) => `
+      <button class="claim" data-i="${i}">${c.text}</button>
+      <div class="ev" id="ev${i}"></div>`).join("");
+
+    $$(".claim").forEach(button => {
+      button.onclick = () => button.classList.toggle("flag");
+    });
+
+    $("#claim-check").onclick = () => {
+      let right = 0;
+      $$(".claim").forEach(button => {
+        const claim = CLAIMS[+button.dataset.i];
+        const flagged = button.classList.contains("flag");
+        const correct = flagged === !claim.supported;
+        if (correct) right++;
+        button.classList.remove("ok", "miss");
+        button.classList.add(correct ? "ok" : "miss");
+        $("#ev" + button.dataset.i).textContent = claim.evidence();
+      });
+      $("#claim-score").textContent = `${right} of ${CLAIMS.length} judged correctly`;
+    };
+
+    /* ---------- Miscounting: letters against tokens ---------- */
+    $("#letters-tokens").innerHTML = TOKEN_EXAMPLES["strawberry"]
+      .map((t, i) => `<span class="tok" style="background:${TOKEN_COLORS[i % 5]}">${esc(t)}</span>`)
+      .join("");
+
+    $("#letters").innerHTML = "strawberry".split("").map(ch => `<i>${ch}</i>`).join("");
+
+    $("#count-code").onclick = () => {
+      let count = 0;
+      $$("i", $("#letters")).forEach(tile => {
+        const hit = tile.textContent === "r";
+        tile.classList.toggle("hit", hit);
+        if (hit) count++;
+      });
+      $("#count-out").innerHTML = `Code counts the letter r: <b class="good">${count}</b>. ` +
+        `The model never saw ten separate letters, only ${TOKEN_EXAMPLES["strawberry"].length} tokens.`;
+    };
+
+    /* ---------- Average of averages ---------- */
+    function drawAverages() {
+      const v = id => +$("#" + id).value;
+      ["l1", "b1", "l2", "b2"].forEach(id => { $("#" + id).nextElementSibling.textContent = v(id); });
+
+      const rateA = (v("b1") / v("l1")) * 100;
+      const rateB = (v("b2") / v("l2")) * 100;
+      const wrong = (rateA + rateB) / 2;
+      const right = ((v("b1") + v("b2")) / (v("l1") + v("l2"))) * 100;
+      const shareB = (v("l2") / (v("l1") + v("l2"))) * 100;
+
+      $("#avg-table").innerHTML = `
+        <table>
+          <tr><th>City</th><th>Leads</th><th>Buyers</th><th>Conversion</th></tr>
+          <tr><td>Bengaluru</td><td>${v("l1")}</td><td>${v("b1")}</td><td>${rateA.toFixed(2)}%</td></tr>
+          <tr><td>Pune</td><td>${v("l2")}</td><td>${v("b2")}</td><td>${rateB.toFixed(2)}%</td></tr>
+        </table>`;
+
+      drawBars($("#avg"), [
+        { label: "Average of the two rates", value: wrong },
+        { label: "True overall rate", value: right, alt: true }
+      ], { fmt: x => x.toFixed(2) + "%", top: false });
+
+      $("#avg-why").textContent =
+        `Pune holds ${shareB.toFixed(0)}% of the leads, but the average of averages gives it 50% of the say.`;
+    }
+
+    ["l1", "b1", "l2", "b2"].forEach(id => { $("#" + id).oninput = drawAverages; });
+    drawAverages();
+
+    /* ---------- Five checks ---------- */
+    const CHECKS = [
+      "Which rows were counted? Is the number of rows what I expect?",
+      "Were repeats, test rows, refunds and failed payments handled the way I intend?",
+      "Does one number match an independent calculation, such as a SQL query or a pivot?",
+      "Is every cause or reason backed by a column in the file?",
+      "Were groups combined by totals first, rather than by averaging averages?"
+    ];
+
+    $("#checks5").innerHTML = CHECKS
+      .map((text, i) => `<label><input type="checkbox" class="c5"> ${i + 1}. ${text}</label>`)
+      .join("");
+
+    function countChecks() {
+      const n = $$(".c5").filter(box => box.checked).length;
+      $("#checks5-n").textContent = n === CHECKS.length
+        ? "All five done. This is a number you can stand behind."
+        : `${n} of ${CHECKS.length} done.`;
+    }
+
+    $$(".c5").forEach(box => { box.onchange = countChecks; });
+    countChecks();
+
+
+    /* ==================================================================
+       Section 4: GenAI against traditional ML
+       ================================================================== */
+
+    /* ---------- The small classifier: learns from eight messages ---------- */
+    const TRAIN = [
+      ["refund my money", "refund"],
+      ["i want a refund", "refund"],
+      ["money not refunded", "refund"],
+      ["please refund the fee", "refund"],
+      ["video not loading", "technical"],
+      ["app keeps crashing", "technical"],
+      ["video is buffering", "technical"],
+      ["login page not loading", "technical"]
+    ];
+
+    const words = text => text.toLowerCase().match(/[a-z]{2,}/g) || [];
+    const VOCAB = new Set(TRAIN.flatMap(t => words(t[0])));
+    const wordsOf = label => TRAIN.filter(t => t[1] === label).flatMap(t => words(t[0]));
+    const countIn = (list, w) => list.filter(x => x === w).length;
+
+    function classify(message) {
+      const scores = ["refund", "technical"].map(label => {
+        const seen = wordsOf(label);
+        return words(message)
+          .filter(w => VOCAB.has(w))
+          .reduce((a, w) => a + Math.log((countIn(seen, w) + 1) / (seen.length + VOCAB.size)), Math.log(0.5));
+      });
+      const pRefund = 1 / (1 + Math.exp(scores[1] - scores[0]));
+      return pRefund >= 0.5 ? ["refund", pRefund] : ["technical", 1 - pRefund];
+    }
+
+    function leaning(w) {
+      const r = countIn(wordsOf("refund"), w);
+      const t = countIn(wordsOf("technical"), w);
+      return r > t ? "refund" : t > r ? "technical" : "neutral";
+    }
+
+    $("#cls").onclick = () => {
+      const message = $("#msg").value;
+      const [label, p] = classify(message);
+
+      $("#clsout").innerHTML =
+        `${label} <span class="mut" style="font-size:15px">(${Math.round(p * 100)}% sure)</span>`;
+
+      $("#clsviz").innerHTML = words(message)
+        .map(w => VOCAB.has(w)
+          ? `<span class="chip known">${w} : ${leaning(w)}</span>`
+          : `<span class="chip unknown">${w} : never seen</span>`)
+        .join("");
+    };
+    $("#cls").click();
+
+    /* ---------- Which approach? Three questions ---------- */
+    const QUESTIONS = [
+      "Do you have thousands of labelled past examples?",
+      "Is it one narrow task, repeated at scale?",
+      "Is the output free text, code or a summary?"
+    ];
+
+    const answers = [null, null, null];
+
+    function suggest() {
+      const [history, narrow, text] = answers;
+      if (answers.includes(null)) return "Answer all three questions.";
+      if (text) {
+        return "<b>Generative AI.</b> Writing, summarising and drafting code are what it is built for. " +
+               "Review what it produces.";
+      }
+      if (history && narrow) {
+        return "<b>Traditional ML.</b> A narrow, repeated task with labelled history is its home ground. " +
+               "The output is stable and testable.";
+      }
+      if (!history && !narrow) {
+        return "<b>Try Generative AI, or a plain SQL query.</b> A one-off task with no history does not " +
+               "justify training a model.";
+      }
+      if (!history && narrow) {
+        return "<b>Collect labelled examples first.</b> Until you have them, try Generative AI with clear " +
+               "instructions and check a sample by hand.";
+      }
+      return "<b>Check whether a simple SQL rule is enough</b> before building a model for a task that " +
+             "changes each time.";
+    }
+
+    $("#decide").innerHTML = QUESTIONS.map((q, i) => `
+      <div class="row">
+        <span style="flex:1; min-width:260px">${q}</span>
+        <button data-q="${i}" data-a="1">Yes</button>
+        <button data-q="${i}" data-a="0">No</button>
+      </div>`).join("");
+
+    $$("#decide button").forEach(button => {
+      button.onclick = () => {
+        const q = +button.dataset.q;
+        answers[q] = button.dataset.a === "1";
+        $$(`#decide button[data-q="${q}"]`).forEach(b => b.classList.toggle("sel", b === button));
+        $("#decide-out").innerHTML = suggest();
+      };
+    });
+    $("#decide-out").innerHTML = suggest();
+
+    /* ---------- Sort the tasks ---------- */
+    game($("#sort"), [
+      ["Score every learner for churn risk each night", "Traditional ML", "One narrow, repeated task with labelled history."],
+      ["Summarise 3,000 feedback comments", "Generative AI", "Reading free text is an LLM strength."],
+      ["Draft an email explaining a sales dip", "Generative AI", "It is open-ended writing that you review."],
+      ["Flag fraudulent payments", "Traditional ML", "A fixed yes or no decision learned from past cases."],
+      [
+        "Turn a plain English question into a first-draft SQL query",
+        "Generative AI",
+        "Language in, code out. You check the query."
+      ]
+    ], ["Traditional ML", "Generative AI"]);
+
+
+    /* ==================================================================
+       Section 5: the analyst AI toolkit map
+       ================================================================== */
+
+    const TOOLS = {
+      "Chat assistants": [
+        "ChatGPT, Claude, Gemini, Microsoft Copilot",
+        "Quick questions, code drafts, exploring a CSV, summaries",
+        "They do not know your business definitions"
+      ],
+      "AI in spreadsheets": [
+        "Copilot in Excel, Gemini in Google Sheets",
+        "Formulas, pivots, cleaning and tagging text",
+        "Usually needs a paid plan"
+      ],
+      "AI in BI tools": [
+        "Power BI Copilot, Tableau Pulse",
+        "DAX help, narrative summaries, watching key metrics",
+        "Depends on a well-built data model"
+      ],
+      "AI in the warehouse": [
+        "Gemini in BigQuery, Databricks Genie, Snowflake Cortex",
+        "Plain English to SQL on millions of rows",
+        "Query and model costs"
+      ],
+      "AI-native tools": [
+        "Julius AI, Hex",
+        "Upload or connect data and analyse by asking",
+        "Company approval, free-tier limits"
+      ],
+      "Coding assistants": [
+        "GitHub Copilot, Cursor, Claude Code",
+        "Writing, explaining and fixing analysis code",
+        "You must review what it writes"
+      ],
+      "Workflow automation": [
+        "n8n, Power Automate, Zapier, Make",
+        "Scheduled reports and alerts with an AI step",
+        "Errors repeat silently if nobody checks"
+      ],
+      "LLM APIs": [
+        "Gemini API, OpenAI API (an API lets your code call the model)",
+        "Building your own tools in Python",
+        "Keys, cost and rate limits"
+      ]
+    };
+
+    /* ---------- Click a tile on the map ---------- */
+    $$("#map button").forEach(tile => {
+      tile.onclick = () => {
+        const key = tile.dataset.k;
+        $$("#map button").forEach(b => b.classList.toggle("sel", b === tile));
+        const heads = ["Examples", "Best for", "Watch out"];
+        $("#toolinfo").innerHTML =
+          `<h4>${key}</h4>` + TOOLS[key].map((text, i) => `<p><b>${heads[i]}:</b> ${text}</p>`).join("");
+      };
+    });
+
+    /* ---------- Where does the data live? ---------- */
+    const WHERE = {
+      "A CSV file on my laptop": [
+        "Chat assistants or AI-native tools",
+        "The file can be uploaded and explored in plain language. Good for a one-time question."
+      ],
+      "A spreadsheet my team already uses": [
+        "AI in spreadsheets",
+        "The helper sits next to your data and works on formulas, cleaning and tagging."
+      ],
+      "A dashboard in a BI tool": [
+        "AI in BI tools",
+        "It can use the metrics and relationships already defined in the model."
+      ],
+      "A SQL database or warehouse": [
+        "AI in the warehouse, with a coding assistant for query drafts",
+        "It works next to millions of rows instead of copying them out."
+      ],
+      "Many systems, and the task must repeat by itself": [
+        "Workflow automation, and LLM APIs for custom steps",
+        "Scheduled steps that move data and call a model, with no one pressing Send."
+      ]
+    };
+
+    $("#where-sel").innerHTML =
+      `<option value="">Choose</option>` + Object.keys(WHERE).map(k => `<option>${k}</option>`).join("");
+
+    $("#where-sel").onchange = event => {
+      const hit = WHERE[event.target.value];
+      $("#where-out").innerHTML = hit
+        ? `<h4>Start with: ${hit[0]}</h4><p>${hit[1]}</p>`
+        : "Choose where the data lives.";
+    };
+    $("#where-out").textContent = "Choose where the data lives.";
+
+    /* ---------- Meera's inbox ---------- */
+    game($("#match"), [
+      ["Tag every new support ticket stored in the warehouse", "AI in the warehouse", "The data already lives there."],
+      ["One quick look at a small CSV", "Chat assistants", "A one-time question on a small file."],
+      ["A report that must go out every Monday", "Workflow automation", "It has to repeat without anyone asking."]
+    ], ["Chat assistants", "AI in the warehouse", "Workflow automation"]);
+
+
+    /* ==================================================================
+       Section 6: what job postings expect
+       ================================================================== */
+
+    /* ---------- How often AI is mentioned ---------- */
+    drawBars($("#stats"), [
+      { label: "India: data and analytics", value: 40 },
+      { label: "US: data and analytics", value: 45 },
+      { label: "Data Analyst (job board)", value: 49.6 },
+      { label: "BI Analyst (job board)", value: 49 }
+    ], { fmt: v => v + "%", max: 100, top: false });
+
+    /* ---------- Click the phrases that ask for AI-era skills ---------- */
+    $$(".pick").forEach(span => {
+      span.onclick = () => span.classList.toggle("on");
+    });
+
+    $("#post-check").onclick = () => {
+      const spans = $$(".pick");
+      let right = 0;
+      spans.forEach(span => {
+        const isAI = span.dataset.ai === "1";
+        const chosen = span.classList.contains("on");
+        const correct = isAI === chosen;
+        if (correct) right++;
+        span.classList.remove("on", "ok", "miss");
+        span.classList.add(correct ? "ok" : "miss");
+        span.title = isAI ? "AI-era skill" : "Classic skill";
+      });
+      $("#post-score").textContent = `${right} of ${spans.length} phrases judged correctly`;
+    };
+
+    /* ---------- Four roles ---------- */
+    picker($("#roles"), $("#roleinfo"), {
+      "Data Analyst": [
+        "SQL, Excel, Python, dashboards",
+        "Use AI to draft queries and summaries",
+        "Verifying AI output"
+      ],
+      "Business Analyst": [
+        "Requirements, processes, stakeholders",
+        "AI-assisted user stories, spotting automation chances",
+        "Judging which AI use case is worth building"
+      ],
+      "BI Analyst": [
+        "Data models, dashboards, metric definitions",
+        "Copilot-style tools and AI agents on governed data",
+        "Clear, agreed metric definitions"
+      ],
+      "Product Analyst": [
+        "Funnels, retention, experiments",
+        "Automating analysis, measuring AI features",
+        "Experiment design and judging AI quality"
+      ]
+    }, ["Core work", "Typical AI ask", "What sets you apart"]);
+
+
+    /* ==================================================================
+       Section 7: live demo
+       ================================================================== */
+
+    const TOOLS_COMPARED = ["ChatGPT", "Claude", "Gemini", "Copilot"];
+    const SCORE_CHECKS = [
+      "Removed repeated orders",
+      "Excluded refunds and failed payments",
+      "Numbers match the reference",
+      "Stated its assumptions",
+      "Noticed the high refund rate",
+      "Recommendation follows from the numbers"
+    ];
+
+    /* ---------- Scorecard table ---------- */
+    $("#score-wrap").innerHTML = `
+      <table id="score">
+        <tr><th>Check</th>${TOOLS_COMPARED.map(t => `<th>${t}</th>`).join("")}</tr>
+        ${SCORE_CHECKS.map(check => `
+          <tr>
+            <td>${check}</td>
+            ${TOOLS_COMPARED.map((tool, i) =>
+              `<td><input type="checkbox" data-c="${i}" aria-label="${check}, ${tool}"></td>`).join("")}
+          </tr>`).join("")}
+      </table>`;
+
+    function drawScores() {
+      const boxes = $$("#score input");
+      const totals = TOOLS_COMPARED.map((t, i) => boxes.filter(b => +b.dataset.c === i && b.checked).length);
+      drawBars($("#score-chart"),
+        TOOLS_COMPARED.map((label, i) => ({ label, value: totals[i] })),
+        { fmt: v => `${v} of ${SCORE_CHECKS.length}`, max: SCORE_CHECKS.length });
+    }
+
+    $$("#score input").forEach(box => { box.onchange = drawScores; });
+    drawScores();
+
+    /* ---------- Reference answer ---------- */
+    function drawReference() {
+      const before = sumByCat(completedOnly(dedupe(ORDERS.filter(o => !inQ3(o)))));
+      const after  = sumByCat(completedOnly(dedupe(Q3)));
+      const unique = dedupe(Q3);
+
+      const rows = CATS.map((cat, i) => {
+        const mine = unique.filter(o => o.category === cat);
+        const refunded = mine.filter(o => o.status === "refunded").length;
+        const change = ((after[i] / before[i] - 1) * 100).toFixed(1);
+        return `<tr>
+          <td>${cat}</td><td>${rs(before[i])}</td><td>${rs(after[i])}</td>
+          <td>${change}%</td><td>${Math.round((refunded / mine.length) * 100)}%</td>
+        </tr>`;
+      }).join("");
+
+      $("#ref").innerHTML = `
+        <div id="ref-chart"></div>
+        <table>
+          <tr><th>Category</th><th>April to June</th><th>July to September</th><th>Change</th><th>Refunded (Jul to Sep)</th></tr>
+          ${rows}
+        </table>
+        <p>
+          <b>Traps in the file:</b> 4 repeated rows, refunded and failed payments, and one city spelled two ways
+          (Bengaluru, Bangalore). A strong answer keeps <b>biggest</b> and <b>fastest growing</b> apart and raises the
+          refunds.
+        </p>`;
+
+      drawGrouped($("#ref-chart"), CATS,
+        [{ name: "April to June", values: before }, { name: "July to September", values: after }], rs);
+    }
+
+    $("#reveal").onclick = () => {
+      const box = $("#ref");
+      if (box.hidden) drawReference();
+      box.hidden = !box.hidden;
+    };
+
+
+    /* ==================================================================
+       Section 8: activity
+       ================================================================== */
+
+    /* ---------- Part 1: label the ask ---------- */
+    const POSTING_LINES = [
+      ["Data Analyst: validate, reconcile and quality-check operational data", "Verification"],
+      ["Data Analyst: contribute to data governance and metric definitions", "Governed context"],
+      ["Business Analyst: support AI initiatives by designing and refining prompts", "AI fluency"],
+      ["Business Analyst: identify automation opportunities", "Automation"],
+      ["Product Analyst: use AI tools to build and automate analytics workflows", "Automation"],
+      ["Product Analyst: show AI analysis processes you have built on your own", "Build skill"],
+      ["Product Analyst: plan and evaluate A/B tests", "Measuring AI"]
+    ];
+
+    const LABELS = ["AI fluency", "Verification", "Governed context", "Automation", "Measuring AI", "Build skill"];
+
+    $("#jd").innerHTML = POSTING_LINES.map(([text], i) => `
+      <div class="row">
+        <span style="flex:1; min-width:260px">${text}</span>
+        <select aria-label="Label for line ${i + 1}">
+          <option value="">Choose</option>
+          ${LABELS.map(l => `<option>${l}</option>`).join("")}
+        </select>
+        <b></b>
+      </div>`).join("") + `
+      <p class="mut">
+        Governed context means agreed definitions of metrics and data. A/B tests are the base for measuring AI,
+        though that posting frames them around product experiments.
+      </p>`;
+
+    $("#jdcheck").onclick = () => {
+      let right = 0;
+      $$("#jd select").forEach((select, i) => {
+        const ok = select.value === POSTING_LINES[i][1];
+        if (ok) right++;
+        select.nextElementSibling.innerHTML = ok
+          ? `<span class="good">Correct</span>`
+          : `<span class="bad">${POSTING_LINES[i][1]}</span>`;
+      });
+      $("#jdscore").textContent = `${right} of ${POSTING_LINES.length}`;
+    };
+
+    /* ---------- Part 2: skill gap list ---------- */
+    const SKILLS = [
+      ["Using AI assistants", "Classes 1 and 3"],
+      ["Prompting for analytics", "Class 2"],
+      ["Verifying AI output", "Class 3"],
+      ["Data privacy with AI", "Class 3"],
+      ["Metric definitions and context", "Classes 2 and 4"],
+      ["AI in BI tools and warehouse", "Class 4"],
+      ["Workflow automation", "Class 8"],
+      ["LLM APIs in Python", "Classes 6 and 7"],
+      ["Evaluating AI and A/B tests", "Class 10"]
+    ];
+
+    $("#rate").innerHTML = SKILLS.map(([skill]) => `
+      <div class="row">
+        <span style="width:280px">${skill}</span>
+        <select aria-label="${skill}"><option>0</option><option>1</option><option>2</option></select>
+      </div>`).join("");
+
+    let gapList = [];
+
+    function drawGaps() {
+      const ratings = $$("#rate select").map(s => +s.value);
+
+      gapList = SKILLS
+        .map(([skill, covered], i) => ({ skill, my_rating: ratings[i], covered_in: covered }))
+        .filter(g => g.my_rating < 2)
+        .sort((a, b) => a.my_rating - b.my_rating);
+
+      const score = ratings.reduce((a, b) => a + b, 0);
+      drawBars($("#ready"), [
+        { label: "Your readiness", value: score }
+      ], { fmt: v => `${v} of ${SKILLS.length * 2}`, max: SKILLS.length * 2, top: false });
+
+      $("#gaps").innerHTML = gapList.length
+        ? `<table>
+             <tr><th>Skill</th><th>Rating</th><th>Covered in</th></tr>
+             ${gapList.map(g => `<tr><td>${g.skill}</td><td>${g.my_rating}</td><td>${g.covered_in}</td></tr>`).join("")}
+           </table>`
+        : `<p class="good">No gaps listed.</p>`;
+    }
+
+    $$("#rate select").forEach(s => { s.onchange = drawGaps; });
+    $("#gapdl").onclick = () => { if (gapList.length) download("my_skill_gap_list.csv", toCSV(gapList)); };
+    drawGaps();
+
+    /* ---------- Part 3: toolkit map ---------- */
+    const MY_TASKS = [
+      "Explore a new CSV",
+      "Write a SQL query on a large table",
+      "Summarise customer feedback",
+      "Send a weekly KPI report",
+      "Draft a metric definition"
+    ];
+
+    $("#map-table").innerHTML = `
+      <tr><th>My analyst task</th><th>Tool category</th><th>What I will verify</th></tr>
+      ${MY_TASKS.map(task => `
+        <tr>
+          <td>${task}</td>
+          <td>
+            <select aria-label="${task}">
+              <option value="">Choose</option>
+              ${Object.keys(TOOLS).map(k => `<option>${k}</option>`).join("")}
+            </select>
+          </td>
+          <td><input aria-label="What to verify for ${task}" style="width:100%"></td>
+        </tr>`).join("")}`;
+
+    $("#mapdl").onclick = () => {
+      const selects = $$("#map-table select");
+      const inputs = $$("#map-table input");
+      const lines = MY_TASKS.map((task, i) =>
+        `${task}: ${selects[i].value || "-"} | verify: ${inputs[i].value || "-"}`);
+      download("my_toolkit_map.txt", lines.join("\n"));
+    };
+
+
+    /* ==================================================================
+       Section 9: recap
+       ================================================================== */
+
+    const WORD_BANK = {
+      "Generative AI": "Software that creates new content, such as text or code, from an instruction.",
+      "LLM": "A Large Language Model. It predicts what text comes next.",
+      "Prompt": "What you type to the model.",
+      "Token": "A small chunk of text. The unit a model reads and writes.",
+      "Context window": "How much text the model can look at in one go.",
+      "Temperature": "A dial for how adventurous the model is. Lower is more repeatable, not more correct.",
+      "Hallucination": "An answer that sounds right and is not true.",
+      "Traditional ML": "Learns one narrow task from labelled examples.",
+      "Workflow automation": "Runs steps on a schedule or trigger, with no one pressing Send.",
+      "API": "A door that lets your own code talk to a model."
+    };
+
+    Object.keys(WORD_BANK).forEach(word => {
+      const button = document.createElement("button");
+      button.textContent = word;
+      button.onclick = () => {
+        $$("button", $("#wordbank")).forEach(b => b.classList.toggle("sel", b === button));
+        $("#wordinfo").innerHTML = `<h4>${word}</h4><p>${WORD_BANK[word]}</p>`;
+      };
+      $("#wordbank").appendChild(button);
+    });
+  </script>
+
+</body>
+</html>
