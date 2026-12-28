@@ -1,0 +1,2791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Class 2: Prompts and Context Packs</title>
+  <style>
+    /* ------------------------------------------------------------------
+       Class 2: Prompts and Context Packs  -  dark theme
+       Sections in this file: tokens, layout, text blocks, widgets,
+       charts, quiz, images, small screens.
+    ------------------------------------------------------------------- */
+
+    /* ---------- Design tokens ---------- */
+    :root {
+      --bg:     #0b0f14;
+      --panel:  #131a22;
+      --panel2: #1a232e;
+      --line:   #2a3542;
+      --ink:    #e8eef5;
+      --mut:    #9aa8b8;
+      --acc:    #6cb6ff;
+      --gold:   #f2cc60;
+      --good:   #56d39a;
+      --bad:    #ff8a80;
+      --vio:    #c3a6ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* ---------- Layout: left menu and main column ---------- */
+    nav {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 260px;
+      overflow: auto;
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      padding: 18px 14px;
+    }
+
+    nav b {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--gold);
+    }
+
+    nav a {
+      display: block;
+      color: var(--mut);
+      text-decoration: none;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    nav a:hover,
+    nav a.on {
+      background: var(--panel2);
+      color: var(--ink);
+    }
+
+    main {
+      margin-left: 260px;
+      padding: 28px 32px 120px;
+      max-width: 1180px;
+    }
+
+    /* ---------- Headings and plain text ---------- */
+    h1 { font-size: 34px; margin: 0 0 18px; }
+
+    h2 {
+      font-size: 25px;
+      margin: 56px 0 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--acc);
+    }
+
+    h3 { font-size: 19px; margin: 28px 0 8px; }
+    h4 { font-size: 16px; margin: 0 0 6px; color: var(--gold); }
+    p  { margin: 10px 0; }
+
+    a { color: var(--acc); }
+
+    .mut  { color: var(--mut); }
+    .good { color: var(--good); }
+    .bad  { color: var(--bad); }
+    .big  { font-size: 28px; font-weight: 700; }
+
+    /* ---------- Cards and the "Try it" box ---------- */
+    .card,
+    .lab {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 16px 0;
+    }
+
+    .lab { border-color: #3b5b86; }
+
+    .lab > .tag {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--acc);
+      font-weight: 700;
+    }
+
+    .lab > h3 { margin-top: 4px; }
+
+    /* ---------- Story, labels, new words ---------- */
+    .story {
+      border-left: 4px solid var(--gold);
+      background: #1d1a10;
+      padding: 12px 16px;
+      border-radius: 0 10px 10px 0;
+      margin: 14px 0;
+    }
+
+    .lbl {
+      border-left: 4px solid var(--vio);
+      background: var(--panel);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      margin: 12px 0;
+    }
+
+    .lbl.instr { border-left-color: var(--good); }
+    .lbl.imp   { border-left-color: var(--bad); }
+
+    body.hide-notes .instr { display: none; }
+
+    .words {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .words div {
+      background: var(--panel2);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14.5px;
+    }
+
+    .words b {
+      color: var(--gold);
+      display: block;
+    }
+
+    /* ---------- Form controls ---------- */
+    button, select, input, textarea {
+      font: inherit;
+      color: var(--ink);
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 12px;
+    }
+
+    button { cursor: pointer; }
+    button:hover { border-color: var(--acc); }
+
+    button.sel,
+    .chip.sel {
+      background: #1f4a7a;
+      border-color: var(--acc);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--acc);
+    }
+
+    input[type=range] {
+      width: min(420px, 100%);
+      padding: 0;
+      vertical-align: middle;
+    }
+
+    input[type=checkbox] {
+      width: 17px;
+      height: 17px;
+      vertical-align: -3px;
+    }
+
+    textarea {
+      width: 100%;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 14px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 10px 0;
+    }
+
+    .cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .scroll {
+      overflow: auto;
+      max-height: 320px;
+    }
+
+    /* ---------- Tables and code ---------- */
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14.5px;
+      margin: 10px 0;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 7px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { background: var(--panel2); }
+
+    pre {
+      background: #080b10;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      overflow: auto;
+      font: 13.5px/1.55 ui-monospace, Consolas, monospace;
+      white-space: pre-wrap;
+    }
+
+    .what {
+      color: var(--mut);
+      font-size: 14.5px;
+      margin-top: -6px;
+    }
+
+    /* ---------- Chips and tokens ---------- */
+    .chip {
+      display: inline-block;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin: 3px;
+      background: var(--panel2);
+      font-size: 14.5px;
+    }
+
+    .tok {
+      display: inline-block;
+      padding: 3px 7px;
+      margin: 2px;
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+      white-space: pre;
+      color: #0b0f14;
+    }
+
+    /* ---------- Bar charts (drawBars, drawGrouped) ---------- */
+    .bar {
+      display: grid;
+      grid-template-columns: 190px 1fr 110px;
+      gap: 10px;
+      align-items: center;
+      margin: 7px 0;
+      font-size: 14.5px;
+    }
+
+    .bar-track {
+      position: relative;
+      height: 20px;
+      background: #0e141b;
+      border-radius: 4px;
+    }
+
+    .bar-track i {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      border-radius: 0 4px 4px 0;
+      min-width: 2px;
+      transition: width 0.35s;
+    }
+
+    .bar-track .fill  { background: var(--acc); }
+    .bar-track .ghost { background: #3a4757; }
+    .bar.top .fill    { background: var(--gold); }
+    .bar .alt         { background: var(--vio); }
+
+    .bar-value {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      color: var(--mut);
+      margin: 6px 0;
+    }
+
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      margin-right: 6px;
+      vertical-align: -1px;
+      background: var(--sw, var(--acc));
+    }
+
+    svg text { fill: var(--ink); font: 12.5px system-ui, sans-serif; }
+    svg .dim  { fill: var(--mut); }
+
+    /* ---------- Chat bubbles (two answers) ---------- */
+    .bubbles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+
+    .bubble {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 16px 16px 16px 4px;
+      padding: 12px 16px;
+    }
+
+    .bubble .who {
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--mut);
+    }
+
+    /* ---------- Highlighted data table ---------- */
+    tr.dup  td { background: #3a2a12; }
+    tr.ref  td { background: #3a1a1f; }
+    tr.fail td { background: #2a1a3a; }
+    td.spell   { color: var(--gold); font-weight: 600; }
+
+    /* ---------- Process flow (boxes joined by arrows) ---------- */
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: stretch;
+      margin: 12px 0;
+    }
+
+    .flow .node {
+      flex: 1 1 140px;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      position: relative;
+    }
+
+    .flow .node + .node::before {
+      content: "\2192";
+      position: absolute;
+      left: -15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--mut);
+    }
+
+    .flow .node.on  { border-color: var(--gold); background: #2a2412; }
+    .flow .node.own { border-color: var(--good); }
+
+    .flow .node small {
+      display: block;
+      color: var(--mut);
+      margin-top: 2px;
+    }
+
+    /* ---------- Two-phase cards, pyramid ---------- */
+    .two {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+
+    .two > div {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .pyramid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin: 14px 0;
+    }
+
+    .pyramid div {
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-align: center;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      font-size: 14.5px;
+    }
+
+    .pyramid div:nth-child(1) { width: 100%; border-color: var(--good); }
+    .pyramid div:nth-child(2) { width: 82%;  border-color: var(--acc); }
+    .pyramid div:nth-child(3) { width: 64%;  border-color: var(--gold); }
+
+    /* ---------- Context window cells ---------- */
+    .cells {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(22px, 1fr));
+      gap: 3px;
+      margin: 10px 0;
+    }
+
+    .cells i {
+      display: block;
+      height: 22px;
+      border-radius: 4px;
+      background: #222c38;
+    }
+
+    .cells i.seen { background: var(--acc); }
+
+    /* ---------- Toolkit map ---------- */
+    .map {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .map button {
+      text-align: left;
+      padding: 12px;
+      min-height: 74px;
+    }
+
+    .map button small {
+      display: block;
+      color: var(--mut);
+      font-size: 12.5px;
+    }
+
+    .map .center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      border: 2px dashed var(--gold);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* ---------- Quiz ---------- */
+    .quiz { border-color: var(--gold); }
+
+    .quiz .opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 7px 0;
+    }
+
+    .quiz .opt.right { border-color: var(--good); background: #12331f; }
+    .quiz .opt.wrong { border-color: var(--bad);  background: #3a1a1a; }
+
+    .why { display: none; }
+    .why.show { display: block; }
+
+    /* ---------- Image blocks ----------
+       Paste the picture link into the empty src="" of the img tag.
+       While src is empty the picture is hidden and the prompt shows.
+       Once src has a link, the picture shows and the prompt hides. */
+    .img { margin: 22px 0; }
+
+    .img img {
+      display: block;
+      max-width: 100%;
+      border-radius: 12px;
+      margin: 0 auto;
+    }
+
+    .img img[src=""] { display: none; }
+
+    .img .ph {
+      border: 2px dashed #55708f;
+      border-radius: 12px;
+      padding: 16px 18px;
+      background: #0f151d;
+    }
+
+    .img .ph b { color: var(--acc); }
+
+    .img:has(img:not([src=""])) .ph { display: none; }
+
+    /* ---------- Small screens ---------- */
+    @media (max-width: 900px) {
+      nav { position: static; width: auto; }
+      main { margin-left: 0; padding: 18px; overflow-wrap: anywhere; }
+      main table { display: block; overflow-x: auto; }
+      .bar { grid-template-columns: 96px minmax(0, 1fr) auto; font-size: 13px; }
+      .map { grid-template-columns: 1fr; }
+      .map .center { min-height: 54px; }
+      main input, main select { max-width: 100%; }
+      main input[size] { width: 100%; min-width: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
+    }
+
+    /* ---------- Extra widget pieces ---------- */
+
+    /* Clickable candidate rows in "Be the model" */
+    .cand {
+      display: grid;
+      grid-template-columns: 150px 1fr 56px;
+      gap: 10px;
+      align-items: center;
+      width: 100%;
+      text-align: left;
+      margin: 6px 0;
+    }
+
+    .cand .bar-track { height: 16px; }
+
+    /* Phrases the learner can click in the sample posting */
+    .pick {
+      cursor: pointer;
+      border-bottom: 2px dotted var(--mut);
+      padding: 0 2px;
+    }
+
+    .pick.on   { background: #4a3b12; border-color: var(--gold); }
+    .pick.ok   { background: #12331f; border-color: var(--good); }
+    .pick.miss { background: #3a1a1a; border-color: var(--bad); }
+
+    /* Sentences in "Spot the invented claim" */
+    .claim {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 8px 0 2px;
+    }
+
+    .claim.flag { border-color: var(--gold); background: #2a2412; }
+    .claim.ok   { border-color: var(--good); }
+    .claim.miss { border-color: var(--bad); }
+
+    .ev {
+      font-size: 14px;
+      color: var(--mut);
+      margin: 2px 0 8px 12px;
+    }
+
+    /* Letter tiles in "strawberry" */
+    .letters { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+
+    .letters i {
+      display: inline-block;
+      width: 34px;
+      height: 40px;
+      line-height: 40px;
+      text-align: center;
+      font: 700 18px ui-monospace, monospace;
+      font-style: normal;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .letters i.hit { background: #4a3b12; border-color: var(--gold); color: var(--gold); }
+
+    /* Checklist */
+    .check5 label {
+      display: block;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* A chip for a word the small classifier knows */
+    .chip.known { border-color: var(--gold); color: var(--gold); }
+    .chip.unknown { color: var(--mut); border-style: dashed; }
+
+    /* ---------- Class 2 pieces ---------- */
+
+    /* Words in a prompt that the AI has to guess */
+    .gapword {
+      cursor: pointer;
+      border-bottom: 2px dashed var(--gold);
+      padding: 0 2px;
+    }
+
+    .gapword.on { background: #4a3b12; }
+
+    .missing {
+      display: inline-block;
+      cursor: pointer;
+      border: 1px dashed var(--bad);
+      color: var(--bad);
+      border-radius: 6px;
+      padding: 0 6px;
+      margin: 0 2px;
+      font-size: 14px;
+    }
+
+    .missing.on { background: #3a1a1a; }
+
+    /* Bars around zero, for growth and decline */
+    .dbar {
+      display: grid;
+      grid-template-columns: 250px 1fr 80px;
+      gap: 10px;
+      align-items: center;
+      margin: 8px 0;
+      font-size: 14.5px;
+    }
+
+    .dbar-track {
+      position: relative;
+      height: 22px;
+      background: #0e141b;
+      border-radius: 4px;
+    }
+
+    .dbar-track::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -4px;
+      bottom: -4px;
+      border-left: 1px solid var(--mut);
+    }
+
+    .dbar-track i {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      border-radius: 3px;
+    }
+
+    .dbar .up   { background: var(--good); }
+    .dbar .down { background: var(--bad); }
+
+    /* Pass and fail rows of a check list */
+    .checklist div {
+      display: grid;
+      grid-template-columns: 70px 1fr;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* A list of guesses that get struck out */
+    .guesses li { margin: 4px 0; }
+    .guesses li.done { color: var(--mut); text-decoration: line-through; }
+
+    /* Code lines with clickable comments */
+    .codeline {
+      display: block;
+      width: 100%;
+      text-align: left;
+      font: 13.5px/1.55 ui-monospace, Consolas, monospace;
+      white-space: pre;
+      overflow-x: auto;
+      border-radius: 0;
+      border-width: 0 0 1px 0;
+      background: #080b10;
+    }
+
+    .codeline.flag { background: #2a2412; }
+    .codeline.ok   { background: #12331f; }
+    .codeline.miss { background: #3a1a1a; }
+
+    td.diff { color: var(--bad); font-weight: 700; }
+    td.same { color: var(--good); }
+
+    /* Template text with its blanks marked */
+    .blank {
+      background: #1f4a7a;
+      border-radius: 4px;
+      padding: 0 4px;
+    }
+
+    @media (max-width: 900px) {
+      .dbar { grid-template-columns: 110px minmax(0, 1fr) 64px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== Left menu ===================== -->
+  <nav>
+    <b>Class 2: Prompts and Context Packs</b>
+    <a href="#s1">1. The problem: one metric, many answers</a>
+    <a href="#s2">2. Why basic prompts fail for repeatable work</a>
+    <a href="#s3">3. Prompt anatomy, few-shot and chain-of-thought</a>
+    <a href="#s4">4. Structured JSON output</a>
+    <a href="#s5">5. Context packs</a>
+    <a href="#s6">6. AI-assisted documentation</a>
+    <a href="#s7">7. Reusable templates for recurring asks</a>
+    <a href="#s8">8. Hands-on: broken prompts, define net revenue, with and without context</a>
+    <a href="#s9">9. Recap</a>
+    <p><button id="notes">Hide instructor notes</button></p>
+  </nav>
+
+  <main>
+
+    <!-- ===================== Title, objective, agenda ===================== -->
+    <h1>Class 2: Prompts and Context Packs</h1>
+
+    <h3>Objective</h3>
+    <p>By the end of this class, you will be able to:</p>
+    <ul>
+      <li>Write structured, reusable prompts that give consistent output.</li>
+      <li>Ask an AI assistant for output in a format that code can read.</li>
+      <li>Build a context pack that makes AI answers match your business's definitions.</li>
+    </ul>
+
+    <p><b>What you will create:</b> a prompt template library and Context Pack v1.</p>
+
+    <h3>Agenda</h3>
+    <ol>
+      <li>The problem: one metric, many answers</li>
+      <li>Why basic prompts fail for repeatable work</li>
+      <li>Prompt anatomy, few-shot and chain-of-thought</li>
+      <li>Structured JSON output</li>
+      <li>Context packs</li>
+      <li>AI-assisted documentation</li>
+      <li>Reusable templates for recurring asks</li>
+      <li>Hands-on: broken prompts, define net revenue, with and without context</li>
+      <li>Recap</li>
+    </ol>
+
+    <!-- ===================== 1. The problem ===================== -->
+    <section>
+      <h2 id="s1">1. The problem: one metric, many answers</h2>
+
+      <div class="story">
+        <b>Kartvana</b> is a small online store for home products. <b>Farhan</b> is its data analyst.
+        <b>Priya</b>, who heads the business, messages him on Monday:
+        <i>"What was our net revenue in November, and did we grow over October? I need it for the review with
+        finance."</i>
+      </div>
+
+      <h3>Meet the data</h3>
+      <p>
+        Farhan has two files: orders for October and November 2026, and customers. Click a button to see which
+        orders might or might not count as revenue.
+      </p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Which orders are in the file?</h3>
+        <div class="row" id="hl-buttons"></div>
+        <p id="hl-note" class="mut"></p>
+        <div id="peek-table" class="scroll"></div>
+        <div class="row">
+          <button id="dlo">Download orders CSV</button>
+          <button id="dlc">Download customers CSV</button>
+        </div>
+      </div>
+
+      <table>
+        <tr><th>Column</th><th>What it holds</th></tr>
+        <tr><td>gross_amount</td><td>Order value in rupees, before discount, with GST inside it</td></tr>
+        <tr><td>discount_amount</td><td>Discount given on the order</td></tr>
+        <tr><td>gst_amount</td><td>The GST part of the gross amount</td></tr>
+        <tr><td>status</td><td>delivered, returned, cancelled or placed (not yet delivered)</td></tr>
+        <tr><td>is_test</td><td>1 for internal test orders made by the team</td></tr>
+        <tr><td>customer_id</td><td>Links each order to one row in the customers file</td></tr>
+      </table>
+
+      <h3>Four reasonable meanings of "net revenue"</h3>
+      <p>
+        Each meaning below is something a sensible person could say "net revenue" means. Pick one to see
+        October and November under it.
+      </p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Pick a meaning</h3>
+        <div class="row" id="defs"></div>
+        <div id="defchart"></div>
+      </div>
+
+      <p>Now put all four side by side. This is the change from October to November under each meaning:</p>
+      <div id="growth"></div>
+
+      <p>
+        By two meanings Kartvana grew. By the other two it shrank by more than 15%. Every number is arithmetically
+        correct. Only one is what Kartvana's finance team means.
+      </p>
+
+      <h3>Where the meanings split</h3>
+      <p>November, step by step, from the biggest number in the file to finance's number:</p>
+      <div id="waterfall"></div>
+
+      <div class="lbl">
+        <b>Ask Learners:</b>
+        Priya did not say which meaning she wants. If Farhan pastes her message into an AI assistant as it is,
+        who decides the meaning?
+      </div>
+
+      <p>The assistant does, by guessing. Today Farhan learns to remove that guesswork.</p>
+
+      <figure class="img" id="image-1">
+        <img src="https://d2beiqkhq929f0.cloudfront.net/public_assets/assets/000/261/245/original/7d59cd18-b429-45d0-8c2c-46f92ad64241.png?1798026381" alt="One metric, many answers">
+        <!-- <figcaption class="ph">
+          <b>Image Placeholder 1: One metric, many answers</b>
+          <p><b>Prompt:</b></p>
+          <p id="img1">
+            A dark-background flat illustration titled 'One metric, many answers'. A central speech bubble 'What
+            was our net revenue?' with four arrows to four small bar charts of clearly different heights, each with
+            a question mark. Blue and gold accents, no people, no robots.
+          </p>
+          <button data-copy="#img1">Copy prompt</button>
+        </figcaption> -->
+      </figure>
+    </section>
+
+    <!-- ===================== 2. Why basic prompts fail ===================== -->
+    <section>
+      <h2 id="s2">2. Why basic prompts fail for repeatable work</h2>
+
+      <h3>New words</h3>
+      <div class="words">
+        <div><b>Prompt</b>The instruction you give an AI model.</div>
+        <div><b>Assumption</b>A choice the model makes because you did not state it.</div>
+        <div><b>Repeatable</b>Gives the same kind of answer every time you run it.</div>
+      </div>
+
+      <div class="story">
+        Farhan's first try is to type Priya's question almost word for word into a chat assistant.
+      </div>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>What does the assistant have to guess? Click the marked parts</h3>
+        <p class="big" style="font-size: 22px;">
+          What was <span class="gapword" data-g="0">net revenue</span>
+          in <span class="gapword" data-g="1">November</span>?
+          Did we <span class="gapword" data-g="2">grow</span>?
+          <span class="missing" data-g="3">for whom?</span>
+          <span class="missing" data-g="4">in what shape?</span>
+        </p>
+        <div class="card" id="gap-info">Click a marked part.</div>
+      </div>
+
+      <p>
+        A short prompt is fine for a one-time, low-risk question. It fails when the same work must be repeated and
+        trusted, because each run can fill the gaps differently.
+      </p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Send the same short prompt again and again</h3>
+        <p class="mut">
+          Each press shows one way an assistant could fill the gaps. These are illustrations computed from
+          Kartvana's data, not real assistant replies.
+        </p>
+        <div class="row">
+          <button id="roll">Send the prompt</button>
+          <button id="roll-reset">Clear</button>
+        </div>
+        <div id="roll-chart"></div>
+        <div id="rollout"></div>
+      </div>
+
+      <div class="two">
+        <div>
+          <h4>One-time question</h4>
+          <p class="mut">
+            "Roughly how many orders came from Jaipur?" A guess you can see and correct is fine. Nobody builds a
+            decision on it every month.
+          </p>
+        </div>
+        <div>
+          <h4>Repeatable work</h4>
+          <p class="mut">
+            "Net revenue for the monthly review." The same number goes to finance every month. A guess that changes
+            between runs changes the meaning of the report.
+          </p>
+        </div>
+      </div>
+
+      <p>
+        Think of ordering food by saying only "bring something good". You will get food, and it may be different
+        every time.
+      </p>
+
+      <div class="lbl imp">
+        <b>Important:</b>
+        A guess that happens to be right today is still a problem, because you cannot count on the same guess next
+        time.
+      </div>
+
+      <!-- Quiz 1 -->
+      <div class="card quiz" data-ans="C">
+        <h3>Quiz - 1</h3>
+        <p>
+          <b>Question:</b>
+          Farhan's short prompt gave a sensible answer today. Why should he still not reuse it for the monthly
+          review?
+        </p>
+        <p><b>Choices:</b></p>
+        <button class="opt" data-k="A">A. Short prompts are rejected by most assistants after a few uses</button>
+        <button class="opt" data-k="B">B. An assistant can answer a given question correctly only one time</button>
+        <button class="opt" data-k="C">C. The prompt leaves key choices open, so a later run may differ</button>
+        <button class="opt" data-k="D">D. A sensible answer proves that the data file had errors in it</button>
+        <div class="why">
+          <p><b>Correct Answer:</b> C</p>
+          <p><b>Explanation:</b></p>
+          <ul>
+            <li><b>A is incorrect:</b> Assistants do not reject a prompt for being short or for being reused.</li>
+            <li><b>B is incorrect:</b> There is no limit on how often a question can be answered correctly.</li>
+            <li><b>C is correct:</b> Definitions, filters and periods are unstated, so they can be chosen differently next time.</li>
+            <li><b>D is incorrect:</b> The quality of one answer says nothing about errors in the file.</li>
+          </ul>
+        </div>
+        <button class="reset">Reset</button>
+      </div>
+    </section>
+
+    <!-- ===================== 3. Prompt anatomy, few-shot, chain-of-thought ===================== -->
+    <section>
+      <h2 id="s3">3. Prompt anatomy, few-shot and chain-of-thought</h2>
+
+      <h3>New words</h3>
+      <div class="words">
+        <div><b>Role</b>Who the model should act as.</div>
+        <div><b>Context</b>What the model must know: data, definitions, audience.</div>
+        <div><b>Task</b>What exactly it should do.</div>
+        <div><b>Format</b>What the answer should look like.</div>
+        <div><b>Constraints</b>What it must not do, and what to do when unsure.</div>
+        <div><b>Few-shot</b>Showing a few examples of input and output, so the model copies the pattern.</div>
+        <div><b>Chain-of-thought</b>Asking the model to work through the steps before the final answer.</div>
+      </div>
+
+      <h3>The five parts</h3>
+      <p>
+        A good prompt reads like a clear brief to a new colleague. Each part answers one question the colleague
+        would otherwise have to guess.
+      </p>
+
+      <table>
+        <tr><th>Part</th><th>Question it answers</th><th>Farhan's version</th></tr>
+        <tr><td>Role</td><td>Who should the model act as?</td><td>A data analyst at an online store</td></tr>
+        <tr><td>Context</td><td>What must it know?</td><td>The definition of net revenue, the months, the reader</td></tr>
+        <tr><td>Task</td><td>What exactly should it do?</td><td>Compare November with October net revenue</td></tr>
+        <tr><td>Format</td><td>What should the answer look like?</td><td>A small table and two sentences</td></tr>
+        <tr><td>Constraints</td><td>What must it not do?</td><td>Use only the attached data; do not guess reasons</td></tr>
+      </table>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Build Farhan's prompt one part at a time</h3>
+        <div class="row" id="parts"></div>
+        <div id="guess-bar"></div>
+        <ul id="guess-list" class="guesses"></ul>
+        <pre id="built"></pre>
+        <button data-copy="#built">Copy prompt</button>
+      </div>
+
+      <figure class="img" id="image-2">
+        <img src="https://d2beiqkhq929f0.cloudfront.net/public_assets/assets/000/261/246/original/922137a7-d078-4df6-a527-fd8ef76ab2c5.png?1798026474" alt="Anatomy of a prompt">
+        <!-- <figcaption class="ph">
+          <b>Image Placeholder 2: Anatomy of a prompt</b>
+          <p><b>Prompt:</b></p>
+          <p id="img2">
+            A dark-background infographic titled 'Anatomy of a prompt'. Five stacked horizontal blocks in different
+            colours labelled 'Role', 'Context', 'Task', 'Format', 'Constraints', each with a simple icon: badge,
+            folder, target, table grid, fence. No people, no robots.
+          </p>
+          <button data-copy="#img2">Copy prompt</button>
+        </figcaption> -->
+      </figure>
+
+      <h3>Few-shot: teach by example</h3>
+      <div class="story">
+        Farhan gets many requests from Priya's team. He wants each one labelled as data_pull, root_cause or
+        dashboard_change, always spelled exactly that way, so he can count them in a sheet.
+      </div>
+      <p>
+        It is like showing a new colleague two filled rows of a sheet before asking them to fill the rest. Add
+        examples and watch both the prompt and the labels change.
+      </p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Add examples to the prompt</h3>
+        <div class="row" id="shots"></div>
+        <div class="cols">
+          <div>
+            <h4>The prompt</h4>
+            <pre id="shot"></pre>
+          </div>
+          <div>
+            <h4>Labels from five runs</h4>
+            <div id="shot-labels"></div>
+            <p id="shotmsg" class="mut"></p>
+          </div>
+        </div>
+        <p class="mut">The labels are an illustration of the pattern, not real assistant replies.</p>
+      </div>
+
+      <h3>Chain-of-thought: ask for the steps</h3>
+      <p>
+        For a calculation, ask the model to show each step before its conclusion. The steps do not make the model
+        smarter. They give you something to check.
+      </p>
+
+      <pre id="cot-prompt">Compare November and October net revenue.
+Work step by step:
+1. List the filters you apply and how many rows remain.
+2. Show net revenue for each month.
+3. Calculate the percentage change.
+4. Only then write the conclusion.</pre>
+      <button data-copy="#cot-prompt">Copy prompt</button>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Walk through the steps, and what you can check at each one</h3>
+        <div class="row">
+          <button id="step">Next step</button>
+          <button id="step-reset">Start again</button>
+        </div>
+        <table id="steps">
+          <tr><th>Step</th><th>What the reply shows</th><th>What you can check</th></tr>
+        </table>
+      </div>
+
+      <div class="lbl">
+        <b>Note:</b>
+        Many current assistants already reason through steps on their own. Asking for named steps is still useful,
+        because it gives you something to check.
+      </div>
+
+      <div class="lbl">
+        <b>Doubt by Learner:</b>
+        If the model shows its steps, can I trust the final number?<br>
+        No. Steps make errors easier to find. They do not prevent them. Check the row counts and recompute the key
+        number.
+      </div>
+
+      <!-- Quiz 2 -->
+      <div class="card quiz" data-ans="A">
+        <h3>Quiz - 2</h3>
+        <p>
+          <b>Question:</b>
+          Farhan wants every incoming request labelled with exactly the same three type names. Which technique helps
+          most?
+        </p>
+        <p><b>Choices:</b></p>
+        <button class="opt" data-k="A">A. Give a few labelled examples that use exactly those three names</button>
+        <button class="opt" data-k="B">B. Ask the model to think for longer before it gives each new label</button>
+        <button class="opt" data-k="C">C. Add a role line saying that the model is a very senior analyst</button>
+        <button class="opt" data-k="D">D. Ask the model to explain the history of each request it labels</button>
+        <div class="why">
+          <p><b>Correct Answer:</b> A</p>
+          <p><b>Explanation:</b></p>
+          <ul>
+            <li><b>A is correct:</b> Examples show the exact labels and pattern, which the model then follows.</li>
+            <li><b>B is incorrect:</b> More reasoning does not tell the model which label names to use.</li>
+            <li><b>C is incorrect:</b> A role sets the tone and viewpoint, not a fixed list of labels.</li>
+            <li><b>D is incorrect:</b> Longer explanations add text and make the labels harder to collect.</li>
+          </ul>
+        </div>
+        <button class="reset">Reset</button>
+      </div>
+    </section>
+
+    <!-- ===================== 4. Structured JSON output ===================== -->
+    <section>
+      <h2 id="s4">4. Structured JSON output</h2>
+
+      <h3>New words</h3>
+      <div class="words">
+        <div><b>JSON</b>A plain-text way to store data as named values, like a Python dictionary.</div>
+        <div><b>Key</b>The name of a value, such as net_revenue.</div>
+        <div><b>API</b>A way for code to send a prompt to a model and get the reply back.</div>
+      </div>
+
+      <div class="story">
+        Priya wants the November figure to flow into a weekly sheet without Farhan retyping it. A script will read
+        the assistant's reply, so the reply has to come in a shape code can read.
+      </div>
+
+      <h3>Same answer, two shapes</h3>
+      <div class="two">
+        <div>
+          <h4>For a person</h4>
+          <p id="as-text"></p>
+        </div>
+        <div>
+          <h4>For code</h4>
+          <pre id="as-json"></pre>
+        </div>
+      </div>
+      <p>
+        A person can read either. Code can only use the second, because every value sits under a fixed name. JSON is
+        also what code and APIs expect.
+      </p>
+
+      <h3>Ask for it</h3>
+      <pre id="json-prompt">Return only JSON with these keys:
+month (text, YYYY-MM), net_revenue (number), change_pct (number),
+assumptions (list of text). No text before or after the JSON.</pre>
+      <button data-copy="#json-prompt">Copy prompt</button>
+
+      <h3>Check it before code uses it</h3>
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Load a sample reply, or edit it yourself</h3>
+        <p class="mut">The sample replies were written for this class. The check runs as you type.</p>
+        <div class="row">
+          <button data-sample="0">Chatty reply</button>
+          <button data-sample="1">Number written as text</button>
+          <button data-sample="2">Missing key</button>
+          <button data-sample="3">Good reply</button>
+        </div>
+        <textarea id="js" rows="4" aria-label="Sample JSON reply"></textarea>
+        <div id="jsout" class="checklist"></div>
+      </div>
+
+      <pre>data = json.loads(reply)                          # fails if there is text around the JSON
+isinstance(data["net_revenue"], (int, float))     # False if the number came back as text</pre>
+      <p class="what">
+        <b>What this code does:</b> reads the reply as a Python dictionary, then checks that net_revenue is a number.
+        These are the same checks the box above runs.
+      </p>
+
+      <div class="lbl imp">
+        <b>Important:</b>
+        A reply can pass every format check and still contain a wrong number. The check protects your program, not
+        your conclusion.
+      </div>
+    </section>
+
+    <!-- ===================== 5. Context packs ===================== -->
+    <section>
+      <h2 id="s5">5. Context packs</h2>
+
+      <h3>New words</h3>
+      <div class="words">
+        <div><b>Context pack</b>A short document that tells the AI how your business works. Written once, reused in every prompt.</div>
+        <div><b>Business glossary</b>What your company's words mean.</div>
+        <div><b>Metric definition</b>A metric's formula, grain, filters and owner.</div>
+        <div><b>Grain</b>What one row or one number stands for, such as one order or one month.</div>
+        <div><b>Data dictionary</b>Each table and column, with its meaning.</div>
+        <div><b>Join rule</b>How two tables connect.</div>
+      </div>
+
+      <div class="story">
+        Farhan's five-part prompt worked, but he typed the definition of net revenue into it by hand. Next week
+        someone will ask about return rate, then active customers. He decides to write the definitions down once.
+      </div>
+
+      <p>
+        Clever wording cannot supply a fact the model does not have. In analytics, the right context usually decides
+        accuracy more than the wording does.
+      </p>
+
+      <h3>Build the pack and watch the guesses disappear</h3>
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Add the five parts of Kartvana's context pack</h3>
+        <div class="row" id="cards"></div>
+        <div id="pack-bar"></div>
+        <div class="cols">
+          <div>
+            <h4>What the AI would have to guess</h4>
+            <ul id="pack-guesses" class="guesses"></ul>
+          </div>
+          <div>
+            <h4>Kartvana Context Pack v1</h4>
+            <pre id="pack"></pre>
+            <div class="row">
+              <button data-copy="#pack">Copy</button>
+              <button id="packdl">Download the context pack</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <figure class="img" id="image-3">
+        <img src="https://d2beiqkhq929f0.cloudfront.net/public_assets/assets/000/261/247/original/8e215cb2-fb45-49a1-b423-cc63258f2634.png?1798026549" alt="What goes into a context pack">
+        <!-- <figcaption class="ph">
+          <b>Image Placeholder 3: What goes into a context pack</b>
+          <p><b>Prompt:</b></p>
+          <p id="img3">
+            A dark-background illustration titled 'Context pack'. An open folder with five labelled cards sliding into
+            it: 'Business glossary', 'Metric definitions', 'Data dictionary', 'Join rules', 'Sample rows'. An arrow to
+            a chat window with a check mark. No people, no robots.
+          </p>
+          <button data-copy="#img3">Copy prompt</button>
+        </figcaption> -->
+      </figure>
+
+      <h3>Grain: what does one row stand for?</h3>
+      <p>
+        The same November orders can be shown at different grains. A metric definition must say which one it uses,
+        or "revenue per customer" and "revenue per order" get mixed up.
+      </p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Switch the grain</h3>
+        <div class="row" id="grain-buttons"></div>
+        <p id="grain-note"></p>
+        <div id="grain-table" class="scroll"></div>
+      </div>
+
+      <h3>Join rule: how the two files connect</h3>
+      <div class="flow">
+        <div class="node"><b>orders</b><small>Many rows per customer. Holds customer_id.</small></div>
+        <div class="node on"><b>orders.customer_id = customers.customer_id</b><small>Many orders to one customer</small></div>
+        <div class="node"><b>customers</b><small>One row per customer. Holds city and segment.</small></div>
+      </div>
+      <p class="mut">
+        Without this rule, an assistant asked for "net revenue by city" has to guess which column links the files.
+      </p>
+
+      <h3>Where context lives at work</h3>
+      <div class="two">
+        <div>
+          <h4>Power BI semantic model</h4>
+          <p class="mut">Measures and relationships are defined once and used by every report built on the model.</p>
+        </div>
+        <div>
+          <h4>dbt Semantic Layer</h4>
+          <p class="mut">Metric definitions are kept alongside the code that prepares the data.</p>
+        </div>
+        <div>
+          <h4>ChatGPT or Claude Projects</h4>
+          <p class="mut">Files and instructions are saved in a project, so every new chat there starts with them.</p>
+        </div>
+        <div>
+          <h4>No Projects on your plan?</h4>
+          <p class="mut">Paste the context pack at the start of the chat. It works the same way.</p>
+        </div>
+      </div>
+
+      <div class="lbl">
+        <b>Doubt by Learner:</b>
+        Why not paste the whole database instead?<br>
+        Rows show values, not rules. No number of rows tells a model that finance excludes GST. A short, clear
+        definition does.
+      </div>
+
+      <!-- Quiz 3 -->
+      <div class="card quiz" data-ans="D">
+        <h3>Quiz - 3</h3>
+        <p>
+          <b>Question:</b>
+          An assistant keeps including GST in net revenue although the prompt is politely worded. What is the best
+          fix?
+        </p>
+        <p><b>Choices:</b></p>
+        <button class="opt" data-k="A">A. Ask again in stronger words and demand a very careful answer</button>
+        <button class="opt" data-k="B">B. Paste several thousand more order rows into the same chat</button>
+        <button class="opt" data-k="C">C. Raise the temperature so that it tries other approaches too</button>
+        <button class="opt" data-k="D">D. Add the metric definition with its formula and its filters</button>
+        <div class="why">
+          <p><b>Correct Answer:</b> D</p>
+          <p><b>Explanation:</b></p>
+          <ul>
+            <li><b>A is incorrect:</b> Stronger wording adds no information about how finance defines the metric.</li>
+            <li><b>B is incorrect:</b> More rows show values but still do not state the rule about GST.</li>
+            <li><b>C is incorrect:</b> A higher temperature only makes the guesses vary more.</li>
+            <li><b>D is correct:</b> The definition supplies the missing rule, so the model no longer has to guess.</li>
+          </ul>
+        </div>
+        <button class="reset">Reset</button>
+      </div>
+    </section>
+
+    <!-- ===================== 6. AI-assisted documentation ===================== -->
+    <section>
+      <h2 id="s6">6. AI-assisted documentation</h2>
+
+      <div class="story">
+        Finance asks Farhan two things: what each column in his files means, and how exactly the November number was
+        calculated. He has a query that works and no notes. AI is good at drafting documentation. Farhan remains
+        responsible for it being true.
+      </div>
+
+      <p>Documentation work comes in three kinds, and AI can draft all three:</p>
+      <div class="flow">
+        <div class="node"><b>Data dictionary</b><small>What each column means</small></div>
+        <div class="node"><b>Metric definitions</b><small>Formula, grain, filters, owner</small></div>
+        <div class="node"><b>Query comments</b><small>What each line of SQL does</small></div>
+      </div>
+
+      <h3>Data dictionary</h3>
+      <p>
+        Code can list the columns, their types and an example value. The meaning has to come from someone who knows
+        the business. Farhan asks an assistant to draft the meanings. Click every meaning you think is wrong, then
+        check.
+      </p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Review the AI's draft data dictionary</h3>
+        <table id="dict"></table>
+        <div class="row"><button id="dict-check">Check my review</button></div>
+        <p id="dict-score" class="big"></p>
+      </div>
+
+      <h3>Metric definitions</h3>
+      <p>The assistant also drafts a definition of return rate. Compare it with the context pack.</p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>AI draft against the context pack</h3>
+        <table>
+          <tr><th>Field</th><th>AI draft</th><th>Context pack</th></tr>
+          <tr><td>Formula</td><td>returned orders / all orders</td><td>returned / (delivered + returned)</td></tr>
+          <tr><td>Grain</td><td>month of order_date</td><td>month of order_date</td></tr>
+          <tr><td>Filters</td><td>none</td><td>non-test orders only</td></tr>
+          <tr><td>Owner</td><td>Finance</td><td>Finance</td></tr>
+        </table>
+        <div class="row"><button id="rr-run">Calculate November both ways</button></div>
+        <div id="rr-out"></div>
+      </div>
+
+      <h3>Query comments</h3>
+      <p>This is Farhan's query. It is written for MySQL.</p>
+      <pre id="sql-original">SELECT DATE_FORMAT(order_date, '%Y-%m') AS month,
+       SUM(gross_amount - discount_amount - gst_amount) AS net_revenue
+FROM orders
+WHERE status = 'delivered' AND is_test = 0
+GROUP BY month
+ORDER BY month;</pre>
+      <p class="what">
+        <b>What this code does:</b> adds up net revenue for each month, counting only delivered orders that are not
+        test orders.
+      </p>
+
+      <pre id="docp">Role: You are documenting SQL for a finance reader.
+Task: Add a comment to each line of the query and write a three-line summary.
+Constraints: Do not change the logic. If a column's meaning is unclear, ask.
+Context: [paste the context pack and the query]</pre>
+      <button data-copy="#docp">Copy prompt</button>
+
+      <p>
+        The assistant returns a commented query. Two checks protect Farhan. First, read each comment against the code
+        on its line. Second, run the returned query and compare its result with the original, because a tool asked
+        to add comments can also change the logic.
+      </p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Check 1: click every line where the comment does not match the code</h3>
+        <div id="cm"></div>
+        <div class="row"><button id="cm-check">Check my answers</button></div>
+        <p id="cmscore" class="big"></p>
+      </div>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Check 2: run both queries and compare the results</h3>
+        <div class="row"><button id="run-both">Run both queries</button></div>
+        <div id="run-out"></div>
+      </div>
+
+      <div class="lbl">
+        <b>Ask Learners:</b>
+        Which comment would become wrong if finance decided to count returned orders as revenue?
+      </div>
+
+      <div class="lbl instr">
+        <b>Note for Instructor:</b>
+        The returned query changed the filter from status = 'delivered' to status &lt;&gt; 'cancelled', and its comment
+        still says delivered only. Reading the comments catches it only if you read the code too. Comparing results
+        catches it every time.
+      </div>
+    </section>
+
+    <!-- ===================== 7. Reusable templates ===================== -->
+    <section>
+      <h2 id="s7">7. Reusable templates for recurring asks</h2>
+
+      <h3>New words</h3>
+      <div class="words">
+        <div><b>Template</b>A prompt with blanks. Fill the blanks and the rest stays the same every time.</div>
+      </div>
+
+      <div class="story">
+        Priya's team asks Farhan for the same three kinds of things again and again: a weekly KPI summary, a new
+        metric definition, and quick help sorting incoming requests.
+      </div>
+
+      <p>
+        Writing a fresh prompt each time brings back the guessing from section 2. A template fixes the role, task,
+        format and constraints once. Only the blanks change.
+      </p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Pick a template and fill its blanks</h3>
+        <div class="row" id="tpick"></div>
+        <h4>The template</h4>
+        <p id="tview"></p>
+        <h4>Blanks</h4>
+        <div id="tfields"></div>
+        <h4>The prompt you send</h4>
+        <pre id="tout"></pre>
+        <div class="row">
+          <button data-copy="#tout">Copy prompt</button>
+          <button id="tdl">Download the template library</button>
+        </div>
+      </div>
+
+      <p>
+        Keep the template library and the context pack together in one shared document, so the whole team uses the
+        same versions.
+      </p>
+
+      <figure class="img" id="image-4">
+        <img src="https://d2beiqkhq929f0.cloudfront.net/public_assets/assets/000/261/248/original/586ea75d-2300-48e2-b310-e6105786b116.png?1798026597" alt="Write once, reuse many times">
+        <!-- <figcaption class="ph">
+          <b>Image Placeholder 4: Write once, reuse many times</b>
+          <p><b>Prompt:</b></p>
+          <p id="img4">
+            A dark-background diagram titled 'Write once, reuse many times'. One document with highlighted blank fields
+            on the left, three arrows to three filled documents on the right with icons for a calendar, a ruler and a
+            sorting tray. No people, no robots.
+          </p>
+          <button data-copy="#img4">Copy prompt</button>
+        </figcaption> -->
+      </figure>
+
+      <!-- Quiz 4 -->
+      <div class="card quiz" data-ans="B">
+        <h3>Quiz - 4</h3>
+        <p>
+          <b>Question:</b>
+          Three analysts must produce the same weekly KPI summary. What makes their outputs most consistent?
+        </p>
+        <p><b>Choices:</b></p>
+        <button class="opt" data-k="A">A. Each analyst writes a fresh prompt in their own preferred style</button>
+        <button class="opt" data-k="B">B. All three use one shared template along with one context pack</button>
+        <button class="opt" data-k="C">C. All three use the longest prompt that each of them can write</button>
+        <button class="opt" data-k="D">D. Each analyst picks whichever assistant they personally like</button>
+        <div class="why">
+          <p><b>Correct Answer:</b> B</p>
+          <p><b>Explanation:</b></p>
+          <ul>
+            <li><b>A is incorrect:</b> Different wording and definitions lead to different outputs.</li>
+            <li><b>B is correct:</b> A shared template fixes the task and format, and the pack fixes the definitions.</li>
+            <li><b>C is incorrect:</b> Length alone does not make three separate prompts agree with each other.</li>
+            <li><b>D is incorrect:</b> Mixing tools adds one more source of difference and fixes none.</li>
+          </ul>
+        </div>
+        <button class="reset">Reset</button>
+      </div>
+    </section>
+
+    <!-- ===================== 8. Hands-on ===================== -->
+    <section>
+      <h2 id="s8">8. Hands-on: broken prompts, define net revenue, with and without context</h2>
+
+      <div class="story">
+        Before Friday's review, Farhan runs the same exercises with the analysts on Priya's team.
+      </div>
+
+      <h3>A. Fix five broken prompts</h3>
+      <p>
+        Work in pairs. Rewrite each prompt using the five parts. Then swap with another pair and review their
+        rewrites with the checklist.
+      </p>
+
+      <div id="broken"></div>
+
+      <div class="card">
+        <h4>Peer review checklist</h4>
+        <ul>
+          <li>Is the task one clear action?</li>
+          <li>Are the terms defined?</li>
+          <li>Is the period stated?</li>
+          <li>Is the output format stated?</li>
+          <li>Is it clear what to do when information is missing?</li>
+        </ul>
+      </div>
+
+      <div class="lbl instr">
+        <b>Note for Instructor:</b>
+        Let pairs write before anyone opens "What is missing?". Ask two pairs to read out rewrites of the same prompt
+        and let the room judge which one leaves less to guess.
+      </div>
+
+      <h3>B. Define net revenue</h3>
+      <p>
+        Make four teams. Each team writes its own definition of net revenue without talking to the others, asks an
+        assistant for November net revenue using that definition, and enters the number below.
+      </p>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Team board</h3>
+        <div id="teams"></div>
+        <div class="row"><button id="team-finance">Show finance's number</button></div>
+        <div id="team-chart"></div>
+        <p id="spread" class="big"></p>
+      </div>
+
+      <div class="lbl">
+        <b>Ask Learners:</b>
+        The assistant was the same for everyone. Why are the numbers different?
+      </div>
+
+      <h3>C. Five questions, with and without the context pack</h3>
+      <div class="flow">
+        <div class="node"><b>Step 1</b><small>Fresh chat. Attach both CSV files. Ask the five questions.</small></div>
+        <div class="node"><b>Step 2</b><small>Another fresh chat. Attach both files and the context pack. Ask again.</small></div>
+        <div class="node"><b>Step 3</b><small>Enter both sets of answers below and score them.</small></div>
+      </div>
+
+      <div class="lab">
+        <div class="tag">Try it</div>
+        <h3>Score your two runs</h3>
+        <table id="sc"></table>
+        <div class="row"><button id="scbtn">Score both runs</button></div>
+        <div id="sc-chart"></div>
+        <p id="scout" class="big"></p>
+      </div>
+
+      <div class="lbl instr">
+        <b>Note for Instructor:</b>
+        Results differ between tools and days, so do not announce a score in advance. When an answer is wrong even
+        with the pack, check which definition the assistant ignored.
+      </div>
+
+      <figure class="img" id="image-5">
+        <img src="https://d2beiqkhq929f0.cloudfront.net/public_assets/assets/000/261/249/original/6db3b8cf-baf2-4792-8cdf-4205217d7429.png?1798026637" alt="Without and with context">
+        <!-- <figcaption class="ph">
+          <b>Image Placeholder 5: Without and with context</b>
+          <p><b>Prompt:</b></p>
+          <p id="img5">
+            A dark-background side-by-side comparison titled 'Same question, with and without context'. Left 'Without
+            context': a chat window with a question mark and scattered numbers. Right 'With context pack': a folder
+            attached to a chat window with one clear number and a check mark. No people, no robots.
+          </p>
+          <button data-copy="#img5">Copy prompt</button>
+        </figcaption> -->
+      </figure>
+
+      <!-- Quiz 5 -->
+      <div class="card quiz" data-ans="A">
+        <h3>Quiz - 5</h3>
+        <p>
+          <b>Question:</b>
+          With the context pack attached, an assistant still reports a wrong return rate. What should Farhan do
+          first?
+        </p>
+        <p><b>Choices:</b></p>
+        <button class="opt" data-k="A">A. Compare its filters and formula with the written definition</button>
+        <button class="opt" data-k="B">B. Delete the context pack, since it clearly did not work at all</button>
+        <button class="opt" data-k="C">C. Accept the figure, since the pack was attached to that chat</button>
+        <button class="opt" data-k="D">D. Keep asking the same thing until the expected number shows</button>
+        <div class="why">
+          <p><b>Correct Answer:</b> A</p>
+          <p><b>Explanation:</b></p>
+          <ul>
+            <li><b>A is correct:</b> This finds whether the definition was ignored or is itself unclear.</li>
+            <li><b>B is incorrect:</b> One wrong answer does not show that the definitions are useless.</li>
+            <li><b>C is incorrect:</b> Attaching a definition does not guarantee that it was applied.</li>
+            <li><b>D is incorrect:</b> Repeating until a number matches hides the cause of the error.</li>
+          </ul>
+        </div>
+        <button class="reset">Reset</button>
+      </div>
+    </section>
+
+    <!-- ===================== 9. Recap ===================== -->
+    <section>
+      <h2 id="s9">9. Recap</h2>
+
+      <div class="story" id="recap-story"></div>
+
+      <h3>Class 2 in one picture</h3>
+      <div class="flow">
+        <div class="node"><b>Short prompt</b><small>The AI guesses the meaning</small></div>
+        <div class="node own"><b>Five parts</b><small>Role, context, task, format, constraints</small></div>
+        <div class="node own"><b>Context pack</b><small>Definitions written once</small></div>
+        <div class="node own"><b>Templates</b><small>Same ask, same shape</small></div>
+        <div class="node"><b>Checks</b><small>JSON format, comments, results</small></div>
+      </div>
+
+      <ul>
+        <li>A good prompt states the role, context, task, format and constraints.</li>
+        <li>Definitions decide accuracy. Put them in a context pack and reuse it.</li>
+        <li>Templates make output consistent, and checks make it safe to use.</li>
+      </ul>
+
+      <p><b>Creations from today:</b> your prompt template library and Context Pack v1.</p>
+      <p><b>Before the next class:</b> add one more metric to the context pack, with its formula, grain, filters and owner.</p>
+      <p><b>Coming next:</b> Verify Before You Trust.</p>
+
+      <div class="lbl">
+        <b>Ask Learners:</b>
+        Which part of your own work would benefit most from a context pack?
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ==================================================================
+       Data used on this page (small, so learners can play with it)
+       ================================================================== */
+
+    /* Kartvana orders, October and November 2026 */
+    const ORDERS = [
+      { order_id: "KV001", order_date: "2026-10-01", customer_id: "C005", gross_amount: 2764, discount_amount: 0, gst_amount: 422, status: "delivered", is_test: 0 },
+      { order_id: "KV002", order_date: "2026-10-01", customer_id: "C037", gross_amount: 1459, discount_amount: 0, gst_amount: 223, status: "delivered", is_test: 0 },
+      { order_id: "KV003", order_date: "2026-10-02", customer_id: "C014", gross_amount: 1309, discount_amount: 0, gst_amount: 200, status: "delivered", is_test: 0 },
+      { order_id: "KV004", order_date: "2026-10-03", customer_id: "C034", gross_amount: 2274, discount_amount: 0, gst_amount: 347, status: "delivered", is_test: 0 },
+      { order_id: "KV005", order_date: "2026-10-03", customer_id: "C020", gross_amount: 2263, discount_amount: 0, gst_amount: 345, status: "delivered", is_test: 0 },
+      { order_id: "KV006", order_date: "2026-10-03", customer_id: "C037", gross_amount: 2794, discount_amount: 279, gst_amount: 384, status: "delivered", is_test: 0 },
+      { order_id: "KV007", order_date: "2026-10-03", customer_id: "C038", gross_amount: 2563, discount_amount: 256, gst_amount: 352, status: "delivered", is_test: 0 },
+      { order_id: "KV008", order_date: "2026-10-03", customer_id: "C032", gross_amount: 1292, discount_amount: 0, gst_amount: 197, status: "delivered", is_test: 0 },
+      { order_id: "KV009", order_date: "2026-10-06", customer_id: "C018", gross_amount: 2295, discount_amount: 230, gst_amount: 315, status: "delivered", is_test: 0 },
+      { order_id: "KV010", order_date: "2026-10-07", customer_id: "C013", gross_amount: 3278, discount_amount: 0, gst_amount: 500, status: "delivered", is_test: 0 },
+      { order_id: "KV011", order_date: "2026-10-07", customer_id: "C028", gross_amount: 3389, discount_amount: 0, gst_amount: 517, status: "delivered", is_test: 0 },
+      { order_id: "KV012", order_date: "2026-10-07", customer_id: "C015", gross_amount: 1304, discount_amount: 0, gst_amount: 199, status: "delivered", is_test: 0 },
+      { order_id: "KV013", order_date: "2026-10-08", customer_id: "C003", gross_amount: 1233, discount_amount: 0, gst_amount: 188, status: "delivered", is_test: 0 },
+      { order_id: "KV014", order_date: "2026-10-08", customer_id: "C028", gross_amount: 3072, discount_amount: 0, gst_amount: 469, status: "delivered", is_test: 0 },
+      { order_id: "KV015", order_date: "2026-10-08", customer_id: "C021", gross_amount: 1599, discount_amount: 0, gst_amount: 244, status: "delivered", is_test: 0 },
+      { order_id: "KV016", order_date: "2026-10-09", customer_id: "C015", gross_amount: 1382, discount_amount: 346, gst_amount: 158, status: "delivered", is_test: 0 },
+      { order_id: "KV017", order_date: "2026-10-09", customer_id: "C001", gross_amount: 3203, discount_amount: 0, gst_amount: 489, status: "delivered", is_test: 0 },
+      { order_id: "KV018", order_date: "2026-10-10", customer_id: "C020", gross_amount: 1938, discount_amount: 194, gst_amount: 266, status: "delivered", is_test: 0 },
+      { order_id: "KV019", order_date: "2026-10-10", customer_id: "C001", gross_amount: 1231, discount_amount: 0, gst_amount: 188, status: "delivered", is_test: 0 },
+      { order_id: "KV020", order_date: "2026-10-10", customer_id: "C009", gross_amount: 3059, discount_amount: 306, gst_amount: 420, status: "delivered", is_test: 0 },
+      { order_id: "KV021", order_date: "2026-10-10", customer_id: "C026", gross_amount: 1672, discount_amount: 167, gst_amount: 230, status: "cancelled", is_test: 0 },
+      { order_id: "KV022", order_date: "2026-10-10", customer_id: "C001", gross_amount: 1881, discount_amount: 0, gst_amount: 287, status: "delivered", is_test: 0 },
+      { order_id: "KV023", order_date: "2026-10-11", customer_id: "C025", gross_amount: 2745, discount_amount: 686, gst_amount: 314, status: "delivered", is_test: 0 },
+      { order_id: "KV024", order_date: "2026-10-12", customer_id: "C009", gross_amount: 3579, discount_amount: 0, gst_amount: 546, status: "delivered", is_test: 0 },
+      { order_id: "KV025", order_date: "2026-10-12", customer_id: "C021", gross_amount: 1865, discount_amount: 0, gst_amount: 284, status: "placed", is_test: 0 },
+      { order_id: "KV026", order_date: "2026-10-13", customer_id: "C024", gross_amount: 919, discount_amount: 0, gst_amount: 140, status: "delivered", is_test: 0 },
+      { order_id: "KV027", order_date: "2026-10-14", customer_id: "C005", gross_amount: 1593, discount_amount: 0, gst_amount: 243, status: "delivered", is_test: 0 },
+      { order_id: "KV028", order_date: "2026-10-14", customer_id: "C011", gross_amount: 2021, discount_amount: 0, gst_amount: 308, status: "delivered", is_test: 0 },
+      { order_id: "KV029", order_date: "2026-10-16", customer_id: "C021", gross_amount: 1275, discount_amount: 0, gst_amount: 194, status: "delivered", is_test: 0 },
+      { order_id: "KV030", order_date: "2026-10-17", customer_id: "C004", gross_amount: 2546, discount_amount: 636, gst_amount: 291, status: "delivered", is_test: 0 },
+      { order_id: "KV031", order_date: "2026-10-17", customer_id: "C001", gross_amount: 1696, discount_amount: 0, gst_amount: 259, status: "delivered", is_test: 0 },
+      { order_id: "KV032", order_date: "2026-10-17", customer_id: "C005", gross_amount: 941, discount_amount: 94, gst_amount: 129, status: "returned", is_test: 0 },
+      { order_id: "KV033", order_date: "2026-10-17", customer_id: "C013", gross_amount: 1998, discount_amount: 200, gst_amount: 274, status: "delivered", is_test: 0 },
+      { order_id: "KV034", order_date: "2026-10-20", customer_id: "C020", gross_amount: 2114, discount_amount: 0, gst_amount: 322, status: "delivered", is_test: 0 },
+      { order_id: "KV035", order_date: "2026-10-21", customer_id: "C007", gross_amount: 1519, discount_amount: 0, gst_amount: 232, status: "delivered", is_test: 0 },
+      { order_id: "KV036", order_date: "2026-10-21", customer_id: "C006", gross_amount: 2496, discount_amount: 250, gst_amount: 343, status: "delivered", is_test: 1 },
+      { order_id: "KV037", order_date: "2026-10-21", customer_id: "C009", gross_amount: 2713, discount_amount: 0, gst_amount: 414, status: "returned", is_test: 0 },
+      { order_id: "KV038", order_date: "2026-10-23", customer_id: "C035", gross_amount: 2502, discount_amount: 626, gst_amount: 286, status: "delivered", is_test: 0 },
+      { order_id: "KV039", order_date: "2026-10-23", customer_id: "C019", gross_amount: 2972, discount_amount: 297, gst_amount: 408, status: "delivered", is_test: 0 },
+      { order_id: "KV040", order_date: "2026-10-24", customer_id: "C029", gross_amount: 3549, discount_amount: 0, gst_amount: 541, status: "returned", is_test: 0 },
+      { order_id: "KV041", order_date: "2026-10-24", customer_id: "C024", gross_amount: 1452, discount_amount: 363, gst_amount: 166, status: "delivered", is_test: 0 },
+      { order_id: "KV042", order_date: "2026-10-24", customer_id: "C035", gross_amount: 3198, discount_amount: 0, gst_amount: 488, status: "returned", is_test: 0 },
+      { order_id: "KV043", order_date: "2026-10-25", customer_id: "C038", gross_amount: 1395, discount_amount: 140, gst_amount: 191, status: "delivered", is_test: 0 },
+      { order_id: "KV044", order_date: "2026-10-26", customer_id: "C040", gross_amount: 1873, discount_amount: 0, gst_amount: 286, status: "delivered", is_test: 0 },
+      { order_id: "KV045", order_date: "2026-10-27", customer_id: "C031", gross_amount: 2979, discount_amount: 298, gst_amount: 409, status: "delivered", is_test: 0 },
+      { order_id: "KV046", order_date: "2026-10-28", customer_id: "C033", gross_amount: 2835, discount_amount: 0, gst_amount: 432, status: "delivered", is_test: 0 },
+      { order_id: "KV047", order_date: "2026-11-01", customer_id: "C029", gross_amount: 995, discount_amount: 100, gst_amount: 137, status: "delivered", is_test: 0 },
+      { order_id: "KV048", order_date: "2026-11-02", customer_id: "C001", gross_amount: 2707, discount_amount: 271, gst_amount: 372, status: "delivered", is_test: 0 },
+      { order_id: "KV049", order_date: "2026-11-02", customer_id: "C030", gross_amount: 2946, discount_amount: 0, gst_amount: 449, status: "delivered", is_test: 0 },
+      { order_id: "KV050", order_date: "2026-11-03", customer_id: "C033", gross_amount: 1119, discount_amount: 0, gst_amount: 171, status: "delivered", is_test: 0 },
+      { order_id: "KV051", order_date: "2026-11-03", customer_id: "C008", gross_amount: 2810, discount_amount: 281, gst_amount: 386, status: "delivered", is_test: 0 },
+      { order_id: "KV052", order_date: "2026-11-03", customer_id: "C001", gross_amount: 3054, discount_amount: 764, gst_amount: 349, status: "returned", is_test: 0 },
+      { order_id: "KV053", order_date: "2026-11-04", customer_id: "C013", gross_amount: 1677, discount_amount: 168, gst_amount: 230, status: "delivered", is_test: 0 },
+      { order_id: "KV054", order_date: "2026-11-04", customer_id: "C014", gross_amount: 2155, discount_amount: 539, gst_amount: 247, status: "returned", is_test: 0 },
+      { order_id: "KV055", order_date: "2026-11-04", customer_id: "C018", gross_amount: 2965, discount_amount: 741, gst_amount: 339, status: "returned", is_test: 0 },
+      { order_id: "KV056", order_date: "2026-11-05", customer_id: "C039", gross_amount: 2060, discount_amount: 515, gst_amount: 236, status: "delivered", is_test: 0 },
+      { order_id: "KV057", order_date: "2026-11-06", customer_id: "C012", gross_amount: 1077, discount_amount: 269, gst_amount: 123, status: "returned", is_test: 0 },
+      { order_id: "KV058", order_date: "2026-11-06", customer_id: "C033", gross_amount: 1873, discount_amount: 468, gst_amount: 214, status: "delivered", is_test: 0 },
+      { order_id: "KV059", order_date: "2026-11-06", customer_id: "C015", gross_amount: 1666, discount_amount: 416, gst_amount: 191, status: "delivered", is_test: 0 },
+      { order_id: "KV060", order_date: "2026-11-06", customer_id: "C036", gross_amount: 2093, discount_amount: 523, gst_amount: 239, status: "cancelled", is_test: 0 },
+      { order_id: "KV061", order_date: "2026-11-07", customer_id: "C036", gross_amount: 3277, discount_amount: 819, gst_amount: 375, status: "delivered", is_test: 0 },
+      { order_id: "KV062", order_date: "2026-11-07", customer_id: "C032", gross_amount: 1738, discount_amount: 174, gst_amount: 239, status: "delivered", is_test: 0 },
+      { order_id: "KV063", order_date: "2026-11-08", customer_id: "C019", gross_amount: 3220, discount_amount: 322, gst_amount: 442, status: "delivered", is_test: 0 },
+      { order_id: "KV064", order_date: "2026-11-08", customer_id: "C019", gross_amount: 1140, discount_amount: 114, gst_amount: 157, status: "returned", is_test: 0 },
+      { order_id: "KV065", order_date: "2026-11-09", customer_id: "C023", gross_amount: 1001, discount_amount: 100, gst_amount: 137, status: "delivered", is_test: 0 },
+      { order_id: "KV066", order_date: "2026-11-09", customer_id: "C001", gross_amount: 2513, discount_amount: 628, gst_amount: 288, status: "placed", is_test: 0 },
+      { order_id: "KV067", order_date: "2026-11-10", customer_id: "C033", gross_amount: 1451, discount_amount: 363, gst_amount: 166, status: "delivered", is_test: 0 },
+      { order_id: "KV068", order_date: "2026-11-10", customer_id: "C039", gross_amount: 2694, discount_amount: 269, gst_amount: 370, status: "delivered", is_test: 0 },
+      { order_id: "KV069", order_date: "2026-11-11", customer_id: "C034", gross_amount: 2925, discount_amount: 292, gst_amount: 402, status: "delivered", is_test: 1 },
+      { order_id: "KV070", order_date: "2026-11-12", customer_id: "C020", gross_amount: 1538, discount_amount: 384, gst_amount: 176, status: "delivered", is_test: 0 },
+      { order_id: "KV071", order_date: "2026-11-16", customer_id: "C030", gross_amount: 1338, discount_amount: 0, gst_amount: 204, status: "cancelled", is_test: 0 },
+      { order_id: "KV072", order_date: "2026-11-16", customer_id: "C028", gross_amount: 2170, discount_amount: 217, gst_amount: 298, status: "delivered", is_test: 0 },
+      { order_id: "KV073", order_date: "2026-11-17", customer_id: "C016", gross_amount: 2838, discount_amount: 0, gst_amount: 433, status: "returned", is_test: 0 },
+      { order_id: "KV074", order_date: "2026-11-17", customer_id: "C009", gross_amount: 2447, discount_amount: 0, gst_amount: 373, status: "delivered", is_test: 0 },
+      { order_id: "KV075", order_date: "2026-11-17", customer_id: "C039", gross_amount: 1818, discount_amount: 454, gst_amount: 208, status: "delivered", is_test: 0 },
+      { order_id: "KV076", order_date: "2026-11-17", customer_id: "C012", gross_amount: 3245, discount_amount: 811, gst_amount: 371, status: "delivered", is_test: 0 },
+      { order_id: "KV077", order_date: "2026-11-17", customer_id: "C003", gross_amount: 1859, discount_amount: 186, gst_amount: 255, status: "returned", is_test: 1 },
+      { order_id: "KV078", order_date: "2026-11-17", customer_id: "C030", gross_amount: 1952, discount_amount: 0, gst_amount: 298, status: "delivered", is_test: 0 },
+      { order_id: "KV079", order_date: "2026-11-18", customer_id: "C035", gross_amount: 1854, discount_amount: 0, gst_amount: 283, status: "delivered", is_test: 0 },
+      { order_id: "KV080", order_date: "2026-11-18", customer_id: "C030", gross_amount: 3112, discount_amount: 778, gst_amount: 356, status: "delivered", is_test: 0 },
+      { order_id: "KV081", order_date: "2026-11-18", customer_id: "C005", gross_amount: 1920, discount_amount: 192, gst_amount: 264, status: "delivered", is_test: 0 },
+      { order_id: "KV082", order_date: "2026-11-18", customer_id: "C026", gross_amount: 1512, discount_amount: 151, gst_amount: 208, status: "placed", is_test: 1 },
+      { order_id: "KV083", order_date: "2026-11-19", customer_id: "C038", gross_amount: 1490, discount_amount: 149, gst_amount: 205, status: "returned", is_test: 0 },
+      { order_id: "KV084", order_date: "2026-11-20", customer_id: "C029", gross_amount: 1267, discount_amount: 317, gst_amount: 145, status: "delivered", is_test: 0 },
+      { order_id: "KV085", order_date: "2026-11-20", customer_id: "C035", gross_amount: 2296, discount_amount: 574, gst_amount: 263, status: "cancelled", is_test: 0 },
+      { order_id: "KV086", order_date: "2026-11-21", customer_id: "C020", gross_amount: 3351, discount_amount: 838, gst_amount: 383, status: "delivered", is_test: 0 },
+      { order_id: "KV087", order_date: "2026-11-21", customer_id: "C008", gross_amount: 1673, discount_amount: 0, gst_amount: 255, status: "returned", is_test: 0 },
+      { order_id: "KV088", order_date: "2026-11-22", customer_id: "C034", gross_amount: 1600, discount_amount: 160, gst_amount: 220, status: "delivered", is_test: 0 },
+      { order_id: "KV089", order_date: "2026-11-24", customer_id: "C039", gross_amount: 3275, discount_amount: 819, gst_amount: 375, status: "delivered", is_test: 0 },
+      { order_id: "KV090", order_date: "2026-11-25", customer_id: "C012", gross_amount: 1152, discount_amount: 288, gst_amount: 132, status: "delivered", is_test: 0 },
+      { order_id: "KV091", order_date: "2026-11-26", customer_id: "C020", gross_amount: 2825, discount_amount: 706, gst_amount: 323, status: "delivered", is_test: 0 },
+      { order_id: "KV092", order_date: "2026-11-27", customer_id: "C019", gross_amount: 3195, discount_amount: 799, gst_amount: 365, status: "delivered", is_test: 0 },
+      { order_id: "KV093", order_date: "2026-11-27", customer_id: "C023", gross_amount: 1507, discount_amount: 151, gst_amount: 207, status: "delivered", is_test: 0 },
+      { order_id: "KV094", order_date: "2026-11-27", customer_id: "C028", gross_amount: 2050, discount_amount: 0, gst_amount: 313, status: "returned", is_test: 0 },
+      { order_id: "KV095", order_date: "2026-11-27", customer_id: "C003", gross_amount: 1380, discount_amount: 345, gst_amount: 158, status: "returned", is_test: 0 },
+      { order_id: "KV096", order_date: "2026-11-27", customer_id: "C017", gross_amount: 1166, discount_amount: 117, gst_amount: 160, status: "delivered", is_test: 0 },
+      { order_id: "KV097", order_date: "2026-11-28", customer_id: "C014", gross_amount: 1745, discount_amount: 436, gst_amount: 200, status: "delivered", is_test: 0 },
+      { order_id: "KV098", order_date: "2026-11-28", customer_id: "C005", gross_amount: 3084, discount_amount: 308, gst_amount: 423, status: "delivered", is_test: 0 },
+      { order_id: "KV099", order_date: "2026-11-28", customer_id: "C034", gross_amount: 2801, discount_amount: 700, gst_amount: 320, status: "delivered", is_test: 0 },
+      { order_id: "KV100", order_date: "2026-11-28", customer_id: "C020", gross_amount: 1246, discount_amount: 0, gst_amount: 190, status: "delivered", is_test: 0 }
+    ];
+
+    /* Kartvana customers */
+    const CUSTOMERS = [
+      { customer_id: "C001", city: "Jaipur", segment: "new" },
+      { customer_id: "C002", city: "Mumbai", segment: "loyal" },
+      { customer_id: "C003", city: "Jaipur", segment: "new" },
+      { customer_id: "C004", city: "Jaipur", segment: "loyal" },
+      { customer_id: "C005", city: "Chennai", segment: "new" },
+      { customer_id: "C006", city: "Mumbai", segment: "loyal" },
+      { customer_id: "C007", city: "Chennai", segment: "loyal" },
+      { customer_id: "C008", city: "Jaipur", segment: "new" },
+      { customer_id: "C009", city: "Indore", segment: "new" },
+      { customer_id: "C010", city: "Mumbai", segment: "repeat" },
+      { customer_id: "C011", city: "Indore", segment: "repeat" },
+      { customer_id: "C012", city: "Indore", segment: "new" },
+      { customer_id: "C013", city: "Chennai", segment: "repeat" },
+      { customer_id: "C014", city: "Mumbai", segment: "new" },
+      { customer_id: "C015", city: "Jaipur", segment: "new" },
+      { customer_id: "C016", city: "Chennai", segment: "repeat" },
+      { customer_id: "C017", city: "Indore", segment: "loyal" },
+      { customer_id: "C018", city: "Jaipur", segment: "new" },
+      { customer_id: "C019", city: "Mumbai", segment: "loyal" },
+      { customer_id: "C020", city: "Jaipur", segment: "repeat" },
+      { customer_id: "C021", city: "Jaipur", segment: "loyal" },
+      { customer_id: "C022", city: "Jaipur", segment: "new" },
+      { customer_id: "C023", city: "Chennai", segment: "loyal" },
+      { customer_id: "C024", city: "Indore", segment: "new" },
+      { customer_id: "C025", city: "Indore", segment: "repeat" },
+      { customer_id: "C026", city: "Jaipur", segment: "new" },
+      { customer_id: "C027", city: "Indore", segment: "loyal" },
+      { customer_id: "C028", city: "Mumbai", segment: "new" },
+      { customer_id: "C029", city: "Mumbai", segment: "new" },
+      { customer_id: "C030", city: "Chennai", segment: "loyal" },
+      { customer_id: "C031", city: "Mumbai", segment: "loyal" },
+      { customer_id: "C032", city: "Mumbai", segment: "repeat" },
+      { customer_id: "C033", city: "Jaipur", segment: "repeat" },
+      { customer_id: "C034", city: "Chennai", segment: "repeat" },
+      { customer_id: "C035", city: "Chennai", segment: "repeat" },
+      { customer_id: "C036", city: "Chennai", segment: "loyal" },
+      { customer_id: "C037", city: "Mumbai", segment: "loyal" },
+      { customer_id: "C038", city: "Indore", segment: "new" },
+      { customer_id: "C039", city: "Jaipur", segment: "new" },
+      { customer_id: "C040", city: "Indore", segment: "new" }
+    ];
+
+    /* ==================================================================
+       Core helpers, chart functions and page behaviour
+       ================================================================== */
+
+    /* ---------- Short names for finding elements ---------- */
+    const $  = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+    /* ---------- Number and text helpers ---------- */
+    const rs   = n => "Rs " + Math.round(n).toLocaleString("en-IN");
+    const lakh = n => (n < 0 ? "-" : "") + "Rs " + (Math.abs(n) / 100000).toFixed(2) + "L";
+    const esc  = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+    /* ---------- Order data helpers ---------- */
+    const OCT = "2026-10";
+    const NOV = "2026-11";
+
+    const inMonth = (rows, month) => rows.filter(r => r.order_date.startsWith(month));
+
+    /* Finance counts only delivered orders that are not internal tests */
+    const isCounted = r => r.status === "delivered" && r.is_test === 0;
+
+    const sumOf = (rows, f) => rows.reduce((a, r) => a + f(r), 0);
+    const netOf = r => r.gross_amount - r.discount_amount - r.gst_amount;
+    const pctChange = (from, to) => (to / from - 1) * 100;
+    const signed = v => (v > 0 ? "+" : "") + v.toFixed(1) + "%";
+
+    /* ---------- Files learners can download ---------- */
+    function toCSV(rows) {
+      const headers = Object.keys(rows[0]);
+      const cell = v => (/[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : v);
+      return [headers.join(","), ...rows.map(r => headers.map(h => cell(r[h])).join(","))].join("\n");
+    }
+
+    function download(name, text) {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+      link.download = name;
+      link.click();
+    }
+
+    /* ---------- Copy to clipboard (Copy prompt buttons) ---------- */
+    function copyText(text, button) {
+      const done = () => {
+        const old = button.textContent;
+        button.textContent = "Copied";
+        setTimeout(() => (button.textContent = old), 1200);
+      };
+      const fallback = () => {
+        const box = document.createElement("textarea");
+        box.value = text;
+        document.body.appendChild(box);
+        box.select();
+        document.execCommand("copy");
+        box.remove();
+        done();
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    }
+
+    $$("[data-copy]").forEach(button => {
+      button.onclick = () => copyText($(button.dataset.copy).textContent.trim(), button);
+    });
+
+    /* ---------- Bar chart ----------
+       rows: [{ label, value, ghost? }]
+       ghost draws a grey bar behind, for comparison.
+       opts: { fmt, max, top }   top=false switches off the gold highlight */
+    function drawBars(el, rows, opts = {}) {
+      const fmt = opts.fmt || (v => v);
+      const max = opts.max || Math.max(...rows.map(r => Math.max(r.value, r.ghost || 0)), 1);
+      const best = opts.top === false ? null : rows.reduce((a, b) => (b.value > a.value ? b : a));
+
+      el.innerHTML = rows.map(r => `
+        <div class="bar ${r === best ? "top" : ""}">
+          <span>${r.label}</span>
+          <span class="bar-track">
+            ${r.ghost != null ? `<i class="ghost" style="width:${(r.ghost / max) * 100}%"></i>` : ""}
+            <i class="fill ${r.alt ? "alt" : ""}" style="width:${(r.value / max) * 100}%"></i>
+          </span>
+          <span class="bar-value">${fmt(r.value)}</span>
+        </div>`).join("");
+    }
+
+    /* ---------- Two bars per group ----------
+       series: [{ name, values: [...] }]   first series blue, second violet */
+    function drawGrouped(el, labels, series, fmt) {
+      const max = Math.max(...series.flatMap(s => s.values), 1);
+      const legend = series
+        .map((s, i) => `<span style="--sw:${i ? "#c3a6ff" : "#6cb6ff"}">${s.name}</span>`)
+        .join("");
+
+      const rows = labels.map((label, g) =>
+        series.map((s, i) => `
+          <div class="bar">
+            <span>${i === 0 ? label : ""}</span>
+            <span class="bar-track">
+              <i class="fill ${i ? "alt" : ""}" style="width:${(s.values[g] / max) * 100}%"></i>
+            </span>
+            <span class="bar-value">${fmt(s.values[g])}</span>
+          </div>`).join("")).join("");
+
+      el.innerHTML = `<div class="legend">${legend}</div>${rows}`;
+    }
+
+    /* ---------- Waterfall chart (inline SVG) ----------
+       steps: [{ label, value, total? }]   deltas are negative numbers */
+    function drawWaterfall(el, steps, fmt) {
+      const W = 720, H = 290, padT = 30, padB = 56, padX = 10;
+      const slot = (W - padX * 2) / steps.length;
+
+      let running = 0;
+      const bars = steps.map(s => {
+        if (s.total) { running = s.value; return { ...s, from: 0, to: s.value }; }
+        const bar = { ...s, from: running, to: running + s.value };
+        running += s.value;
+        return bar;
+      });
+
+      const max = Math.max(...bars.map(b => Math.max(b.from, b.to)));
+      const y = v => padT + (H - padT - padB) * (1 - v / max);
+
+      const parts = bars.map((b, i) => {
+        const x = padX + i * slot + slot * 0.18;
+        const w = slot * 0.64;
+        const top = y(Math.max(b.from, b.to));
+        const height = Math.max(y(Math.min(b.from, b.to)) - top, 2);
+        const color = b.total ? (i === 0 ? "#6cb6ff" : "#f2cc60") : "#ff8a80";
+        return `
+          <rect x="${x}" y="${top}" width="${w}" height="${height}" rx="4" fill="${color}"></rect>
+          <text x="${x + w / 2}" y="${top - 7}" text-anchor="middle">${fmt(b.value)}</text>
+          <text class="dim" x="${x + w / 2}" y="${H - padB + 20}" text-anchor="middle">${b.label}</text>`;
+      });
+
+      el.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Revenue from raw total to clean total">
+          <line x1="${padX}" x2="${W - padX}" y1="${y(0)}" y2="${y(0)}" stroke="#2a3542"></line>
+          ${parts.join("")}
+        </svg>`;
+    }
+
+    /* ---------- Buttons that fill an info panel ----------
+       obj: { name: [text, text, ...] }  heads: label for each text */
+    function picker(rowEl, outEl, obj, heads) {
+      Object.keys(obj).forEach(key => {
+        const button = document.createElement("button");
+        button.textContent = key;
+        button.onclick = () => {
+          $$("button", rowEl).forEach(b => b.classList.toggle("sel", b === button));
+          outEl.innerHTML =
+            `<h4>${key}</h4>` + obj[key].map((text, i) => `<p><b>${heads[i]}:</b> ${text}</p>`).join("");
+        };
+        rowEl.appendChild(button);
+      });
+    }
+
+    /* ---------- Pick-the-right-answer cards ----------
+       items: [[question, answer, why]]   opts: the button labels */
+    function game(el, items, opts) {
+      items.forEach(([question, answer, why]) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <p>${question}</p>
+          <div class="row">${opts.map(o => `<button>${o}</button>`).join("")}</div>
+          <p></p>`;
+
+        $$("button", card).forEach(button => {
+          button.onclick = () => {
+            $$("button", card).forEach(b => b.classList.toggle("sel", b === button));
+            card.lastElementChild.innerHTML = button.textContent === answer
+              ? `<span class="good">Yes.</span> ${why}`
+              : `<span class="bad">Not quite. Try again.</span>`;
+          };
+        });
+        el.appendChild(card);
+      });
+    }
+
+    /* ---------- Pick one item by weight (used for sampling) ---------- */
+    function weightedPick(weights) {
+      let r = Math.random();
+      for (let i = 0; i < weights.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return i;
+      }
+      return weights.length - 1;
+    }
+
+    /* ---------- Quizzes: click an option to see the answer ---------- */
+    $$(".quiz").forEach(quiz => {
+      const answer = quiz.dataset.ans;
+      const options = $$(".opt", quiz);
+
+      options.forEach(option => {
+        option.onclick = () => {
+          options.forEach(o => {
+            o.classList.remove("wrong", "right");
+            if (o.dataset.k === answer) o.classList.add("right");
+          });
+          if (option.dataset.k !== answer) option.classList.add("wrong");
+          $(".why", quiz).classList.add("show");
+        };
+      });
+
+      $(".reset", quiz).onclick = () => {
+        options.forEach(o => o.classList.remove("wrong", "right"));
+        $(".why", quiz).classList.remove("show");
+      };
+    });
+
+    /* ---------- Hide and show instructor notes ---------- */
+    $("#notes").onclick = event => {
+      const hidden = document.body.classList.toggle("hide-notes");
+      event.target.textContent = hidden ? "Show instructor notes" : "Hide instructor notes";
+    };
+
+    /* ---------- Highlight the current section in the menu ---------- */
+    const menuLinks = $$("nav a");
+    const watcher = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          menuLinks.forEach(a => a.classList.toggle("on", a.hash === "#" + entry.target.id));
+        }
+      });
+    }, { rootMargin: "0px 0px -75% 0px" });
+
+    $$("h2[id]").forEach(h => watcher.observe(h));
+
+    /* ---------- Bars around zero (growth up, decline down) ----------
+       rows: [{ label, value }]  values can be negative */
+    function drawDiverging(el, rows, fmt) {
+      const max = Math.max(...rows.map(r => Math.abs(r.value)), 1);
+      el.innerHTML = rows.map(r => {
+        const width = (Math.abs(r.value) / max) * 50;
+        const left = r.value >= 0 ? 50 : 50 - width;
+        return `
+          <div class="dbar">
+            <span>${r.label}</span>
+            <span class="dbar-track">
+              <i class="${r.value >= 0 ? "up" : "down"}" style="left:${left}%; width:${width}%"></i>
+            </span>
+            <span class="bar-value ${r.value >= 0 ? "good" : "bad"}">${fmt(r.value)}</span>
+          </div>`;
+      }).join("");
+    }
+
+    /* ---------- Row of toggle buttons ----------
+       names: button labels; onToggle(i, isOn) runs after each click; multi=false keeps one on */
+    function toggles(rowEl, names, onToggle, multi = true) {
+      names.forEach((name, i) => {
+        const button = document.createElement("button");
+        button.textContent = name;
+        button.onclick = () => {
+          if (multi) {
+            button.classList.toggle("sel");
+          } else {
+            $$("button", rowEl).forEach(b => b.classList.toggle("sel", b === button));
+          }
+          onToggle(i, button.classList.contains("sel"));
+        };
+        rowEl.appendChild(button);
+      });
+    }
+
+
+    /* ==================================================================
+       Section 1: one metric, many answers
+       ================================================================== */
+
+    /* ---------- Which orders are in the file? ---------- */
+    const HIGHLIGHTS = {
+      "Delivered":  { cls: "",     test: r => r.status === "delivered" && r.is_test === 0,
+                      note: "Delivered to the customer. These are the orders finance counts." },
+      "Returned":   { cls: "ref",  test: r => r.status === "returned",
+                      note: "Delivered, then sent back. The money was refunded." },
+      "Cancelled":  { cls: "fail", test: r => r.status === "cancelled",
+                      note: "Cancelled before delivery. No money came in." },
+      "Placed":     { cls: "dup",  test: r => r.status === "placed",
+                      note: "Ordered but not delivered yet. The money may still not come in." },
+      "Test orders": { cls: "dup", test: r => r.is_test === 1,
+                      note: "Made by Kartvana's own team to test the website. Not real sales." }
+    };
+
+    function showHighlight(name) {
+      const h = HIGHLIGHTS[name];
+      const cols = Object.keys(ORDERS[0]);
+      const count = ORDERS.filter(h.test).length;
+
+      $("#hl-note").textContent = `${count} of ${ORDERS.length} orders. ${h.note}`;
+      $("#peek-table").innerHTML = `
+        <table>
+          <tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr>
+          ${ORDERS.map(r => `
+            <tr class="${h.test(r) ? h.cls || "" : ""}" style="${h.test(r) ? "" : "opacity:0.45"}">
+              ${cols.map(c => `<td>${r[c]}</td>`).join("")}
+            </tr>`).join("")}
+        </table>`;
+    }
+
+    toggles($("#hl-buttons"), Object.keys(HIGHLIGHTS), i => showHighlight(Object.keys(HIGHLIGHTS)[i]), false);
+    $("#hl-buttons button").click();
+
+    $("#dlo").onclick = () => download("kartvana_orders.csv", toCSV(ORDERS));
+    $("#dlc").onclick = () => download("kartvana_customers.csv", toCSV(CUSTOMERS));
+
+    /* ---------- Four meanings of net revenue ---------- */
+    const MEANINGS = [
+      ["All orders, gross",                 m => sumOf(inMonth(ORDERS, m), r => r.gross_amount)],
+      ["All orders, after discount",        m => sumOf(inMonth(ORDERS, m), r => r.gross_amount - r.discount_amount)],
+      ["Delivered, after discount",         m => sumOf(inMonth(ORDERS, m).filter(isCounted), r => r.gross_amount - r.discount_amount)],
+      ["Delivered, after discount and GST", m => sumOf(inMonth(ORDERS, m).filter(isCounted), netOf)]
+    ];
+
+    toggles($("#defs"), MEANINGS.map(m => m[0]), i => {
+      const [oct, nov] = [OCT, NOV].map(MEANINGS[i][1]);
+      drawBars($("#defchart"), [
+        { label: "October", value: oct },
+        { label: "November", value: nov }
+      ], { fmt: rs, top: false });
+      $("#defchart").insertAdjacentHTML("beforeend",
+        `<p class="big ${nov > oct ? "good" : "bad"}">${nov > oct ? "Grew" : "Shrank"} ${signed(pctChange(oct, nov))}</p>`);
+    }, false);
+    $("#defs button").click();
+
+    drawDiverging($("#growth"), MEANINGS.map(([label, f]) => ({
+      label,
+      value: pctChange(f(OCT), f(NOV))
+    })), signed);
+
+    /* ---------- November waterfall: biggest number to finance's number ---------- */
+    const novAll = inMonth(ORDERS, NOV);
+    const novReal = novAll.filter(r => r.is_test === 0);
+    const novCounted = novAll.filter(isCounted);
+
+    drawWaterfall($("#waterfall"), [
+      { label: "All orders, gross",   value: sumOf(novAll, r => r.gross_amount), total: true },
+      { label: "Test orders",         value: -sumOf(novAll.filter(r => r.is_test === 1), r => r.gross_amount) },
+      { label: "Not delivered",       value: -sumOf(novReal.filter(r => r.status !== "delivered"), r => r.gross_amount) },
+      { label: "Discounts",           value: -sumOf(novCounted, r => r.discount_amount) },
+      { label: "GST",                 value: -sumOf(novCounted, r => r.gst_amount) },
+      { label: "Finance's net",       value: sumOf(novCounted, netOf), total: true }
+    ], v => (v < 0 ? "-" : "") + "Rs " + Math.abs(Math.round(v)).toLocaleString("en-IN"));
+
+
+    /* ==================================================================
+       Section 2: why basic prompts fail
+       ================================================================== */
+
+    /* ---------- What the assistant has to guess ---------- */
+    const GAPS = [
+      ["net revenue", "Which amounts to subtract: discount, GST, both or neither. Four meanings, four answers."],
+      ["November", "Which November orders count: returned, cancelled, placed, test orders, or only delivered ones."],
+      ["grow", "Grow compared with what: October, or November of last year."],
+      ["for whom?", "Who reads it: an analyst wants detail, a business head wants one clear number."],
+      ["in what shape?", "A paragraph, a table or a single number. Each run can pick a different one."]
+    ];
+
+    $$("[data-g]").forEach(el => {
+      el.onclick = () => {
+        $$("[data-g]").forEach(x => x.classList.toggle("on", x === el));
+        const [word, guess] = GAPS[+el.dataset.g];
+        $("#gap-info").innerHTML = `<h4>${word}</h4><p>${guess}</p>`;
+      };
+    });
+
+    /* ---------- Send the short prompt again and again ---------- */
+    const SHAPES = ["a single number", "a short paragraph", "a table", "a long explanation"];
+    const ROLL_ORDER = [1, 3, 0, 2, 3, 1];
+    let runs = [];
+
+    function drawRuns() {
+      drawBars($("#roll-chart"),
+        runs.map((r, i) => ({ label: `Run ${i + 1}`, value: r.nov })),
+        { fmt: rs, top: false });
+
+      $("#rollout").innerHTML = runs.map((r, i) => `
+        <p>
+          <b>Run ${i + 1}:</b> read net revenue as <b>"${r.meaning}"</b>, replied with ${r.shape}.
+          November ${rs(r.nov)}, <span class="${r.change > 0 ? "good" : "bad"}">${signed(r.change)}</span>.
+        </p>`).join("");
+    }
+
+    $("#roll").onclick = () => {
+      const k = runs.length;
+      const [meaning, f] = MEANINGS[ROLL_ORDER[k % ROLL_ORDER.length]];
+      runs.push({
+        meaning,
+        shape: SHAPES[k % SHAPES.length],
+        nov: f(NOV),
+        change: pctChange(f(OCT), f(NOV))
+      });
+      if (runs.length > 6) runs.shift();
+      drawRuns();
+    };
+
+    $("#roll-reset").onclick = () => { runs = []; drawRuns(); };
+
+
+    /* ==================================================================
+       Section 3: prompt anatomy, few-shot, chain-of-thought
+       ================================================================== */
+
+    /* ---------- Build the prompt one part at a time ---------- */
+    const PARTS = [
+      ["Role", "You are a data analyst at an online home-products store.",
+       "Which viewpoint and vocabulary to use"],
+      ["Context", "Net revenue = gross amount minus discount minus GST, for delivered, non-test orders. " +
+                  "Months are based on order date. The reader is the business head.",
+       "What net revenue means, which orders count, and who reads the answer"],
+      ["Task", "Compare net revenue for November 2026 with October 2026 using the attached orders file.",
+       "Which two periods to compare"],
+      ["Format", "A table with month and net revenue, then two sentences on what changed.",
+       "What shape the answer should take"],
+      ["Constraints", "Use only the attached data. State any assumption. Do not guess reasons for the change.",
+       "Whether to invent reasons or stop and say what is unknown"]
+    ];
+
+    const partsOn = new Set();
+
+    function drawPrompt() {
+      const left = PARTS.length - partsOn.size;
+
+      $("#built").textContent = partsOn.size
+        ? PARTS.filter((p, i) => partsOn.has(i)).map(([name, text]) => `${name}: ${text}`).join("\n\n")
+        : "What was net revenue in November? Did we grow?";
+
+      drawBars($("#guess-bar"), [
+        { label: "Things left to guess", value: left }
+      ], { fmt: v => `${v} of ${PARTS.length}`, max: PARTS.length, top: false });
+
+      $("#guess-list").innerHTML = PARTS
+        .map(([name, , guess], i) => `<li class="${partsOn.has(i) ? "done" : ""}">${guess} <span class="mut">(${name})</span></li>`)
+        .join("");
+    }
+
+    toggles($("#parts"), PARTS.map(p => p[0]), (i, on) => {
+      if (on) partsOn.add(i); else partsOn.delete(i);
+      drawPrompt();
+    });
+    drawPrompt();
+
+    /* ---------- Few-shot ---------- */
+    const EXAMPLES = [
+      ["Why did Lighting sales drop?", "root_cause"],
+      ["Send me last month's orders for Jaipur.", "data_pull"],
+      ["Can we get a chart of returns by category on the dashboard?", "dashboard_change"]
+    ];
+    const NEW_REQUEST = "I need the list of customers who returned an item in November.";
+    const DRIFT = ["Data request", "data pull", "Customer list request", "Export", "data_pull"];
+
+    const shotsOn = new Set();
+
+    function drawFewShot() {
+      const used = EXAMPLES.filter((e, i) => shotsOn.has(i));
+
+      $("#shot").textContent =
+        "Classify each request as data_pull, root_cause or dashboard_change.\n\n" +
+        used.map(([text, label]) => `Request: ${text}\nType: ${label}\n\n`).join("") +
+        `Request: ${NEW_REQUEST}\nType:`;
+
+      const labels = used.length ? Array(5).fill("data_pull") : DRIFT;
+      $("#shot-labels").innerHTML = labels.map(l => `<span class="chip">${l}</span>`).join("");
+
+      $("#shotmsg").textContent = used.length
+        ? `${used.length} example(s). The model sees the exact spelling and layout, so every run says data_pull.`
+        : "No examples. The meaning is often right, but the wording changes, and a sheet cannot count it.";
+    }
+
+    toggles($("#shots"), ["Add a root cause example", "Add a data pull example", "Add a dashboard example"], (i, on) => {
+      if (on) shotsOn.add(i); else shotsOn.delete(i);
+      drawFewShot();
+    });
+    drawFewShot();
+
+    /* ---------- Chain-of-thought steps ---------- */
+    const octRows = inMonth(ORDERS, OCT);
+    const novRows = inMonth(ORDERS, NOV);
+    const octNet = sumOf(octRows.filter(isCounted), netOf);
+    const novNet = sumOf(novRows.filter(isCounted), netOf);
+
+    const STEPS = [
+      [`Filters: delivered and not a test order. October keeps ${octRows.filter(isCounted).length} of ${octRows.length} rows, ` +
+       `November keeps ${novRows.filter(isCounted).length} of ${novRows.length}.`,
+       "Are these the filters finance uses? Do the row counts match your own count?"],
+      [`Net revenue: October ${rs(octNet)}, November ${rs(novNet)}.`,
+       "Recompute one month yourself in SQL or a sheet."],
+      [`Change: ${signed(pctChange(octNet, novNet))}.`,
+       "Is it November against October, not the other way round?"],
+      ["Conclusion: net revenue fell from October to November.",
+       "Does the conclusion follow from the numbers above it?"]
+    ];
+
+    let cotStep = 0;
+
+    function resetSteps() {
+      cotStep = 0;
+      $("#steps").innerHTML = "<tr><th>Step</th><th>What the reply shows</th><th>What you can check</th></tr>";
+    }
+
+    $("#step").onclick = () => {
+      if (cotStep >= STEPS.length) return;
+      const [shows, check] = STEPS[cotStep];
+      cotStep++;
+      $("#steps").insertAdjacentHTML("beforeend", `<tr><td>${cotStep}</td><td>${shows}</td><td>${check}</td></tr>`);
+    };
+
+    $("#step-reset").onclick = resetSteps;
+    resetSteps();
+
+
+    /* ==================================================================
+       Section 4: structured JSON output
+       ================================================================== */
+
+    const CHANGE = +pctChange(octNet, novNet).toFixed(1);
+
+    /* ---------- Same answer, two shapes ---------- */
+    $("#as-text").textContent =
+      `Net revenue in November 2026 was ${rs(novNet)}, which is ${Math.abs(CHANGE)}% lower than October. ` +
+      `I counted only delivered orders that are not test orders.`;
+
+    const GOOD_REPLY = JSON.stringify({
+      month: NOV,
+      net_revenue: novNet,
+      change_pct: CHANGE,
+      assumptions: ["delivered, non-test orders only"]
+    }, null, 2);
+
+    $("#as-json").textContent = GOOD_REPLY;
+
+    /* ---------- Sample replies ---------- */
+    const SAMPLES = [
+      'Sure! Here it is: {"month": "2026-11", "net_revenue": ' + novNet + ', "change_pct": ' + CHANGE +
+        ', "assumptions": []}',
+      '{"month": "2026-11", "net_revenue": "' + novNet + '", "change_pct": ' + CHANGE + ', "assumptions": []}',
+      '{"month": "2026-11", "net_revenue": ' + novNet + ', "assumptions": ["delivered only"]}',
+      GOOD_REPLY
+    ];
+
+    /* ---------- The checks ---------- */
+    const REQUIRED = [
+      ["month", "text",   v => typeof v === "string"],
+      ["net_revenue", "number", v => typeof v === "number"],
+      ["change_pct", "number",  v => typeof v === "number"],
+      ["assumptions", "list",   v => Array.isArray(v)]
+    ];
+
+    function checkReply() {
+      const text = $("#js").value;
+      let data = null;
+      try { data = JSON.parse(text); } catch (e) { data = null; }
+
+      const rows = [[data !== null, "The reply is valid JSON, with nothing before or after it"]];
+      REQUIRED.forEach(([key, type, ok]) => {
+        const present = data !== null && typeof data === "object" && key in data;
+        rows.push([present && ok(data[key]), `${key} is present and is ${type}`]);
+      });
+
+      $("#jsout").innerHTML = rows.map(([ok, label]) => `
+        <div>
+          <b class="${ok ? "good" : "bad"}">${ok ? "Pass" : "Fail"}</b>
+          <span>${label}</span>
+        </div>`).join("");
+    }
+
+    $$("[data-sample]").forEach(button => {
+      button.onclick = () => {
+        $$("[data-sample]").forEach(b => b.classList.toggle("sel", b === button));
+        $("#js").value = SAMPLES[+button.dataset.sample];
+        checkReply();
+      };
+    });
+
+    $("#js").oninput = checkReply;
+    $('[data-sample="0"]').click();
+
+
+    /* ==================================================================
+       Section 5: context packs
+       ================================================================== */
+
+    /* ---------- The five parts and what each one settles ---------- */
+    const PACK_PARTS = [
+      {
+        name: "Business glossary",
+        text: "## Glossary\n" +
+              "- Delivered order: status = delivered.\n" +
+              "- Test order: is_test = 1. Never count it.\n" +
+              "- Active customer: at least one delivered, non-test order in the month.",
+        settles: [0, 1, 2]
+      },
+      {
+        name: "Metric definitions",
+        text: "## Metrics (owner: Finance)\n" +
+              "- Net revenue = SUM(gross_amount - discount_amount - gst_amount).\n" +
+              "  Grain: month of order_date. Filters: delivered, non-test.\n" +
+              "- Average order value = net revenue / delivered, non-test orders.\n" +
+              "- Return rate = returned / (delivered + returned), non-test orders.",
+        settles: [3, 4]
+      },
+      {
+        name: "Data dictionary",
+        text: "## Data dictionary\n" +
+              "- orders: one row per order. Amounts in rupees. gross_amount includes GST.\n" +
+              "  status: delivered, returned, cancelled, placed.\n" +
+              "- customers: one row per customer. segment: new, repeat, loyal.",
+        settles: [5]
+      },
+      {
+        name: "Join rules",
+        text: "## Join rule\n" +
+              "- orders.customer_id = customers.customer_id (many orders to one customer).",
+        settles: [6]
+      },
+      {
+        name: "Sample rows",
+        text: "## Sample rows\n" + toCSV(ORDERS.slice(0, 3)),
+        settles: [7]
+      }
+    ];
+
+    const PACK_GUESSES = [
+      "Which order statuses count as revenue",
+      "Whether internal test orders count",
+      "What an active customer is",
+      "Whether net revenue subtracts discount, GST, or both",
+      "What goes under the line in return rate",
+      "Whether gross_amount already includes GST",
+      "Which column links an order to a customer's city",
+      "How values look, such as status written in lower case"
+    ];
+
+    const packOn = new Set();
+
+    const packText = () =>
+      "# Kartvana Context Pack v1\n\n" +
+      PACK_PARTS.filter((p, i) => packOn.has(i)).map(p => p.text).join("\n\n");
+
+    function drawPack() {
+      const settled = new Set(PACK_PARTS.filter((p, i) => packOn.has(i)).flatMap(p => p.settles));
+
+      $("#pack").textContent = packOn.size ? packText() : "Add a part to start the pack.";
+
+      $("#pack-guesses").innerHTML = PACK_GUESSES
+        .map((g, i) => `<li class="${settled.has(i) ? "done" : ""}">${g}</li>`)
+        .join("");
+
+      drawBars($("#pack-bar"), [
+        { label: "Guesses left", value: PACK_GUESSES.length - settled.size }
+      ], { fmt: v => `${v} of ${PACK_GUESSES.length}`, max: PACK_GUESSES.length, top: false });
+    }
+
+    toggles($("#cards"), PACK_PARTS.map(p => p.name), (i, on) => {
+      if (on) packOn.add(i); else packOn.delete(i);
+      drawPack();
+    });
+    drawPack();
+
+    $("#packdl").onclick = () => download("kartvana_context_pack.md", packText());
+
+    /* ---------- Grain ---------- */
+    const novCountedRows = inMonth(ORDERS, NOV).filter(isCounted);
+
+    const GRAINS = {
+      "One order": () => ({
+        note: `One row = one order. November has ${novCountedRows.length} counted orders.`,
+        head: ["order_id", "customer_id", "net"],
+        rows: novCountedRows.map(r => [r.order_id, r.customer_id, rs(netOf(r))])
+      }),
+      "One customer": () => {
+        const byCustomer = {};
+        novCountedRows.forEach(r => {
+          byCustomer[r.customer_id] = byCustomer[r.customer_id] || { orders: 0, net: 0 };
+          byCustomer[r.customer_id].orders++;
+          byCustomer[r.customer_id].net += netOf(r);
+        });
+        const list = Object.entries(byCustomer).sort((a, b) => b[1].net - a[1].net);
+        return {
+          note: `One row = one customer. The same orders become ${list.length} rows.`,
+          head: ["customer_id", "orders", "net"],
+          rows: list.map(([id, v]) => [id, v.orders, rs(v.net)])
+        };
+      },
+      "One month": () => ({
+        note: "One row = one month. This is the grain of finance's net revenue.",
+        head: ["month", "orders", "net"],
+        rows: [OCT, NOV].map(m => {
+          const rows = inMonth(ORDERS, m).filter(isCounted);
+          return [m, rows.length, rs(sumOf(rows, netOf))];
+        })
+      })
+    };
+
+    toggles($("#grain-buttons"), Object.keys(GRAINS), i => {
+      const g = GRAINS[Object.keys(GRAINS)[i]]();
+      $("#grain-note").textContent = g.note;
+      $("#grain-table").innerHTML = `
+        <table>
+          <tr>${g.head.map(h => `<th>${h}</th>`).join("")}</tr>
+          ${g.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}
+        </table>`;
+    }, false);
+    $("#grain-buttons button").click();
+
+
+    /* ==================================================================
+       Section 6: AI-assisted documentation
+       ================================================================== */
+
+    /* ---------- Data dictionary review ---------- */
+    const DICT = [
+      ["orders", "order_id", "text", "KV001", "Unique ID of each order", true],
+      ["orders", "order_date", "date", "2026-10-01", "Date the order was placed", true],
+      ["orders", "customer_id", "text", "C005", "Links the order to one customer in the customers table", true],
+      ["orders", "gross_amount", "number", "2764", "Amount the customer paid after the discount", false],
+      ["orders", "discount_amount", "number", "0", "Discount given on the order, in rupees", true],
+      ["orders", "gst_amount", "number", "422", "The GST part of the gross amount", true],
+      ["orders", "is_test", "number", "0", "1 if the order was delivered during a test period", false],
+      ["customers", "segment", "text", "new", "Whether the customer is new, repeat or loyal", true]
+    ];
+
+    const DICT_FIX = {
+      gross_amount: "Wrong: it is the value before discount, with GST inside it.",
+      is_test: "Wrong: 1 marks an internal test order made by the team, never a real sale."
+    };
+
+    $("#dict").innerHTML = `
+      <tr><th>Table</th><th>Column</th><th>Type</th><th>Example</th><th>AI's draft meaning</th></tr>
+      ${DICT.map(([table, col, type, ex, meaning], i) => `
+        <tr>
+          <td>${table}</td><td>${col}</td><td>${type}</td><td>${ex}</td>
+          <td><button class="claim" data-d="${i}">${meaning}</button><div class="ev" id="dev${i}"></div></td>
+        </tr>`).join("")}`;
+
+    $$("[data-d]").forEach(b => { b.onclick = () => b.classList.toggle("flag"); });
+
+    $("#dict-check").onclick = () => {
+      let right = 0;
+      $$("[data-d]").forEach(b => {
+        const [, col, , , , correct] = DICT[+b.dataset.d];
+        const ok = b.classList.contains("flag") === !correct;
+        if (ok) right++;
+        b.classList.remove("ok", "miss");
+        b.classList.add(ok ? "ok" : "miss");
+        $("#dev" + b.dataset.d).textContent = correct ? "Correct meaning." : DICT_FIX[col];
+      });
+      $("#dict-score").textContent = `${right} of ${DICT.length} judged correctly`;
+    };
+
+    /* ---------- Return rate: AI draft against the context pack ---------- */
+    $("#rr-run").onclick = () => {
+      const nov = inMonth(ORDERS, NOV);
+      const draft = (nov.filter(r => r.status === "returned").length / nov.length) * 100;
+
+      const real = nov.filter(r => r.is_test === 0 && (r.status === "delivered" || r.status === "returned"));
+      const pack = (real.filter(r => r.status === "returned").length / real.length) * 100;
+
+      drawBars($("#rr-out"), [
+        { label: "AI draft", value: draft, alt: true },
+        { label: "Context pack", value: pack }
+      ], { fmt: v => v.toFixed(1) + "%", top: false });
+
+      $("#rr-out").insertAdjacentHTML("beforeend",
+        `<p class="mut">The draft counts cancelled, placed and test orders under the line. The month and owner were
+         right, but two of the four fields would change the number every month.</p>`);
+    };
+
+    /* ---------- The query the assistant returned ---------- */
+    const RETURNED = [
+      ["-- Net revenue by month, as defined by Finance", true],
+      ["SELECT DATE_FORMAT(order_date, '%Y-%m') AS month,           -- month of the order date", true],
+      ["       SUM(gross_amount - discount_amount - gst_amount)     -- gross amount, GST kept inside", false],
+      ["         AS net_revenue", true],
+      ["FROM orders", true],
+      ["WHERE status <> 'cancelled'                                 -- keeps only delivered orders", false],
+      ["  AND is_test = 0                                           -- leaves out internal test orders", true],
+      ["GROUP BY month", true],
+      ["ORDER BY month;", true]
+    ];
+
+    $("#cm").innerHTML = RETURNED
+      .map(([line], i) => `<button class="codeline" data-c="${i}">${esc(line)}</button>`)
+      .join("");
+
+    $$("[data-c]").forEach(b => { b.onclick = () => b.classList.toggle("flag"); });
+
+    $("#cm-check").onclick = () => {
+      let found = 0;
+      $$("[data-c]").forEach(b => {
+        const matches = RETURNED[+b.dataset.c][1];
+        const flagged = b.classList.contains("flag");
+        b.classList.remove("ok", "miss");
+        if (!matches) b.classList.add(flagged ? "ok" : "miss");
+        else if (flagged) b.classList.add("miss");
+        if (!matches && flagged) found++;
+      });
+      $("#cmscore").textContent =
+        `Mismatches found: ${found} of 2. Line 3 subtracts GST, and line 6 keeps returned and placed orders too.`;
+    };
+
+    /* ---------- Run both queries ---------- */
+    $("#run-both").onclick = () => {
+      const original = m => sumOf(inMonth(ORDERS, m).filter(isCounted), netOf);
+      const returned = m => sumOf(inMonth(ORDERS, m).filter(r => r.status !== "cancelled" && r.is_test === 0), netOf);
+
+      $("#run-out").innerHTML = `
+        <table>
+          <tr><th>month</th><th>Original query</th><th>Returned query</th><th>Same?</th></tr>
+          ${[OCT, NOV].map(m => {
+            const same = original(m) === returned(m);
+            return `<tr>
+              <td>${m}</td><td>${rs(original(m))}</td><td>${rs(returned(m))}</td>
+              <td class="${same ? "same" : "diff"}">${same ? "Yes" : "No"}</td>
+            </tr>`;
+          }).join("")}
+        </table>
+        <div id="run-chart"></div>
+        <p class="bad">The results differ, so the logic changed. Farhan sends back the original query with corrected comments.</p>`;
+
+      drawGrouped($("#run-chart"), [OCT, NOV], [
+        { name: "Original query", values: [original(OCT), original(NOV)] },
+        { name: "Returned query", values: [returned(OCT), returned(NOV)] }
+      ], rs);
+    };
+
+
+    /* ==================================================================
+       Section 7: reusable templates
+       ================================================================== */
+
+    const TEMPLATES = {
+      weekly_kpi_summary:
+        "Using the context pack, summarise net revenue, average order value and return rate for {start} to {end}, " +
+        "compared with the previous week. Give a table and three bullet points. Do not guess reasons.",
+      metric_definition:
+        "Define the metric {metric}. Give formula, grain, filters, owner and one example. " +
+        "List any question you need answered before the definition is final.",
+      request_triage:
+        "Classify this request as data_pull, root_cause or dashboard_change: {request} " +
+        "Return JSON with keys type, urgency and clarifying_questions."
+    };
+
+    const DEFAULTS = {
+      start: "23 November 2026",
+      end: "29 November 2026",
+      metric: "repeat purchase rate",
+      request: "Why did Decor orders fall last week?"
+    };
+
+    const blanksOf = template => [...template.matchAll(/\{(\w+)\}/g)].map(m => m[1]);
+
+    function showTemplate(name) {
+      const template = TEMPLATES[name];
+
+      $("#tview").innerHTML = esc(template).replace(/\{(\w+)\}/g, '<span class="blank">{$1}</span>');
+
+      $("#tfields").innerHTML = blanksOf(template).map(key => `
+        <div class="row">
+          <label>${key} <input data-k="${key}" size="34" value="${DEFAULTS[key]}"></label>
+        </div>`).join("");
+
+      const fill = () => {
+        $("#tout").textContent = template.replace(/\{(\w+)\}/g,
+          (match, key) => $(`#tfields input[data-k="${key}"]`).value || match);
+      };
+
+      $$("#tfields input").forEach(input => { input.oninput = fill; });
+      fill();
+    }
+
+    toggles($("#tpick"), Object.keys(TEMPLATES), i => showTemplate(Object.keys(TEMPLATES)[i]), false);
+    $("#tpick button").click();
+
+    $("#tdl").onclick = () => download("prompt_templates.json", JSON.stringify(TEMPLATES, null, 2));
+
+
+    /* ==================================================================
+       Section 8: hands-on
+       ================================================================== */
+
+    /* ---------- A. Five broken prompts ---------- */
+    const BROKEN = [
+      ["Analyse this data.", "No question, no audience and no output format."],
+      ["Why are sales bad?", "No metric, no period and no meaning of \"bad\"."],
+      ["Make a report for the manager.", "No content, no period and no length."],
+      ["Write SQL for active users.", "No definition of active, no table and no SQL type (say MySQL)."],
+      ["Summarise returns and keep it good.", "No period and no measurable meaning of \"good\"."]
+    ];
+
+    $("#broken").innerHTML = BROKEN.map(([prompt, missing], i) => `
+      <div class="card">
+        <h4>Prompt ${i + 1}</h4>
+        <pre>${prompt}</pre>
+        <textarea rows="3" aria-label="Your rewrite of prompt ${i + 1}" placeholder="Your rewrite"></textarea>
+        <details>
+          <summary>What is missing?</summary>
+          <p>${missing}</p>
+        </details>
+      </div>`).join("");
+
+    /* ---------- B. Define net revenue ---------- */
+    const FINANCE_NOV = sumOf(inMonth(ORDERS, NOV).filter(isCounted), netOf);
+    let showFinance = false;
+
+    $("#teams").innerHTML = [1, 2, 3, 4].map(n => `
+      <div class="row">
+        <b style="width:70px">Team ${n}</b>
+        <input size="40" placeholder="Our definition" aria-label="Team ${n} definition">
+        <input type="number" class="tn" placeholder="November number" aria-label="Team ${n} number">
+      </div>`).join("");
+
+    function drawTeams() {
+      const rows = $$(".tn")
+        .map((input, i) => ({ label: `Team ${i + 1}`, value: +input.value }))
+        .filter(r => r.value > 0);
+
+      if (showFinance) rows.push({ label: "Finance", value: FINANCE_NOV, alt: true });
+
+      drawBars($("#team-chart"), rows, { fmt: rs, top: false });
+
+      const teamValues = rows.filter(r => !r.alt).map(r => r.value);
+      $("#spread").textContent = teamValues.length > 1
+        ? `Gap between the highest and lowest team: ${rs(Math.max(...teamValues) - Math.min(...teamValues))}`
+        : "";
+    }
+
+    $$(".tn").forEach(input => { input.oninput = drawTeams; });
+    $("#team-finance").onclick = () => { showFinance = true; drawTeams(); };
+
+    /* ---------- C. Five questions, with and without the pack ---------- */
+    const novOrders = inMonth(ORDERS, NOV);
+    const novCountedOrders = novOrders.filter(isCounted);
+    const novClosed = novOrders.filter(r => r.is_test === 0 && (r.status === "delivered" || r.status === "returned"));
+
+    const QUESTIONS = [
+      ["What was net revenue in November 2026?", FINANCE_NOV],
+      ["By what percentage did net revenue change from October to November?", CHANGE],
+      ["What was the average order value in November?", Math.round(FINANCE_NOV / novCountedOrders.length)],
+      ["What was the return rate in November, as a percentage?",
+       +((novClosed.filter(r => r.status === "returned").length / novClosed.length) * 100).toFixed(1)],
+      ["How many active customers did we have in November?", new Set(novCountedOrders.map(r => r.customer_id)).size]
+    ];
+
+    $("#sc").innerHTML = `
+      <tr><th>Question</th><th>Without pack</th><th>With pack</th><th>Reference</th></tr>
+      ${QUESTIONS.map(([q], i) => `
+        <tr>
+          <td>${q}</td>
+          <td><input type="number" step="any" class="wo" aria-label="Without pack, question ${i + 1}" style="width:120px"></td>
+          <td><input type="number" step="any" class="wi" aria-label="With pack, question ${i + 1}" style="width:120px"></td>
+          <td class="rf mut">hidden</td>
+        </tr>`).join("")}`;
+
+    /* An answer counts as right if it is within half a percent of the reference */
+    const isRight = (input, ref) => input.value !== "" && Math.abs(+input.value - ref) <= Math.abs(ref) * 0.005;
+
+    $("#scbtn").onclick = () => {
+      const score = cls => $$(cls).filter((input, i) => isRight(input, QUESTIONS[i][1])).length;
+      const without = score(".wo");
+      const withPack = score(".wi");
+
+      $$(".rf").forEach((cell, i) => {
+        cell.textContent = QUESTIONS[i][1].toLocaleString("en-IN");
+        cell.classList.remove("mut");
+      });
+
+      drawBars($("#sc-chart"), [
+        { label: "Without the pack", value: without },
+        { label: "With the pack", value: withPack, alt: true }
+      ], { fmt: v => `${v} of 5`, max: 5, top: false });
+
+      $("#scout").textContent = `Without the pack: ${without} of 5. With the pack: ${withPack} of 5.`;
+    };
+
+
+    /* ==================================================================
+       Section 9: recap
+       ================================================================== */
+
+    const GROSS_CHANGE = pctChange(MEANINGS[0][1](OCT), MEANINGS[0][1](NOV));
+
+    $("#recap-story").innerHTML = `
+      On Friday, Farhan sends Priya his answer:
+      <i>"Net revenue in November was ${rs(FINANCE_NOV)}, down ${Math.abs(CHANGE)}% from October, using finance's
+      definition: delivered orders, after discount and GST. Gross order value rose ${GROSS_CHANGE.toFixed(1)}%, but
+      returns and discounts went up."</i>
+      Priya was ready to report growth. Finance checks the figure against its books, and it matches. Priya takes the
+      question of discounts and returns into the review, and asks Farhan to share his context pack with the whole team.
+      The next time someone asks for net revenue at Kartvana, it means one thing.`;
+  </script>
+
+</body>
+</html>
